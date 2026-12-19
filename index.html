@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6efe7">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%233b2416%22/%3E%3Cpath%20d%3D%22M32%209c3.2%204.3%204.6%206.8%204.6%209a4.6%204.6%200%200%201-9.2%200c0-2.2%201.4-4.7%204.6-9z%22%20fill%3D%22%23d39a5c%22/%3E%3Cpath%20d%3D%22M17%2029h30v7a15%2015%200%200%201-15%2015h0a15%2015%200%200%201-15-15z%22%20fill%3D%22%23f6e9da%22/%3E%3Cpath%20d%3D%22M47%2032.5h2.5a5.5%205.5%200%200%201%200%2011H46%22%20fill%3D%22none%22%20stroke%3D%22%23f6e9da%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2229%22%20rx%3D%2215%22%20ry%3D%223.4%22%20fill%3D%22%23c4853f%22/%3E%3Cpath%20d%3D%22M13%2056h38%22%20stroke%3D%22%23f6e9da%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="images/mark-64.png">
+<link rel="apple-touch-icon" href="images/mark-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -45,7 +46,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <div class="wrap">
-<div class="top"><h1 class="logo"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#3b2416"/><path d="M32 9c3.2 4.3 4.6 6.8 4.6 9a4.6 4.6 0 0 1-9.2 0c0-2.2 1.4-4.7 4.6-9z" fill="#d39a5c"/><path d="M17 29h30v7a15 15 0 0 1-15 15h0a15 15 0 0 1-15-15z" fill="#f6e9da"/><path d="M47 32.5h2.5a5.5 5.5 0 0 1 0 11H46" fill="none" stroke="#f6e9da" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="32" cy="29" rx="15" ry="3.4" fill="#c4853f"/><path d="M13 56h38" stroke="#f6e9da" stroke-width="3.2" stroke-linecap="round"/></svg><span class="wm">Espresso <span>Coach</span></span></h1><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div>
+<div class="top"><h1 class="logo"><img class="mark" src="images/mark-192.png" alt="" width="34" height="34"><span class="wm">Espresso <span>Coach</span></span></h1><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div>
 <nav class="tabs" role="tablist" aria-label="Simulator steps">
 <button role="tab" data-tab="setup" aria-selected="true">Practice</button>
 <button role="tab" data-tab="coach" aria-selected="false">Fix my shot</button>
@@ -461,7 +462,7 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 #toast{background:#3b2416}
 /* logo */
 .logo{display:flex;align-items:center;gap:10px}
-.logo .mark{width:34px;height:34px;flex:none}
+.logo .mark{width:36px;height:36px;flex:none;border-radius:9px}
 .top h1.logo .wm{color:var(--ink)}
 .top h1.logo .wm span{color:var(--crema)}
 @media(max-width:760px){.logo .mark{width:30px;height:30px}}
