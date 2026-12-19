@@ -112,6 +112,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 <div class="big" id="rBig">16 g <i>→</i> 36 g</div>
 <p id="rSub">Grind 18 · 93°C · medium roast, 14 days</p>
 </div>
+<div id="hello" hidden><p><b>New here?</b> Just press <b>Pull shot</b> and watch. The result tells you the one thing to change next.</p><button type="button" class="btn" id="helloX">Got it</button></div>
 <div id="event"></div>
 <div id="secs"></div>
 <div class="dock"><button class="btn" id="change">Something changed</button><button class="btn go" id="pull">Pull shot</button></div>
@@ -210,6 +211,7 @@ details p{margin:6px 0 0;color:var(--mute)}
 .mread span{font-size:13px;color:var(--mute)}
 .cue{margin-top:10px;padding:10px 14px;border-radius:14px;background:#efe2d4;font-size:15px;min-height:44px}
 .cue b{color:var(--crema)}
+.cue[hidden]{display:none}
 .cue2{margin-top:8px;font-size:14px;color:var(--mute);min-height:1.4em}
 .mctl{margin-top:12px}
 .mctl .item{padding:10px 14px}
@@ -218,6 +220,17 @@ details p{margin:6px 0 0;color:var(--mute)}
 .art{display:block;width:min(240px,70vw);margin:10px auto}
 #mStatsWrap .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:560px){#mStatsWrap .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jugw{position:relative}
+#mSnd{position:absolute;top:10px;left:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fffaf4e6;display:grid;place-items:center;z-index:2}
+#mSnd::before{content:"";width:20px;height:20px;background:currentColor;color:var(--ink);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#mSnd{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E")}
+#mSnd[aria-pressed=false]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5L6 9H2v6h4l5 4z'/%3E%3Cpath d='M22 9l-6 6M16 9l6 6'/%3E%3C/svg%3E")}
+#mGuide{margin-bottom:10px;padding:12px 14px;border-radius:16px;background:#2b1c12;color:#fff;font-size:15px;line-height:1.4}
+#mGuide[hidden]{display:none}#mGuide small{display:block;color:#d9c6b3;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+#mGuide b{color:#f3c98f}
+.mread div.ok{background:#e9f2e5;border-color:#b8d3ad}.mread div.ok b{color:#2f6b2c}
+.hl{animation:hl 1s ease-in-out infinite}
+@keyframes hl{50%{box-shadow:0 0 0 4px #e2a24a88}}
 .spin{transform-box:fill-box;transform-origin:center;animation:spin 1.1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
@@ -229,9 +242,10 @@ details p{margin:6px 0 0;color:var(--mute)}
 </div>
 <div id="mSteam" hidden>
 <div class="mstage">
-<svg id="jug" viewBox="0 0 320 330" role="img" aria-label="Cut-away milk jug with the steam wand, milk level, foam and a thermometer"></svg>
+<div class="jugw"><button type="button" id="mSnd" aria-label="Sound" aria-pressed="true"></button><svg id="jug" viewBox="0 0 320 330" role="img" aria-label="Cut-away milk jug with the steam wand, milk level, foam and a thermometer"></svg></div>
 <div>
-<div class="mread"><div><span>Temperature</span><b id="mT">4°C</b></div><div><span>Foam</span><b id="mF">0.0 cm</b></div><div><span>Time</span><b id="mS">0 s</b></div></div>
+<div id="mGuide" hidden></div>
+<div class="mread"><div id="mTw"><span>Temperature</span><b id="mT">4°C</b></div><div id="mFw"><span>Foam</span><b id="mF">0.0 cm</b></div><div><span>Time</span><b id="mS">0 s</b></div></div>
 <div class="cue" id="mCue">Set the tip just under the surface and the wand off-centre, then turn on the steam.</div>
 <div class="cue2" id="mCue2"></div>
 <div class="list mctl" id="mLive"></div>
@@ -523,6 +537,22 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 .recipe .big{justify-content:center}
 
 #shN:empty{display:none}
+#secs{display:block}
+.setup{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:0}
+.setup>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;min-height:56px;color:var(--ink)}
+.setup>summary::-webkit-details-marker{display:none}.setup>summary::after{display:none}
+.stx{display:flex;flex-direction:column;gap:2px;min-width:0}.stx b{font-weight:600}
+#setupSum{font-size:13.5px;color:var(--mute);font-weight:400}
+#setupSum em{display:inline-block;margin-left:8px;font-style:normal;font-weight:600;color:var(--warn)}
+.chgB{flex:none;font-weight:600;color:var(--crema);display:flex;align-items:center;gap:4px}
+.chgB::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 0 0 4px;transition:.2s}
+.setup[open] .chgB::after{transform:rotate(-135deg);margin-top:4px}
+.setup[open] .chgB{font-size:0}.setup[open] .chgB::before{content:"Done";font-size:15px}
+.setupIn{padding:0 12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 14px;align-items:start}
+.setupIn .sec{margin-top:10px}
+#hello{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--card2);border:1px solid var(--line)}
+#hello[hidden]{display:none}#hello p{margin:0;flex:1;font-size:14.5px}#hello .btn{min-height:40px;padding:0 14px}
+.fixB{margin-top:12px;width:100%;min-height:48px}
 .nxt h3{margin:0 0 8px}.nxt ul{list-style:none;margin:0;padding:0}.nxt li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nxt li:first-child{border-top:0}.nxt .nl{font-weight:600;white-space:nowrap}.nxt .chg .nl{color:var(--warn)}.nxt .ok .nl{color:#4d7a4a}.nxt .nv{text-align:right;color:var(--mute)}.nxt .nv s{display:block;font-size:12.5px;text-decoration:none}.nxt .nv s:empty{display:none}.nxt .nv b{color:var(--ink);font-weight:600}
 </style>
 <script>
@@ -565,10 +595,14 @@ function tab(name){
   if(name==='result'&&lastR)requestAnimationFrame(showCue);else if($('moreCue'))$('moreCue').hidden=true;
 }
 
-$('secs').innerHTML=SECS.map(([t,items])=>`<div class="sec"><h3>${t}</h3><div class="list">${items.map(([k,l])=>{
+const LAB=Object.fromEntries(SECS.flatMap(x=>x[1]));
+const itemH=k=>{const l=LAB[k];{
   const head=`<div class="head"><div class="lab"><span id="lab-${k}">${l}</span><button type="button" class="info" data-i="${k}" aria-label="About ${l.toLowerCase()}">i</button></div>${RANGE[k]?`<div class="ctrl"><button type="button" data-k="${k}" data-d="-1" aria-label="Less ${l.toLowerCase()}">−</button><span class="val" id="v-${k}"></span><button type="button" data-k="${k}" data-d="1" aria-label="More ${l.toLowerCase()}">+</button></div>`:''}${SEGS[k]?`<div class="seg inl" id="seg-${k}"></div>`:''}${k==='purge'?`<label class="sw"><input type="checkbox" id="purge" aria-label="Purge grinder"><span></span></label>`:''}</div>`;
   const ctl='';
-  return `<div class="item" id="it-${k}">${head}${ctl}<p class="tip" id="c-${k}"><i></i><span></span></p></div>`}).join('')}</div></div>`).join('');
+  return `<div class="item" id="it-${k}">${head}${ctl}<p class="tip" id="c-${k}"><i></i><span></span></p></div>`}};
+const SETUP=[['Machine',['basket','stopMode','temp']],['Beans',['roast','days']],['Technique',['tampMode','dist','tamp','purge']],['Conditions',['weather']]];
+$('secs').innerHTML=`<div class="sec"><h3>Your dials</h3><div class="list">${['grind','dose','yield','shotTime'].map(itemH).join('')}</div></div>
+<details class="setup" id="setupBox"><summary><span class="stx"><b>Your setup</b><span id="setupSum"></span></span><span class="chgB">Change</span></summary><div class="setupIn">${SETUP.map(([t,ks])=>`<div class="sec"><h3>${t}</h3><div class="list">${ks.map(itemH).join('')}</div></div>`).join('')}</div></details>`;
 
 function notes(){
   const m=M[st.machine],tD=m[st.basket],d=st.days,rt=st.yield/st.dose;
@@ -613,7 +647,8 @@ function sync(){
   for(const k in RANGE)$('v-'+k).textContent=fmtV(k,st[k]);
   $('purge').checked=st.purge;
   const {L,S}=notes();
-  for(const k in S){const c=$('c-'+k);c.className='tip'+(S[k][1]?' warn':'');c.querySelector('span').textContent=S[k][0]}
+  for(const k in S){const c=$('c-'+k);c.className='tip'+(S[k][1]?' warn':'');c.querySelector('span').textContent=S[k][0];c.hidden=!(S[k][1]||k==='grind')}
+  const hidWarn=SETUP.flatMap(x=>x[1]).filter(k=>S[k]&&S[k][1]&&!$('it-'+k).hidden);
   if(sheetKey&&L[sheetKey])$('shN').innerHTML=L[sheetKey];
   $('it-dist').hidden=st.tampMode==='auto';$('lab-tamp').textContent=st.tampMode==='auto'?'Auto-tamp strength':'Tamp';
   $('it-yield').hidden=st.stopMode==='timer';$('it-shotTime').hidden=st.stopMode!=='timer';
@@ -622,6 +657,7 @@ function sync(){
   $('rBig').innerHTML=`<span>${fmtG(st.dose).replace('.0','')} g<small>ground coffee in</small></span><i>→</i>`+(st.stopMode==='timer'?`<span>${st.shotTime} s<small>machine stops at</small></span>`:`<span>${st.yield} g<small>espresso out</small></span>`);
   const ex=[st.tampMode==='auto'?'auto-tamp':st.dist==='even'?'WDT':'no WDT',st.tamp==='firm'?'':st.tamp+' tamp',st.weather==='normal'?'':st.weather,st.purge?'purged':''].filter(Boolean);
   $('rSub').textContent=`Grind ${st.grind} · ${st.temp}°C · ${st.roast}, ${st.days} day${st.days===1?'':'s'} · ${ex.join(' · ')}`;
+  $('setupSum').innerHTML=`${st.basket==='single'?'Single':'Double'} · ${st.stopMode==='timer'?'machine timer':'stop by weight'} · ${st.temp}°C · ${st.roast}, ${st.days} days · ${st.tampMode==='auto'?'auto-tamp':st.dist==='even'?'WDT':'no WDT'}${st.weather==='normal'?'':' · '+st.weather}${hidWarn.length&&!$('setupBox').open?`<em>${hidWarn.length} to check</em>`:''}`;
 }
 let toastT=null;
 function toast(msg){const t=$('toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
@@ -705,6 +741,22 @@ function resNote(k){
   if(k==='r_ratio')return rt<1.7?`<b>1:${rt.toFixed(1)}: short and strong.</b> Can taste sour or sharp.`:rt>2.5?`<b>1:${rt.toFixed(1)}: long and light.</b> Can taste thin or bitter.`:`<b>1:${rt.toFixed(1)}: in the classic range.</b>`;
   return '';
 }
+function FIX(k,R){
+  const i=R.imp[k],m=R.m,d=st.days,n=Math.max(1,Math.abs(m.sweet-st.grind));
+  const F={
+    grind:[i<0?`Grind ${n} finer and pull again`:`Grind ${n} coarser and pull again`,()=>{st.grind=m.sweet}],
+    retention:['Turn on purge and pull again',()=>{st.purge=true}],
+    dose:[`Use ${R.tD} g and pull again`,()=>{st.dose=R.tD}],
+    tamp:['Tamp firm and pull again',()=>{st.tamp='firm'}],
+    weather:[i>0?'Grind 2 coarser and pull again':'Grind 2 finer and pull again',()=>{st.grind=clamp(st.grind+(i>0?2:-2),1,30)}],
+    fresh:d<5?['Rest the beans to day 7, then pull',()=>{st.days=7}]:['Try fresher beans (day 14)',()=>{st.days=14}],
+    roast:i<0?['Grind 1 finer, 95°C, pull again',()=>{st.grind=clamp(st.grind-1,1,30);st.temp=95}]:['Grind 1 coarser, 91°C, pull again',()=>{st.grind=clamp(st.grind+1,1,30);st.temp=91}],
+    dist:st.tampMode==='auto'?null:['Use a WDT tool and pull again',()=>{st.dist='even'}],
+    ratio:[`Stop at ${R.tY} g and pull again`,()=>{st.yield=R.tY}],
+    temp:['Set 93°C and pull again',()=>{st.temp=93}]
+  };
+  return F[k]||null;
+}
 function result(R){
   const v=R.s<-.3?'sour':R.s>.3?'bitter':'bal';
   const uneven=st.dist==='uneven',foam=st.days<5;
@@ -722,7 +774,7 @@ function result(R){
   const stats=[['r_first','First drops',fmtG(R.t1)+' s'],['r_total','Total time',fmtG(R.total)+' s'],['r_cup','In cup',fmtG(R.out)+' g'],['r_ratio','Ratio','1:'+(R.out/st.dose).toFixed(1)]];
   const statsH=`<div class="stats">${stats.map(([k,a,b])=>`<div><span class="sl">${a}<button type="button" class="info sm" data-i="${k}" aria-label="About ${a.toLowerCase()}">i</button></span><b>${b}</b></div>`).join('')}</div>`;
   let h='';
-  pick.forEach((k,i)=>{const [t,f]=info(k,R);h+=`<div class="cause${i?' also':''}"><h3>${i?'Also: ':'Main cause: '}${t}</h3><p>${i?'':'<b>Try this first:</b> '}${f}</p></div>`});
+  pick.forEach((k,i)=>{const [t,f]=info(k,R),fx=i?null:FIX(k,R);h+=`<div class="cause${i?' also':''}"><h3>${i?'Also: ':'Main cause: '}${t}</h3><p>${i?'':'<b>Try this first:</b> '}${f}</p>${fx?`<button type="button" class="btn go fixB" data-fix="${k}">${fx[0]}</button>`:''}</div>`});
   if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(k=>`<p>${info(k,R)[2]}</p>`).join('')}</details>`;
   h+=statsH;
   $('out').innerHTML=h;
@@ -914,6 +966,7 @@ $('p-setup').addEventListener('click',e=>{
 let rpt=null;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.ctrl button');if(!b)return;clearInterval(rpt);rpt=setTimeout(()=>{rpt=setInterval(()=>b.click(),90)},420)});
 for(const ev of ['pointerup','pointercancel','pointerleave'])document.addEventListener(ev,()=>{clearTimeout(rpt);clearInterval(rpt)});
+$('setupBox').addEventListener('toggle',sync);
 $('purge').addEventListener('change',e=>{st.purge=e.target.checked;sync();effect('purge',st.purge)});
 $('shX').addEventListener('click',closeSheet);
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
@@ -923,8 +976,13 @@ const setHH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeig
 const hdrObs=new ResizeObserver(setHH);hdrObs.observe(hdr);setHH();
 addEventListener('scroll',()=>rcard.classList.toggle('stuck',scrollY>40),{passive:true});
 $('pull').addEventListener('click',pull);
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+$('hello').hidden=!!LS.get('ec.hello');
+const helloOff=()=>{$('hello').hidden=true;LS.set('ec.hello','1')};
+$('helloX').addEventListener('click',helloOff);$('pull').addEventListener('click',helloOff);
 $('again').addEventListener('click',pull);
-$('p-result').addEventListener('click',e=>{const i=e.target.closest('.info');if(i)openSheet(i.dataset.i)});
+$('p-result').addEventListener('click',e=>{const i=e.target.closest('.info');if(i){openSheet(i.dataset.i);return}
+  const f=e.target.closest('[data-fix]');if(f&&lastR&&!running){const fx=FIX(f.dataset.fix,lastR);if(fx){fx[1]();sync();pull();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}});
 const moreObs=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)$('moreCue').hidden=true},{threshold:.15});moreObs.observe($('resMore'));
 function showCue(){const m=$('resMore').getBoundingClientRect();$('moreCue').hidden=m.top<innerHeight-120}
 addEventListener('scroll',()=>{if(scrollY>80)$('moreCue').hidden=true},{passive:true});
@@ -1090,16 +1148,18 @@ sync();
 const MK={full:{n:'Full cream',foam:1,stab:1,maxT:65},light:{n:'Light',foam:1.15,stab:.85,maxT:65},oat:{n:'Barista oat',foam:.9,stab:.9,maxT:60},almond:{n:'Barista almond',foam:.7,stab:.6,maxT:60},soy:{n:'Barista soy',foam:1.05,stab:.95,maxT:60}};
 const DR={flat:{n:'Flat white',lo:.6,hi:1.4},latte:{n:'Latte',lo:1.1,hi:2},capp:{n:'Cappuccino',lo:2,hi:3.5}};
 const FILL={low:{n:'Too little',v:110},ok:{n:'Just below the spout',v:220},full:{n:'Too full',v:330}};
-const ms={drink:'latte',milk:'full',fill:'ok',start:'cold'};
+const ms={drink:'latte',milk:'full',fill:'ok',start:'cold',guide:LS.get('ec.mguide')||'on'};
 let mv=null,mRaf=null;
-const MSET=[['drink','Drink',[['flat','Flat white'],['latte','Latte'],['capp','Cappuccino']]],['milk','Milk',[['full','Full cream'],['light','Light'],['oat','Oat'],['almond','Almond'],['soy','Soy']]],['fill','Jug fill',[['low','Too little'],['ok','To the spout'],['full','Too full']]],['start','Milk from',[['cold','Fridge'],['room','Bench']]]];
+const MSET=[['drink','Drink',[['flat','Flat white'],['latte','Latte'],['capp','Cappuccino']]],['milk','Milk',[['full','Full cream'],['light','Light'],['oat','Oat'],['almond','Almond'],['soy','Soy']]],['fill','Jug fill',[['low','Too little'],['ok','To the spout'],['full','Too full']]],['start','Milk from',[['cold','Fridge'],['room','Bench']]],['guide','Help',[['on','Guide me'],['off','On my own']]]];
 const MTIP={
   drink:()=>({flat:'Thin layer of foam, about 1 cm',latte:'Medium foam, about 1.5 cm',capp:'Thick, airy foam, 2 cm or more'})[ms.drink],
   milk:()=>({full:'Easiest to get silky foam',light:'Foams a lot, but drier and stiffer',oat:'Use a barista version; keep it under 60°C',almond:'Thin foam that breaks down quickly',soy:'Foams well; can curdle if too hot'})[ms.milk],
   fill:()=>({low:'Wand can’t stay under the surface',ok:'Room for the foam to grow',full:'Foam will overflow'})[ms.fill],
+  guide:()=>ms.guide==='on'?'Step-by-step prompts while you steam':'Just the sounds and readings',
   start:()=>ms.start==='cold'?'More time to texture before it’s hot':'Heats fast, so less time to texture'
 };
 const MSH={
+  m_guide:['Help','<b>Guide me</b> walks you through each step: when to add air, when to sink the tip, when to stop and what to do after. Switch to <b>On my own</b> once you’re confident, and judge by sound and feel like a barista.'],
   m_drink:['Drink','Each drink needs a different amount of foam. Flat white: a thin layer, about 1 cm. Latte: about 1.5 cm. Cappuccino: 2 cm or more of lighter, airier foam.'],
   m_milk:['Milk','Proteins and fats decide how milk foams. Full cream gives the silkiest foam. Light milk foams a lot but stiffer. Plant milks foam best in their barista versions and don’t like heat: keep them under about 60°C.'],
   m_fill:['Jug fill','Fill to just below where the spout starts. Too little and the wand can’t stay under the surface, so it splutters. Too full and the foam has nowhere to go.'],
@@ -1112,9 +1172,11 @@ function mSetRender(){
 }
 function mLiveRender(){
   const L=[['tip','Tip depth',[['high','Too high'],['under','Just under'],['deep','Deeper']]],['pos','Wand',[['off','Off-centre'],['centre','Centre']]]];
+  setTimeout(guide,0);
   $('mLive').innerHTML=L.map(([k,l,o])=>`<div class="item"><div class="head"><div class="lab"><span>${l}</span><button type="button" class="info" data-i="m_${k}" aria-label="About ${l.toLowerCase()}">i</button></div><div class="seg inl">${o.map(([v,t])=>`<button type="button" data-ml="${k}" data-v="${v}" aria-pressed="${mv[k]===v}">${t}</button>`).join('')}</div></div></div>`).join('');
 }
 function mBtns(){
+  setTimeout(guide,0);
   const s=mv.stage;
   $('mBtns').innerHTML=s==='ready'?'<button class="btn" data-ma="back">Back</button><button class="btn go" data-ma="on">Steam on</button>'
    :s==='run'?'<button class="btn go" data-ma="off">Steam off</button>'
@@ -1146,6 +1208,8 @@ function mTick(dt){
 }
 function mRead(){
   $('mT').textContent=Math.round(mv.T)+'°C';$('mF').textContent=fmtG(mv.air/25)+' cm';$('mS').textContent=Math.round(mv.t)+' s';
+  const TR=mTR(),d=DR[ms.drink],cm=mv.air/25;$('mTw').classList.toggle('ok',mv.T>=TR[0]&&mv.T<=TR[1]+1);$('mFw').classList.toggle('ok',cm>=d.lo&&cm<=d.hi);
+  guide();sndFrame();
 }
 const nB=n=>Math.min(26,Math.round(n*2.2));
 function coEff(k){return mv.coarse*Math.pow(.55,Math.min(2,k))}
@@ -1175,7 +1239,8 @@ function mDraw(){
   if(run&&tip==='high')b+=[0,1,2,3,4,5].map(i=>{const k=((now/300)+i/6)%1;return `<circle cx="${tx-16+i*6}" cy="${surf-4-k*18}" r="${2+i%3}" fill="#fff" stroke="#cdb99d" stroke-width=".6" opacity="${1-k}"/>`}).join('');
   let swirlMarks='';
   if(roll||(A&&A.type==='swirl')){const off=roll?-now/25:-ang*30,cy=(milkTop+base)/2+8;swirlMarks=`<ellipse cx="${160+jx*.3}" cy="${cy}" rx="64" ry="${Math.max(14,(base-milkTop)/3.2)}" fill="none" stroke="#dfe3e8" stroke-width="3" stroke-dasharray="28 20" stroke-dashoffset="${off}"/><ellipse cx="160" cy="${cy}" rx="34" ry="${Math.max(8,(base-milkTop)/6)}" fill="none" stroke="#e7eaee" stroke-width="2" stroke-dasharray="16 14" stroke-dashoffset="${-off*1.4}"/>`}
-  const tH=Math.max(0,Math.min(1,mv.T/80))*200;
+  const tH=Math.max(0,Math.min(1,mv.T/80))*200,TR=mTR(),ty0=300-TR[1]/80*200,ty1=300-TR[0]/80*200;
+  const dd=DR[ms.drink],yA=a=>base-H*Math.min(1.04,(vol+a)/cap),fy0=yA(dd.hi*25),fy1=yA(dd.lo*25),showAim=!fin;
   const tCol=mv.T>MK[ms.milk].maxT+3?'#c4502a':mv.T>=55?'#a8652b':'#6b8db5';
   const fh=milkTop-foamTop;
   $('jug').innerHTML=`<defs>
@@ -1199,15 +1264,73 @@ ${fh>.5?`<path d="${foamP}" fill="url(#foamG)"/><path d="${foamP}" fill="url(#mf
 <path d="${line(Math.min(foamTop,milkTop))}" fill="none" stroke="#fff" stroke-width="2"/>
 ${gloss>.05?`<path d="${line(Math.min(foamTop,milkTop)+2)}" fill="none" stroke="url(#shG)" stroke-width="4" opacity="${gloss.toFixed(2)}"/>`:''}
 ${b}
+${showAim?`<rect x="56" y="${fy0}" width="210" height="${Math.max(2,fy1-fy0)}" fill="#5d9a52" opacity=".13"/><line x1="56" x2="266" y1="${fy0}" y2="${fy0}" stroke="#5d9a52" stroke-width="1.2" stroke-dasharray="4 4"/>`:''}
 </g>
+${showAim?`<text x="160" y="${fy0-4}" font-size="9.5" font-weight="600" fill="#3f7a37" font-family="Inter,sans-serif" text-anchor="middle">Foam target</text>`:''}
 <path d="M80 86 H240 L252 300 Q160 312 68 300 Z" fill="none" stroke="#5d636a" stroke-width="2" stroke-dasharray="5 5"/>
 </g>
 ${fin?'':`<g class="wand"><line x1="276" y1="0" x2="${tx}" y2="${ty}" stroke="#7b828a" stroke-width="7" stroke-linecap="round"/>
 <line x1="276" y1="0" x2="${tx}" y2="${ty}" stroke="#eef1f4" stroke-width="2" stroke-linecap="round"/><circle cx="${tx}" cy="${ty}" r="5" fill="#5d636a"/></g>`}
-<rect x="300" y="100" width="10" height="200" rx="5" fill="#e8dbcc"/><rect x="300" y="${300-tH}" width="10" height="${tH}" rx="5" fill="${tCol}"/>
-<line x1="296" y1="150" x2="314" y2="150" stroke="#2b1c12" stroke-width="1.5"/><text x="298" y="154" font-size="9" fill="#2b1c12" font-family="Inter,sans-serif" text-anchor="end">60°</text>
+<rect x="300" y="100" width="10" height="200" rx="5" fill="#e8dbcc"/><rect x="296" y="${ty0}" width="18" height="${ty1-ty0}" rx="4" fill="#5d9a52" opacity=".45"/><rect x="300" y="${300-tH}" width="10" height="${tH}" rx="5" fill="${tCol}"/>
+<text x="319" y="92" font-size="9.5" fill="#3f7a37" font-weight="600" font-family="Inter,sans-serif" text-anchor="end">${TR[0]}–${TR[1]}°</text>
 ${mv.stage==='ready'||run?`<text x="12" y="322" font-size="10.5" fill="#7a6656" font-family="Inter,sans-serif">Tap the jug to move the tip</text>`:fin?`<text x="12" y="322" font-size="10.5" fill="#7a6656" font-family="Inter,sans-serif">${A?'':mv.swirls?'Glossy: ready to pour':'Tap the jug on the bench, then swirl'}</text>`:''}`;
   mv.geo={surf,milkTop,foamTop};
+}
+function mTR(){return MK[ms.milk].maxT===60?[55,60]:[60,65]}
+const SND={ctx:null,on:LS.get('ec.msnd')!=='off',g:{}};
+function sndInit(){
+  if(!SND.on)return;
+  try{
+  if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();SND.ctx=c;
+    const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const n=c.createBufferSource();n.buffer=buf;n.loop=true;n.start();
+    const M=c.createGain();M.gain.value=.55;M.connect(c.destination);SND.M=M;
+    const br=(type,f,q,name)=>{const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;n.connect(fl);fl.connect(g);g.connect(M);SND.g[name]=g;return fl};
+    br('bandpass',5200,.7,'hiss');br('bandpass',3000,2.2,'chirp');br('lowpass',220,.8,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');
+    const o=c.createOscillator();o.type='sine';o.frequency.value=1750;const o2=c.createOscillator();o2.type='sine';o2.frequency.value=3520;const g=c.createGain();g.gain.value=0;o.connect(g);o2.connect(g);g.connect(M);o.start();o2.start();SND.g.scr=g;SND.osc=o;
+  }
+  if(SND.ctx.state!=='running')SND.ctx.resume();
+  }catch(e){}
+}
+function sndSet(v){if(!SND.ctx)return;const t=SND.ctx.currentTime;for(const k in SND.g)SND.g[k].gain.setTargetAtTime(SND.on&&v[k]||0,t,.025)}
+function sndFrame(){
+  if(!SND.ctx)return;
+  if(!mv||mv.stage!=='run'){sndSet({});return}
+  const tip=ms.fill==='low'&&mv.tip!=='high'?'high':mv.tip,roll=mv.pos==='off'&&tip!=='high',t=performance.now()/1000;
+  const v={hiss:.06};
+  if(tip==='under'){const ph=(t*6.5+Math.sin(t*1.7)*.4)%1;v.chirp=(ph<.35?.9:.08)*(mv.air>45?.45:1);v.hiss=.05}
+  else if(tip==='high'){v.spl=Math.random()<.35?.55:.04;v.hiss=.1}
+  else if(roll){v.rum=1.6;v.hiss=.04}
+  else{v.scr=.035;v.hiss=.05;SND.osc.frequency.setTargetAtTime(1750+Math.sin(t*9)*40,SND.ctx.currentTime,.02)}
+  sndSet(v);
+}
+function sndKnock(){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.2);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(SND.M);o.start(t);o.stop(t+.32);
+  const o2=c.createOscillator(),g2=c.createGain();o2.type='triangle';o2.frequency.value=2300;g2.gain.setValueAtTime(.12,t);g2.gain.exponentialRampToValueAtTime(.001,t+.18);o2.connect(g2);g2.connect(SND.M);o2.start(t);o2.stop(t+.2)}
+function sndSwirl(dur){if(!SND.ctx||!SND.on)return;const g=SND.g.swish.gain,t=SND.ctx.currentTime;g.cancelScheduledValues(t);for(let i=0;i<=dur*4;i++)g.setValueAtTime((i%2?.25:.9)*Math.sin(Math.PI*i/(dur*4)),t+i/4);g.setValueAtTime(0,t+dur);g.setTargetAtTime(0,t+dur,.05)}
+function guide(){
+  const G=$('mGuide');if(!mv||ms.guide!=='on'){G.hidden=true;$('mCue').hidden=false;return}
+  const d=DR[ms.drink],aim=d.lo+.3*(d.hi-d.lo),cm=mv.air/25,TR=mTR(),tip=mv.tip,T=mv.T;
+  let st='',msg='',hl=null;
+  document.querySelectorAll('#p-milk .hl').forEach(x=>x.classList.remove('hl'));
+  if(mv.stage==='ready'){st='Step 1 of 5';msg='The tip is <b>just under the surface</b> and <b>off-centre</b>. Press <b>Steam on</b> and listen.';hl='[data-ma=on]'}
+  else if(mv.stage==='run'){
+    if(ms.fill==='low'){st='Tip';msg='The jug is too empty to keep the tip under. Steam off and fill to the spout.';hl='[data-ma=off]'}
+    else if(tip==='high'){st='Fix this';msg='Spluttering! <b>Tap the jug just at the milk surface</b> to lower the tip.';hl='[data-ml=tip][data-v=under]'}
+    else if(mv.pos==='centre'){st='Fix this';msg='No whirlpool. <b>Tap the side of the jug</b> to move the wand off-centre.';hl='[data-ml=pos][data-v=off]'}
+    else if(tip==='under'&&cm<aim&&T<40){st='Step 2 of 5 · Stretch';msg=`Hear the <b>tss-tss</b> chirp? Air is going in. Keep going until the foam is in the <b>green band</b>.`}
+    else if(tip==='under'){st='Step 3 of 5 · Sink the tip';msg=T>=40&&cm<aim?'The jug is warming up: <b>sink the tip now</b>, or the bubbles turn big and stiff. Tap low in the jug.':'Enough foam! <b>Tap low in the jug</b> to sink the tip and stop adding air.';hl='[data-ml=tip][data-v=deep]'}
+    else if(cm<d.lo&&T<40){st='Step 2 of 5 · Stretch';msg='No air is going in with the tip deep. <b>Tap just at the surface</b> to stretch first.';hl='[data-ml=tip][data-v=under]'}
+    else if(T<TR[0]){st='Step 4 of 5 · Spin and heat';msg=`Quiet rumble: the milk spins and heats. Stop when the thermometer reaches the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`}
+    else{st='Stop now';msg='<b>Press Steam off.</b> In real life: the jug is just too hot to hold.';hl='[data-ma=off]'}
+  }else if(mv.stage==='finish'){
+    st='Step 5 of 5 · Finish';
+    if(!mv.knocks){msg='<b>Tap the jug on the bench</b> once or twice to pop any big bubbles.';hl='[data-ma=knock]'}
+    else if(!mv.swirls){msg='Now <b>swirl</b> so the foam and milk mix and turn glossy.';hl='[data-ma=swirl]'}
+    else{msg='Glossy like wet paint. <b>Pour</b> straight away.';hl='[data-ma=pour]'}
+  }
+  $('mCue').hidden=!!msg;
+  G.hidden=!msg;G.innerHTML=`<small>${st}</small>${msg}`;
+  if(hl){const e=document.querySelector('#p-milk '+hl);if(e)e.classList.add('hl')}
 }
 function mAnim(type,dur,done){
   if(mv.anim)return;mv.anim={type,t0:performance.now(),dur};
@@ -1230,7 +1353,7 @@ function mLoop(){
   const f=now=>{if(!mv||mv.stage!=='run')return;const dt=Math.min(.05,(now-last)/1000)*(ff?3:1);last=now;mTick(dt);mRead();mDraw();mRaf=requestAnimationFrame(f)};
   mRaf=requestAnimationFrame(f);
 }
-function mOff(){mv.stage='finish';cancelAnimationFrame(mRaf);mBtns();mDraw();mRead();$('mCue').innerHTML='Steam off. Now <b>tap the jug</b> on the bench to pop big bubbles, then <b>swirl</b> until the milk looks glossy, like wet paint.';$('mCue2').textContent=''}
+function mOff(){mv.stage='finish';cancelAnimationFrame(mRaf);sndSet({});mBtns();mDraw();mRead();$('mCue').innerHTML='Steam off. Now <b>tap the jug</b> on the bench to pop big bubbles, then <b>swirl</b> until the milk looks glossy, like wet paint.';$('mCue2').textContent=''}
 function mScore(){
   const m=MK[ms.milk],d=DR[ms.drink],cm=mv.air/25,T=mv.peakT,co=mv.coarse*Math.pow(.55,Math.min(2,mv.knocks));
   const C=[],add=(s,t,f,w)=>C.push({s,t,f,w});
@@ -1274,6 +1397,7 @@ function mNext(){
   mv.nChg=n;return `<div class="card nxt" style="margin-top:14px"><h3>${n?`Next time, change ${n===1?'this':'these '+n}`:'Next time: do it all again'}</h3><ul>${R.map(x=>`<li class="${x.ok?'ok':'chg'}"><span class="nl">${x.ok?'✓':'→'} ${x.l}</span><span class="nv"><s>${x.ok?'':'You: '+x.you}</s>${x.ok?x.you:'<b>'+x.aim+'</b>'}</span></li>`).join('')}</ul></div>`;
 }
 function mResult(){
+  sndSet({});$('mGuide').hidden=true;
   const R=mScore(),nx=mNext(),good=!R.bad.length&&R.tex==='Silky'&&!mv.nChg;
   const pick=R.C.slice(0,2);
   let h=`<div class="res"><h2>${good?'Silky and ready to pour':R.bad[0]?R.bad[0].t:'Nearly there'}</h2><p id="vsub" style="margin:8px 0 0">${good?'Glossy microfoam at the right temperature. Do the same again next time.':R.bad[0]?'Here’s what made the biggest difference.':'Good milk. A small change below will make it even better.'}</p>`;
@@ -1288,19 +1412,22 @@ function mResult(){
 $('p-milk').addEventListener('click',e=>{
   const t=e.target;
   const i=t.closest('.info');if(i){openSheet(i.dataset.i);return}
-  const k=t.closest('[data-mk]');if(k){ms[k.dataset.mk]=k.dataset.v;mSetRender();return}
+  const k=t.closest('[data-mk]');if(k){ms[k.dataset.mk]=k.dataset.v;if(k.dataset.mk==='guide')LS.set('ec.mguide',k.dataset.v);mSetRender();return}
   const l=t.closest('[data-ml]');if(l&&mv){mv[l.dataset.ml]=l.dataset.v;mLiveRender();if(mv.stage!=='run')mDraw();return}
   const a=t.closest('[data-ma]');if(!a)return;
   const act=a.dataset.ma;
-  if(act==='back'||act==='setup'){if(mv)cancelAnimationFrame(mRaf);$('mSteam').hidden=true;$('mResult').hidden=true;$('mSetup').hidden=false;mSetRender();window.scrollTo({top:0})}
-  else if(act==='on'){mv.stage='run';mBtns();mLoop()}
+  if(act==='back'||act==='setup'){if(mv)cancelAnimationFrame(mRaf);sndSet({});$('mSteam').hidden=true;$('mResult').hidden=true;$('mSetup').hidden=false;mSetRender();window.scrollTo({top:0})}
+  else if(act==='on'){sndInit();mv.stage='run';mBtns();mLoop()}
   else if(act==='off')mOff();
-  else if(act==='knock'){if(mv.anim)return;mv.knocks++;mBtns();mAnim('knock',650);$('mCue').innerHTML=mv.knocks<=2?(nB(coEff(mv.knocks-1))>nB(coEff(mv.knocks))?'<b>Tap!</b> The big bubbles pop.':'<b>Tap!</b> Hardly any big bubbles to pop: your foam is already fine.'):'Another tap doesn’t help much now. <b>Swirl</b>, then pour.'}
-  else if(act==='swirl'){if(mv.anim)return;$('mCue').innerHTML='<b>Swirling…</b> foam and milk fold together.';mAnim('swirl',2200,()=>{mv.swirls++;mv.swirled=true;mv.sep=0;mBtns();$('mCue').innerHTML=mv.swirls>1?'Glossy, like wet paint. <b>Pour</b> now, before it separates.':'<b>Glossy</b>, like wet paint. Pour straight away, or swirl once more.'})}
+  else if(act==='knock'){if(mv.anim)return;sndInit();sndKnock();mv.knocks++;mBtns();mAnim('knock',650);$('mCue').innerHTML=mv.knocks<=2?(nB(coEff(mv.knocks-1))>nB(coEff(mv.knocks))?'<b>Tap!</b> The big bubbles pop.':'<b>Tap!</b> Hardly any big bubbles to pop: your foam is already fine.'):'Another tap doesn’t help much now. <b>Swirl</b>, then pour.'}
+  else if(act==='swirl'){if(mv.anim)return;sndInit();sndSwirl(2.2);$('mCue').innerHTML='<b>Swirling…</b> foam and milk fold together.';mAnim('swirl',2200,()=>{mv.swirls++;mv.swirled=true;mv.sep=0;mBtns();$('mCue').innerHTML=mv.swirls>1?'Glossy, like wet paint. <b>Pour</b> now, before it separates.':'<b>Glossy</b>, like wet paint. Pour straight away, or swirl once more.'})}
   else if(act==='pour')mResult();
   else if(act==='again')mStart();
 });
 $('mGo').addEventListener('click',mStart);
+$('mSnd').setAttribute('aria-pressed',SND.on);
+$('mSnd').addEventListener('click',()=>{SND.on=!SND.on;LS.set('ec.msnd',SND.on?'on':'off');$('mSnd').setAttribute('aria-pressed',SND.on);if(SND.on)sndInit();if(mv&&mv.stage!=='run')sndSet({});toast(SND.on?'Sound on':'Sound off')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SND.ctx)SND.ctx.suspend()});
 {let drag=false;const J=$('jug');J.addEventListener('pointerdown',e=>{drag=true;J.setPointerCapture(e.pointerId);wandTo(e)});J.addEventListener('pointermove',e=>{if(drag)wandTo(e)});J.addEventListener('pointerup',()=>drag=false);J.addEventListener('pointercancel',()=>drag=false);J.style.touchAction='none';J.style.cursor='pointer'}
 mSetRender();
 
