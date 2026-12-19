@@ -1129,7 +1129,6 @@ function render(){
       h+=`<div class="timer">${timerHTML()}</div><p class="tinfo" id="tinfo">${tinfo()}</p>`;
       h+=tState==='done'?`<div style="text-align:center"><button type="button" class="link" data-act="redo">Redo timer</button></div>`:`<div style="text-align:center"><button type="button" class="link" data-act="manual">I already know my time</button></div>`;
     }
-    h+=`<button type="button" class="dripB" data-act="drip">It only dripped out ›</button>`;
     if(manual||tState==='done')h+=`<div class="list" style="margin-top:16px">${stepper('yield','In the cup',cs.yield,' g')}</div><p class="sub" style="font-size:14px">Weigh it if you can. Target is about ${tD()*2} g.</p><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`;
   }else if(step===2){
     h=`${back}<h2>How did it taste?</h2><p class="sub">Pick the closest one.</p><div class="tastes">${TASTES.map(([v,t,d])=>`<button type="button" data-taste="${v}" aria-pressed="${cs.taste===v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
