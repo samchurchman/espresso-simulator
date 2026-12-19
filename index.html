@@ -559,6 +559,52 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 #hello[hidden]{display:none}#hello p{margin:0;flex:1;font-size:14.5px}#hello .btn{min-height:40px;padding:0 14px}
 .fixB{margin-top:12px;width:100%;min-height:48px}
 .nxt h3{margin:0 0 8px}.nxt ul{list-style:none;margin:0;padding:0}.nxt li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nxt li:first-child{border-top:0}.nxt .nl{font-weight:600;white-space:nowrap}.nxt .chg .nl{color:var(--warn)}.nxt .ok .nl{color:#4d7a4a}.nxt .nv{text-align:right;color:var(--mute)}.nxt .nv s{display:block;font-size:12.5px;text-decoration:none}.nxt .nv s:empty{display:none}.nxt .nv b{color:var(--ink);font-weight:600}
+
+/* ---- result typography: one system ---- */
+#p-result .res,#mResult .res,#p-coach .res{padding:20px}
+#verdict,#mResult h2{font:600 clamp(28px,7.6vw,38px)/1.12 Sora,sans-serif;letter-spacing:-.015em}
+#vsub{font-size:15px;line-height:1.45}
+.kick{display:block;font:600 11.5px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--crema);margin-bottom:7px}
+.cause{padding:16px 16px 14px;border-radius:18px;margin-top:16px}
+.cause h3{font:600 17px/1.3 Sora,sans-serif}
+.cause p{font-size:15px;line-height:1.5;margin:6px 0 0}
+.cause.also{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0;padding:14px 2px 2px}
+.cause.also .kick{color:var(--mute)}
+.cause .pic{max-width:250px;margin:12px auto 2px;background:var(--card2);padding:8px}
+.whatR{margin-top:4px;gap:0 20px}
+.whatB{font-size:14.5px;text-decoration:none;color:var(--crema)}.whatB::after{content:" ›";font-weight:700}
+.fixB{margin-top:12px;width:100%;min-height:48px;background:none!important;border:1.5px solid var(--crema)!important;color:#8a4f1f!important;font-weight:600}
+.res details summary{font-size:15px}
+.res details p{font-size:14.5px;line-height:1.5}
+.stats{gap:8px;margin-top:16px}
+.stats div{padding:10px 12px;border-radius:14px}
+.stats b{font:600 18px/1.2 Sora,sans-serif}
+.stats .sl,.stats span{font-size:12.5px}
+#resMore .card h3,#mResult .card h3{font:600 17px/1.3 Sora,sans-serif}
+.card p,.gc p{font-size:14.5px;line-height:1.5}
+.gc h3{font:600 15px/1.3 Inter,sans-serif}
+/* ---- motion ---- */
+.btn,.seg button,.ctrl button,.info,.tabs button,.bnav button,.whatB,.pic{transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,box-shadow .25s,color .2s,border-color .2s}
+.btn,.seg button,.tabs button{position:relative;overflow:hidden}
+.btn:active,.ctrl button:active,.info:active,.pic:active,.bnav button:active{transform:scale(.95)}
+@media(hover:hover){.btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px #3b24161f}.go:hover{box-shadow:0 10px 26px #3b241640!important}.info:hover{transform:rotate(-8deg) scale(1.06)}}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.16;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.go::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff38 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
+#pull::after,#mGo::after,.hl.go::after{animation:shineLoop 5s ease-in-out 1.2s infinite}
+@media(hover:hover){.go:hover::after{animation:shine .8s ease}}
+@keyframes shine{to{transform:translateX(130%)}}
+@keyframes shineLoop{0%{transform:translateX(-130%)}16%,100%{transform:translateX(130%)}}
+.val.bump{animation:bump .28s cubic-bezier(.2,.8,.2,1.4)}
+@keyframes bump{40%{transform:scale(1.14)}}
+.bnav button[aria-selected=true] svg,.tabs button[aria-selected=true]{animation:hop .4s cubic-bezier(.2,.8,.2,1.3)}
+@keyframes hop{40%{transform:translateY(-3px) scale(1.06)}}
+#p-result:not([hidden]) .res,#p-result:not([hidden]) .cause,#p-result:not([hidden]) #resMore>.card,#mResult:not([hidden])>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+#p-result .cause{animation-delay:.12s!important}#p-result .cause.also{animation-delay:.2s!important}
+#p-result #resMore>.card:nth-child(1),#mResult>*:nth-child(2){animation-delay:.18s!important}
+#p-result #resMore>.card:nth-child(2),#mResult>*:nth-child(3){animation-delay:.26s!important}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
 {
@@ -787,7 +833,7 @@ function result(R){
   const stats=[['r_first','First drops',fmtG(R.t1)+' s'],['r_total','Total time',fmtG(R.total)+' s'],['r_cup','In cup',fmtG(R.out)+' g'],['r_ratio','Ratio','1:'+(R.out/st.dose).toFixed(1)]];
   const statsH=`<div class="stats">${stats.map(([k,a,b])=>`<div><span class="sl">${a}<button type="button" class="info sm" data-i="${k}" aria-label="About ${a.toLowerCase()}">i</button></span><b>${b}</b></div>`).join('')}</div>`;
   let h='';
-  pick.forEach((k,i)=>{const [t,f]=info(k,R),fx=i?null:FIX(k,R);h+=`<div class="cause${i?' also':''}"><h3>${i?'Also: ':'Main cause: '}${t}</h3>${k==='dist'&&!i?`<button type="button" class="pic" data-i="x_wdt">${WDT_SVG}</button>`:''}<p>${i?'':'<b>Try this first:</b> '}${f}</p>${HELP[k]?`<div class="whatR"><button type="button" class="whatB" data-i="${HELP[k][0]}">${HELP[k][1]}</button>${k==='dist'?'<button type="button" class="whatB" data-i="x_nowdt">No WDT tool?</button>':''}</div>`:''}${fx?`<button type="button" class="btn go fixB" data-fix="${k}">${fx[0]}</button>`:''}</div>`});
+  pick.forEach((k,i)=>{const [t,f]=info(k,R),fx=i?null:FIX(k,R);h+=`<div class="cause${i?' also':''}"><span class="kick">${i?'Also check':'Change this next'}</span><h3>${t}</h3><p>${f}</p>${k==='dist'&&!i?`<button type="button" class="pic" data-i="x_wdt">${WDT_SVG}</button>`:''}${HELP[k]?`<div class="whatR"><button type="button" class="whatB" data-i="${HELP[k][0]}">${HELP[k][1]}</button>${k==='dist'?'<button type="button" class="whatB" data-i="x_nowdt">No WDT tool?</button>':''}</div>`:''}${fx?`<button type="button" class="btn fixB" data-fix="${k}">${fx[0]}</button>`:''}</div>`});
   if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(k=>`<p>${info(k,R)[2]}</p>`).join('')}</details>`;
   h+=statsH;
   $('out').innerHTML=h;
@@ -796,7 +842,7 @@ function result(R){
   $('puckTxt').innerHTML=kind==='channel'?'Pinholes, a crack, and a soaked area beside a dry edge: the water took shortcuts. <a href="#" data-go="learn">Learn about channelling</a>':kind==='soupy'?'Wet and sloppy with water on top: not enough resistance, usually a coarse grind or a low dose.':R.choked?'Dense and firm. The grind is so fine the water could barely get through.':'Firm, flat and even. The water passed through the whole puck.';
   let g=[...new Set(pick.map(k=>GEAR[k]))];
   for(const x of st.tampMode==='auto'?['scale','beans']:['scale','wdt'])if(g.length<3&&!g.includes(x))g.push(x);
-  $('gearList').innerHTML=g.slice(0,3).map(x=>`<div class="gc">${x==='wdt'?`<button type="button" class="pic sm" data-i="x_wdt">${WDT_SVG}</button>`:''}<h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p></div>`).join('');
+  $('gearList').innerHTML=g.slice(0,3).map(x=>`<div class="gc"><h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p></div>`).join('');
 }
 
 
@@ -968,7 +1014,7 @@ $('p-setup').addEventListener('click',e=>{
   if(running)return;
   const i=e.target.closest('.info');if(i){openSheet(i.dataset.i);return}
   const s=e.target.closest('.ctrl button[data-k]');
-  if(s){const k=s.dataset.k,[mn,mx,stp]=RANGE[k];st[k]=Math.round(clamp(st[k]+stp*s.dataset.d,mn,mx)*10)/10;sync();effect(k,+s.dataset.d);return}
+  if(s){const k=s.dataset.k,[mn,mx,stp]=RANGE[k];st[k]=Math.round(clamp(st[k]+stp*s.dataset.d,mn,mx)*10)/10;sync();effect(k,+s.dataset.d);const v=$('v-'+k);v.classList.remove('bump');void v.offsetWidth;v.classList.add('bump');return}
   const b=e.target.closest('.seg button');if(!b)return;
   const k=b.dataset.k;
   if(k==='tampMode'&&b.dataset.v!==st.tampMode){if(b.dataset.v==='auto'){st._d=st.dist;st.dist='even'}else{st.dist=st._d||'uneven'}}
@@ -976,6 +1022,7 @@ $('p-setup').addEventListener('click',e=>{
   if(k==='machine'||k==='basket'){const m=M[st.machine];st.dose=m[st.basket];st.yield=st.dose*2;if(k==='machine'){lastGrind=null;st.grind=m.sweet+3}}
   sync();
 });
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.seg button,.tabs button');if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
 let rpt=null;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.ctrl button');if(!b)return;clearInterval(rpt);rpt=setTimeout(()=>{rpt=setInterval(()=>b.click(),90)},420)});
 for(const ev of ['pointerup','pointercancel','pointerleave'])document.addEventListener(ev,()=>{clearTimeout(rpt);clearInterval(rpt)});
@@ -1128,7 +1175,7 @@ function diagnose(){
   const wobNote=sg.wobble&&!C.some(c=>/Channelling/.test(c.title)&&c.score>=3)?`<p style="margin:10px 0 0;color:#44403c"><b>About the wobble:</b> a gentle wobble is normal on many home machines, because their pumps vibrate. It only matters if the shot also tastes sour or thin, spurts, or one spout runs faster.</p>`:'';
   let h=`<div class="res" style="margin-top:26px"><h2>${verdict}</h2><p id="vsub2" style="color:#44403c;margin:8px 0 0">${good?'Write these settings down. This is your recipe for this bag of beans.':'Change one thing at a time, starting with the first.'}</p>${wobNote}`;
   h+=gauge('Total time',T,' s',0,60,25,30)+gauge('Ratio',ratio,'',1,3.2,1.8,2.2,'1:'+ratio.toFixed(1));
-  pick.forEach((c,i)=>{h+=`<div class="cause${i?' also':''}"><h3>${i?'Also: ':'Main cause: '}${c.title}</h3><p>${i?'':'<b>Try this first:</b> '}${c.fix}</p></div>`});
+  pick.forEach((c,i)=>{h+=`<div class="cause${i?' also':''}"><span class="kick">${i?'Also check':'Change this next'}</span><h3>${c.title}</h3><p>${c.fix}</p></div>`});
   if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(c=>`<p>${c.why}</p>`).join('')}</details>`;
   h+=`<div class="plan"><h3>Your next shot</h3><ul><li>${tD} g in → about ${tD*2} g out</li>${pick[0]?`<li>${pick[0].fix}</li>`:''}<li>Aim for first drops around 9 s and a total of 25–30 s</li></ul></div><div class="acts"><button type="button" class="btn go" id="nextShot">Start next shot</button></div></div>`;
   const g=[...new Set(pick.map(c=>c.gear))];for(const x of cs.tampMode==='auto'?['scale','beans']:['scale','wdt'])if(g.length<2&&!g.includes(x))g.push(x);
@@ -1414,7 +1461,7 @@ function mResult(){
   const R=mScore(),nx=mNext(),good=!R.bad.length&&R.tex==='Silky'&&!mv.nChg;
   const pick=R.C.slice(0,2);
   let h=`<div class="res"><h2>${good?'Silky and ready to pour':R.bad[0]?R.bad[0].t:'Nearly there'}</h2><p id="vsub" style="margin:8px 0 0">${good?'Glossy microfoam at the right temperature. Do the same again next time.':R.bad[0]?'Here’s what made the biggest difference.':'Good milk. A small change below will make it even better.'}</p>`;
-  if(!good)pick.forEach((c,i)=>{h+=`<div class="cause${i?' also':''}"><h3>${i?'Also: ':'Main cause: '}${c.t}</h3><p>${i?'':'<b>Try this first:</b> '}${c.f}</p></div>`});
+  if(!good)pick.forEach((c,i)=>{h+=`<div class="cause${i?' also':''}"><span class="kick">${i?'Also check':'Change this next'}</span><h3>${c.t}</h3><p>${c.f}</p></div>`});
   if(!good&&pick.length)h+=`<details><summary>Why?</summary>${pick.map(c=>`<p>${c.w}</p>`).join('')}</details>`;
   h+=`<div class="stats"><div><span class="sl">Temperature</span><b>${Math.round(R.T)}°C</b></div><div><span class="sl">Foam</span><b>${fmtG(R.cm)} cm</b></div><div><span class="sl">Texture</span><b>${R.tex}</b></div><div><span class="sl">Time</span><b>${Math.round(mv.t)} s</b></div></div></div>`;
   h+=nx;
