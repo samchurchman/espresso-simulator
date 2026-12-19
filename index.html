@@ -1129,7 +1129,7 @@ function mStart(){
 function mTick(dt){
   const m=MK[ms.milk],vol=FILL[ms.fill].v,tip=ms.fill==='low'&&mv.tip!=='high'?'high':mv.tip;
   mv.t+=dt;mv.T+=1.9*220/vol*dt;mv.peakT=mv.T;
-  if(tip==='under'){const a=7.5*m.foam*dt*Math.max(.35,1-mv.air/70);mv.air+=a;mv.underT+=dt;if(mv.T>40){mv.lateAir+=a;mv.coarse+=a*.55}}
+  if(tip==='under'){const a=7.5*m.foam*dt*Math.max(.35,1-mv.air/110);mv.air+=a;mv.underT+=dt;if(mv.T>40){mv.lateAir+=a;mv.coarse+=a*.55}}
   else if(tip==='high'){mv.air+=10*m.foam*dt;mv.coarse+=5*dt;mv.highT+=dt}
   else mv.deepT+=dt;
   const roll=mv.pos==='off'&&tip!=='high';
