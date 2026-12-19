@@ -557,6 +557,12 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 .setupIn .sec{margin-top:10px}
 #hello{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--card2);border:1px solid var(--line)}
 #hello[hidden]{display:none}#hello p{margin:0;flex:1;font-size:14.5px}#hello .btn{min-height:40px;padding:0 14px}
+.rdock .btn:not(.go){flex:0 0 auto;padding:0 22px}.rdock .go{white-space:nowrap}
+.plan2{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.plan2 li{display:flex;gap:12px;align-items:flex-start}
+.plan2 li>span{flex:none;width:26px;height:26px;border-radius:50%;background:#3b2416;color:#fff8f0;display:grid;place-items:center;font:600 13px/1 Sora,sans-serif;margin-top:1px}
+.plan2 li>div{flex:1;min-width:0;font-size:15px;line-height:1.5;color:#44403c}
+.plan2 .pic{margin:10px 0 2px}
 .fixB{margin-top:12px;width:100%;min-height:48px}
 .nxt h3{margin:0 0 8px}.nxt ul{list-style:none;margin:0;padding:0}.nxt li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nxt li:first-child{border-top:0}.nxt .nl{font-weight:600;white-space:nowrap}.nxt .chg .nl{color:var(--warn)}.nxt .ok .nl{color:#4d7a4a}.nxt .nv{text-align:right;color:var(--mute)}.nxt .nv s{display:block;font-size:12.5px;text-decoration:none}.nxt .nv s:empty{display:none}.nxt .nv b{color:var(--ink);font-weight:600}
 
@@ -782,7 +788,7 @@ function info(k,R){
 const GEAR={grind:'grinder',retention:'lowret',dose:'scale',ratio:'scale',dist:'wdt',tamp:'tamper',fresh:'beans',roast:'beans',weather:'canister',temp:'scale'};
 const ITEMS={scale:['Espresso scale with timer','Weigh the dose and the shot together, like a café does.'],grinder:['Better burr grinder','Finer, more even steps make dialling in much easier.'],lowret:['Low-retention grinder','Leaves less old coffee behind between shots.'],wdt:['WDT distribution tool','A few stirs before tamping stop channelling. Cheap and very effective.'],tamper:['Calibrated tamper','Clicks at the same pressure every time, so tamping stops being a guess.'],beans:['Fresh local beans','Look for a roast date on the bag and use them 1–3 weeks after it.'],canister:['Airtight bean canister','Keeps beans fresher and drier between shots.'],cleaner:['Machine cleaner and blind basket','For backflushing the group head to clear old coffee oils.'],filter:['Water filter jug','Softer, cleaner water for better-tasting espresso and less scale.']};
 
-let lastR=null;
+let lastR=null,lastFix=null;
 const RT={r_first:'First drops',r_total:'Total time',r_cup:'In cup',r_ratio:'Ratio'};
 const RW={
   r_first:'How long after you start the shot before coffee appears at the spouts. It tells you early whether the grind is right. Aim for about 6–12 seconds, with around 9 ideal.',
@@ -825,18 +831,22 @@ function result(R){
   if(uneven){keys=keys.filter(k=>k!=='dist');keys.unshift('dist')}
   const flat=v==='bal'&&st.days>35&&!R.choked;
   if(flat&&!keys.includes('fresh'))keys.unshift('fresh');
-  const pick=keys.slice(0,2);
+  const pick=keys.slice(0,1);
   $('verdict').textContent=R.timer&&R.ratio>1.35&&v!=='bitter'?'Fast and watery':R.timer&&R.ratio<.7&&!R.choked?'Slow and too short':R.choked?'Choked and bitter':v==='sour'?(uneven?'Sour and bitter at once':'Sour and thin'):v==='bitter'?'Bitter and harsh':flat?'Balanced, but flat':'Dialled in';
-  $('vsub').textContent=flat?`The timing is right, but at ${st.days} days old the beans have lost much of their aroma and sweetness.`:R.choked?'The water could barely get through the puck.':v==='bal'&&!pick.length?'Sweet, balanced and rich. Note these settings.':v==='bal'?'Close, but something is still off.':'Here is what made the biggest difference.';
+  $('vsub').textContent=flat?`The timing is right, but at ${st.days} days old the beans have lost much of their aroma and sweetness.`:R.choked?'The water could barely get through the puck.':v==='bal'&&!pick.length?'Sweet, balanced and rich. Next challenge: tap Adjust, then Something changed.':v==='bal'?'Close. One small change will help.':'Fix one thing at a time. Start here.';
   $('mark').style.left=clamp((R.s+1.5)/3,0,1)*100+'%';
   lastR=R;
   const stats=[['r_first','First drops',fmtG(R.t1)+' s'],['r_total','Total time',fmtG(R.total)+' s'],['r_cup','In cup',fmtG(R.out)+' g'],['r_ratio','Ratio','1:'+(R.out/st.dose).toFixed(1)]];
   const statsH=`<div class="stats">${stats.map(([k,a,b])=>`<div><span class="sl">${a}<button type="button" class="info sm" data-i="${k}" aria-label="About ${a.toLowerCase()}">i</button></span><b>${b}</b></div>`).join('')}</div>`;
   let h='';
-  pick.forEach((k,i)=>{const [t,f]=info(k,R),fx=i?null:FIX(k,R);h+=`<div class="cause${i?' also':''}"><span class="kick">${i?'Also check':'Change this next'}</span><h3>${t}</h3><p>${f}</p>${k==='dist'&&!i?`<button type="button" class="pic" data-i="x_wdt">${WDT_SVG}</button>`:''}${HELP[k]?`<div class="whatR"><button type="button" class="whatB" data-i="${HELP[k][0]}">${HELP[k][1]}</button>${k==='dist'?'<button type="button" class="whatB" data-i="x_nowdt">No WDT tool?</button>':''}</div>`:''}${fx?`<button type="button" class="btn fixB" data-fix="${k}">${fx[0]}</button>`:''}</div>`});
+  lastFix=null;
+  pick.forEach(k=>{const [t,f]=info(k,R),fx=FIX(k,R);if(fx)lastFix=k;
+    const s1=f.replace(/,? ?then pull again\.?$/i,'.').replace(/ and pull again\.?$/i,'.');
+    h+=`<div class="cause"><span class="kick">Your next step</span><h3>${t}</h3><ol class="plan2"><li><span>1</span><div>${s1}${k==='dist'?`<button type="button" class="pic" data-i="x_wdt">${WDT_SVG}</button>`:''}${HELP[k]?`<div class="whatR"><button type="button" class="whatB" data-i="${HELP[k][0]}">${HELP[k][1]}</button>${k==='dist'?'<button type="button" class="whatB" data-i="x_nowdt">No WDT tool?</button>':''}</div>`:''}</div></li><li><span>2</span><div>${fx?'Tap <b>Do it and pull again</b> below.':'Pull another shot.'} The next result shows if anything else needs fixing.</div></li></ol></div>`});
   if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(k=>`<p>${info(k,R)[2]}</p>`).join('')}</details>`;
   h+=statsH;
   $('out').innerHTML=h;
+  $('again').textContent=lastFix?'Do it and pull again':'Pull again';
   const kind=uneven?'channel':(R.L<-.35?'soupy':'even');
   $('puckView').innerHTML=`<img class="pk" src="images/puck-${kind}.jpg" alt="${kind==='channel'?'Channelled':kind==='soupy'?'Soupy':'Even'} espresso puck seen from above">`;
   $('puckTxt').innerHTML=kind==='channel'?'Pinholes, a crack, and a soaked area beside a dry edge: the water took shortcuts. <a href="#" data-go="learn">Learn about channelling</a>':kind==='soupy'?'Wet and sloppy with water on top: not enough resistance, usually a coarse grind or a low dose.':R.choked?'Dense and firm. The grind is so fine the water could barely get through.':'Firm, flat and even. The water passed through the whole puck.';
@@ -1040,7 +1050,7 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 $('hello').hidden=!!LS.get('ec.hello');
 const helloOff=()=>{$('hello').hidden=true;LS.set('ec.hello','1')};
 $('helloX').addEventListener('click',helloOff);$('pull').addEventListener('click',helloOff);
-$('again').addEventListener('click',pull);
+$('again').addEventListener('click',()=>{if(running)return;if(lastFix&&lastR){const fx=FIX(lastFix,lastR);if(fx){fx[1]();sync();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}pull()});
 $('p-result').addEventListener('click',e=>{const i=e.target.closest('[data-i]');if(i){openSheet(i.dataset.i);return}
   const f=e.target.closest('[data-fix]');if(f&&lastR&&!running){const fx=FIX(f.dataset.fix,lastR);if(fx){fx[1]();sync();pull();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}});
 const moreObs=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)$('moreCue').hidden=true},{threshold:.15});moreObs.observe($('resMore'));
