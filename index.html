@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Espresso dial-in simulator</title>
+<meta name="claude:search" content="An interactive espresso simulator for home baristas, in a dark, warm app-style layout. Set up machine, basket, grind, dose, yield, temperature, beans, technique and weather with big plus and minus steppers and short tips, with an info sheet explaining each setting; pull an animated front-view shot with live scales; then see the result, the main cause and the spent puck. A Learn tab explains channelling. Like a barista training game or dial-in calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#130b07;--card:#1e130d;--card2:#281a12;--line:#3a2a1f;--ink:#f6ece2;--mute:#b4a090;--crema:#e2b77a;--acc:#d9a86a;--ok:#e2b77a;--warn:#e07a52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;font-weight:600}
+h2{font-size:clamp(24px,4vw,32px)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--card2)}
+.go{background:linear-gradient(#f0d3a6,#c9955a);border-color:#e6c08c;color:#1d120b;font-weight:600;box-shadow:0 6px 18px #c9955a33,inset 0 1px 0 #fff6}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+<style>
+header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#130b07e6);backdrop-filter:blur(8px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px}
+.top h1{font-size:20px}
+.learnBtn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--crema);font-weight:600}
+.learnBtn[aria-pressed=true]{background:var(--crema);color:#1d120b;border-color:var(--crema)}
+.top h1 span{color:var(--crema)}
+.tabs{display:flex;gap:6px;padding:12px 0;overflow-x:auto}
+.tabs button{flex:1 1 0;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:600;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<div class="wrap">
+<div class="top"><h1>Dial-in <span>simulator</span></h1><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div>
+<nav class="tabs" role="tablist" aria-label="Simulator steps">
+<button role="tab" data-tab="setup" aria-selected="true">Practice</button>
+<button role="tab" data-tab="coach" aria-selected="false">Fix my shot</button>
+</nav>
+</div>
+</header>
+<nav class="bnav" aria-label="Sections">
+<button type="button" data-tab="setup" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 9h1.5a2.5 2.5 0 0 1 0 5H16M4 21h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Practice</span></button>
+<button type="button" data-tab="coach" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fix my shot</span></button>
+<button type="button" data-tab="learn" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Learn</span></button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+
+<section class="panel" id="p-setup">
+<style>
+#p-setup{padding:4px 0 0}
+.recipe{position:relative;overflow:hidden;border-radius:24px;padding:20px;background:radial-gradient(120% 140% at 85% 0%,#6a4128 0%,#2d1b11 55%,#1e130d 100%);border:1px solid #4a3324}
+.recipe small{color:var(--crema);font-weight:600;font-size:13px}
+.recipe .big{font:600 clamp(30px,7vw,44px)/1.05 Sora,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums}
+.recipe .big i{font-style:normal;color:var(--crema);font-weight:500}
+.recipe p{margin:8px 0 0;color:#d9c6b3}
+#event{margin-top:12px;padding:12px 14px;border-radius:16px;background:#e2b77a1a;border:1px solid #e2b77a55;color:#f3dcc0}
+#event:empty{display:none}
+.sec{margin-top:26px}
+.sec>h3{font-size:13px;color:var(--mute);font-family:Inter,sans-serif;font-weight:600;margin:0 4px 10px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.item{padding:16px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lab{display:flex;align-items:center;gap:8px;font-weight:600}
+.info{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--crema);font:600 13px/1 Sora,sans-serif;flex:none;position:relative}
+.info::after{content:"";position:absolute;inset:-8px}
+.val{font:600 22px/1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.step{display:flex;align-items:center;gap:12px;margin-top:12px}
+.step button{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-size:26px;line-height:1}
+.step button:active{background:var(--crema);color:#1d120b;border-color:var(--crema)}
+.step input{flex:1;height:44px;accent-color:var(--acc)}
+.seg{display:flex;gap:6px;margin-top:12px;background:#120a06;border-radius:16px;padding:4px}
+.seg button{flex:1 1 0;min-height:44px;padding:0 8px;border-radius:12px;border:0;background:none;color:var(--mute);font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px #5a4030}
+.tip{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;color:var(--mute)}
+.tip i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ok)}
+.tip.warn{color:#f0b89c}.tip.warn i{background:var(--warn)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw{position:relative;width:56px;height:32px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;border-radius:99px;background:#3a2a1f;transition:.2s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--ink);transition:.2s}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span::after{transform:translateX(24px)}
+.sw input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.dock{position:sticky;bottom:0;margin-top:26px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#130b0700,#130b07 35%);display:flex;gap:10px}
+.dock .go{flex:1;font-size:17px;min-height:56px}
+.dock .btn:not(.go){min-height:56px}
+</style>
+<div class="wrap">
+<div class="recipe">
+<div class="rtop"><small id="rMach">Double shot</small><button type="button" class="info" data-i="weigh" aria-label="Why weigh your coffee">i</button></div>
+<div class="big" id="rBig">16 g <i>→</i> 36 g</div>
+<p id="rSub">Grind 18 · 93°C · medium roast, 14 days</p>
+</div>
+<div id="event"></div>
+<div id="secs"></div>
+<div class="dock"><button class="btn" id="change">Something changed</button><button class="btn go" id="pull">Pull shot</button></div>
+</div>
+</section>
+
+<section class="panel" id="p-shot" hidden>
+<style>
+#p-shot{padding:4px 0 30px}
+#scene{width:100%;aspect-ratio:3/2;display:block;border-radius:24px;background:#24160e}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.read div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.read b{display:block;font:600 clamp(22px,5vw,30px)/1.15 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.read span{font-size:13px;color:var(--mute)}
+#phase{margin:14px 2px 0;font-size:17px;min-height:1.6em;color:#f0dcc6}
+.stagewrap,#p-shot .read,#phase{width:min(100%,calc((100dvh - 300px)*1.5));min-width:min(100%,320px);margin-left:auto;margin-right:auto}
+.stagewrap{position:relative}
+#ff{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #ffffff33;background:#000000a0;color:#fff;font-weight:600;backdrop-filter:blur(6px)}
+#ff[aria-pressed=true]{background:var(--crema);color:#1d120b;border-color:var(--crema)}
+</style>
+<div class="wrap">
+<div class="stagewrap"><canvas id="scene" role="img" aria-label="Photo of a stainless steel espresso machine with a double spout pouring into a glass on a scale"></canvas><button type="button" id="ff" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6l8 6-8 6zM12 6l8 6-8 6z" fill="currentColor"/></svg><span id="ffl">Speed 1×</span></button></div>
+<div class="read">
+<div><span>Time</span><b id="rTime">0.0 s</b></div>
+<div><span>In cup</span><b id="rOut">0.0 g</b></div>
+<div><span>First drops</span><b id="rDrip">–</b></div>
+</div>
+<p id="phase">Set up your shot, then press Pull shot.</p>
+</div>
+</section>
+
+<section class="panel" id="p-result" hidden>
+<style>
+#p-result{padding:4px 0 30px}
+.res{border-radius:24px;padding:22px;background:radial-gradient(120% 140% at 85% 0%,#5a3722 0%,#24160e 60%,#1e130d 100%);border:1px solid #4a3324}
+#verdict{font-size:clamp(30px,7vw,44px)}
+#vsub{color:#d9c6b3;margin:8px 0 0}
+.meter{position:relative;height:14px;border-radius:999px;margin:22px 0 8px;background:linear-gradient(90deg,#f0c419,#e2a24a 38%,#b8763c 50%,#8a4a24 64%,#3a1c0d)}
+.meter i{position:absolute;top:-7px;width:8px;height:28px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 3px #24160e;left:50%;transition:left .6s}
+.ml{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 4px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{background:#00000033;border-radius:14px;padding:10px 12px}
+.stats b{display:block;font:600 20px/1.2 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.cause{margin-top:14px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.cause:not(.also){border-color:#e2b77a88;background:#e2b77a14}
+.cause h3{font-size:18px}
+.cause p{margin:6px 0 0;color:#e8d8c8}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--crema)}
+details p{margin:6px 0 0;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.card .pk{width:100%;max-width:320px;aspect-ratio:1;object-fit:cover;display:block;margin:12px auto;border-radius:50%}
+.card p{margin:0;color:var(--mute)}
+.card a{color:var(--crema);font-weight:600}
+.gl{display:grid;gap:8px;margin-top:10px}
+.gc{background:var(--card2);border-radius:14px;padding:12px 14px}
+.gc h3{font-size:16px}
+.gc p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.note{color:var(--mute);font-size:13px;margin-top:8px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts .btn{flex:1}
+</style>
+<div class="wrap">
+<div class="res">
+<h2 id="verdict">No shot yet</h2>
+<p id="vsub">Pull a shot and your result appears here.</p>
+<div class="meter" aria-hidden="true"><i id="mark"></i></div>
+<div class="ml"><span>Sour</span><span>Balanced</span><span>Bitter</span></div>
+<div id="out"></div>
+</div>
+<div class="two" id="resMore">
+<div class="card"><h3>The puck</h3><div id="puckView"></div><p id="puckTxt">Knock out the puck after each shot. It shows how the water travelled.</p></div>
+<div class="card"><h3>Tools that would help</h3><div class="gl" id="gearList"></div><p class="note">Sample suggestions. Product links will go here.</p></div>
+</div>
+<div class="dock rdock"><button class="btn" data-go="setup">Adjust</button><button class="btn go" id="again">Pull again</button></div>
+<button type="button" id="moreCue" hidden><span>The puck and tools</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+</section>
+
+<section class="panel" id="p-coach" hidden>
+<style>
+#p-coach{padding:4px 0 30px}
+.dots{display:flex;gap:6px;margin:4px 0 16px}
+.dots i{flex:1;height:4px;border-radius:9px;background:var(--line)}
+.dots i.on{background:var(--crema)}
+.wz h2{font-size:clamp(26px,6vw,34px)}
+.wz .sub{color:var(--mute);margin:6px 0 0}
+.back{background:none;border:0;color:var(--mute);min-height:44px;padding:0;font-weight:600}
+.sum{margin-top:18px;border-radius:24px;padding:22px;background:radial-gradient(120% 140% at 85% 0%,#6a4128 0%,#2d1b11 55%,#1e130d 100%);border:1px solid #4a3324}
+.sum .big{font:600 clamp(32px,8vw,46px)/1.05 Sora,sans-serif}
+.sum .big i{font-style:normal;color:var(--crema);font-weight:500}
+.sum p{margin:8px 0 0;color:#d9c6b3}
+.row2{display:flex;gap:10px;margin-top:16px}
+.row2 .btn{flex:1}
+.ed{margin-top:16px}
+.timer{display:grid;place-items:center;margin:24px 0 8px}
+.tbtn{width:min(240px,64vw);aspect-ratio:1;border-radius:50%;border:2px solid #6a4a36;background:radial-gradient(circle at 50% 35%,#3a2618,#1e130d);color:var(--ink);display:grid;place-content:center;gap:6px;text-align:center;box-shadow:0 10px 40px #0008}
+.tbtn b{font:600 clamp(40px,12vw,58px)/1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.tbtn span{font-size:15px;color:#e8d8c8;padding:0 18px}
+.tbtn.run{border-color:var(--crema);box-shadow:0 0 0 6px #e2b77a22,0 10px 40px #0008}
+.tbtn.drops{background:radial-gradient(circle at 50% 35%,#6b3f20,#2a170c)}
+.tinfo{text-align:center;color:var(--mute);min-height:1.5em}
+.tinfo b{color:var(--ink)}
+.link{background:none;border:0;color:var(--crema);font-weight:600;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px}
+.tastes{display:grid;gap:10px;margin-top:18px}
+.tastes button{text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);min-height:64px}
+.tastes button b{display:block;font:600 18px/1.2 Sora,sans-serif}
+.tastes button span{display:block;color:var(--mute);font-size:15px;margin-top:3px}
+.tastes button[aria-pressed=true]{border-color:var(--crema);background:#e2b77a14}
+.blk{margin-top:18px}
+.blk>h3{font-size:13px;color:var(--mute);font-family:Inter,sans-serif;font-weight:600;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#120a06;color:var(--mute);font-weight:600;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--card2);color:var(--ink);border-color:var(--crema)}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 40%}
+.gauge{margin-top:14px}
+.gauge .gl2{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.gauge .gl2 b{color:var(--ink)}
+.track{position:relative;height:10px;border-radius:99px;background:#00000055;margin-top:6px}
+.track .band{position:absolute;top:0;bottom:0;border-radius:99px;background:#e2b77a55;border:1px solid #e2b77a99}
+.track .dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #24160e}
+.plan{margin-top:14px;padding:16px;border-radius:18px;background:var(--card2);border:1px solid var(--line)}
+.plan h3{font-size:18px}
+.plan ul{margin:8px 0 0;padding-left:20px;color:#e8d8c8}
+#p-coach details summary{margin-bottom:10px}
+#p-coach details{margin-top:18px}
+#p-coach summary{color:var(--crema)}
+</style>
+<div class="wrap">
+<div class="dots" id="wzDots"></div>
+<div class="wz" id="wz"></div>
+<div id="cOut"></div>
+</div>
+</section>
+
+<section class="panel" id="p-learn" hidden>
+<style>
+#p-learn{padding:4px 0 30px}
+.lead{font-size:18px;max-width:62ch;margin:10px 0 0;color:#44403c}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:14px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.steps b{display:block;font-family:Sora,sans-serif;font-weight:600}
+.steps p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.pucks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-top:14px}
+.pucks figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.pucks img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:16px;margin-top:10px}
+.pucks figcaption{color:var(--mute);margin-top:6px;font-size:15px}
+.pucks h3{font-size:18px}
+#p-learn h2{margin-top:32px}
+#p-learn h2:first-child{margin-top:8px}
+</style>
+<div class="wrap">
+<h2>What is channelling?</h2>
+<p class="lead">Water is lazy. If the coffee has a loose spot, a crack or a thin edge, the water rushes through that one path instead of soaking through the whole puck.</p>
+<p class="lead">Coffee along the channel is over-extracted (bitter) and the rest is barely touched (sour), so the shot tastes both at once.</p>
+<h2>Signs during the shot</h2>
+<div class="steps" id="signs"></div>
+<h2>The puck afterwards</h2>
+<div class="pucks" id="learnPucks"></div>
+
+<h2>How to stop it</h2>
+<div class="steps" id="fixes"></div>
+<div class="acts"><button class="btn go" data-go="setup">Try it in the simulator</button></div>
+</div>
+</section>
+
+<div id="sheet" hidden>
+<style>
+#sheet{position:fixed;inset:0;z-index:50;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.sh{width:min(560px,100%);max-height:85vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sh h3{font-size:24px}
+.sh>p,#shW{color:#e8d8c8;margin:10px 0 0;font-size:17px}
+#shN{margin-top:14px;padding:14px;border-radius:16px;background:var(--card2);color:#e8d8c8}
+#shN b{color:var(--crema)}
+#shN a{color:var(--crema);font-weight:600}
+.sh .btn{width:100%;margin-top:16px}
+</style>
+<div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><h3 id="shT"></h3><div id="shW"></div><div id="shN"></div><button class="btn go" id="shX">Got it</button></div>
+</div>
+
+<style>
+/* compact layout */
+.recipe{padding:14px 18px;border-radius:20px}
+.recipe .big{font-size:clamp(26px,5vw,34px);margin-top:2px}
+.recipe p{margin-top:4px;font-size:15px}
+#secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 16px;align-items:start}
+.sec{margin-top:14px}
+.sec>h3{margin:0 4px 6px}
+.list{border-radius:18px}
+.item{padding:10px 14px}
+.head{min-height:44px}
+.lab{font-size:15px}
+.info{width:26px;height:26px;font-size:12px}
+.ctrl{display:flex;align-items:center;gap:6px;flex:none}
+.ctrl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-size:22px;line-height:1;touch-action:manipulation}
+.ctrl button:active{background:var(--crema);color:#1d120b;border-color:var(--crema)}
+.ctrl .val{min-width:66px;text-align:center;font:600 19px/1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.seg{margin-top:6px;padding:3px;border-radius:14px}
+.seg button{min-height:40px;font-size:14px}
+.tip{margin:6px 0 0;font-size:13px}
+.seg.inl{margin:0;flex:0 1 auto;gap:2px}
+.seg.inl button{flex:0 1 auto;padding:0 12px;min-height:40px;white-space:nowrap}
+@media(max-width:380px){.seg.inl button{padding:0 8px;font-size:13px}}
+.dock{margin-top:14px;padding-top:10px}
+.dock .go,.dock .btn:not(.go){min-height:50px}
+.sum{margin-top:12px;padding:14px 18px;border-radius:20px}
+.sum .big{font-size:clamp(26px,5vw,34px)}
+.row2{margin-top:12px}
+.timer{margin:14px 0 4px}
+.tbtn{width:min(200px,52vw,34dvh)}
+.tastes{gap:8px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.tastes button{padding:10px 14px;min-height:56px}
+.tastes button b{font-size:16px}
+.tastes button span{font-size:14px}
+.blk{margin-top:12px}
+.dots{margin:0 0 10px}
+
+/* app-style phone layout */
+button,.ctrl,.seg,.chips{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+header{padding-top:env(safe-area-inset-top)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.bnav{display:none}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:40;max-width:min(92vw,460px);padding:10px 16px;border-radius:999px;background:#f6ece2;color:#1d120b;font-size:15px;text-align:center;box-shadow:0 8px 30px #000a;transition:opacity .2s,transform .2s}
+#toast b{color:#7a3f14}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){
+  .tabs,.learnBtn{display:none}
+  .top{padding:10px 0 8px}
+  .top h1{font-size:18px}
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#1a100bf2;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;background:none;border:0;color:var(--mute);font-size:12px;font-weight:600}
+  .bnav svg{width:24px;height:24px}
+  .bnav button[aria-selected=true]{color:var(--crema)}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .dock{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px}
+  #toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+  .stagewrap,#p-shot .read,#phase{width:100%}
+  #scene{aspect-ratio:4/5;max-height:calc(100dvh - 260px);width:auto;max-width:100%;margin:0 auto}
+}
+
+/* clean light theme */
+:root{color-scheme:light;--bg:#f6f4f1;--card:#ffffff;--card2:#f1ede8;--line:#e6e0d9;--ink:#1c1917;--mute:#78716c;--crema:#a5672b;--acc:#a5672b;--ok:#cfa678;--warn:#d4572f}
+header{background:linear-gradient(#f6f4f1 75%,#f6f4f1e6)}
+.btn{background:#fff;border-color:var(--line)}
+.go{background:#1c1917!important;border-color:#1c1917!important;color:#fff!important;box-shadow:0 6px 16px #1c191726}
+.learnBtn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.recipe,.res,.sum,.intro{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px #0000000a,0 10px 28px #0000000d}
+.recipe p,.sum p,#vsub,#vsub2,.cause p,.plan ul,.lead,.sh>p,#shN,.tbtn span,#phase{color:#44403c}
+#event{background:#fbf3ea;border-color:#ecd9c3;color:#5c3d1e}
+.list,.card,.tastes button,.chips button,.steps div,.pucks figure,.read div,.sh{background:#fff}
+.seg{background:#efebe6}
+.seg button{color:var(--mute)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #00000022}
+.tip.warn{color:#b4502c}
+.sw span{background:#d6d0c9}.sw span::after{background:#fff;box-shadow:0 1px 3px #0003}.sw input:checked+span{background:var(--ink)}
+.dock{background:linear-gradient(#f6f4f100,#f6f4f1 35%)}
+#scene{background:#e9e4de}
+.meter i{background:var(--ink);box-shadow:0 0 0 3px #fff}
+.stats div,.gc,.plan{background:#f6f4f1}
+.cause{background:#fff}
+.cause:not(.also){border-color:#dcb58b;background:#fdf7f0}
+.info,.ctrl button{background:#fff;border-color:var(--line)}
+.ctrl button:active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tbtn{border:2px solid var(--line);background:radial-gradient(circle at 50% 35%,#fff,#efebe6);box-shadow:0 10px 30px #0000001a;color:var(--ink)}
+.tbtn.run{border-color:var(--crema);box-shadow:0 0 0 6px #a5672b22,0 10px 30px #0000001a}
+.tbtn.drops{background:radial-gradient(circle at 50% 35%,#fbeee0,#efd6ba)}
+.tastes button[aria-pressed=true]{background:#fdf7f0;border-color:var(--crema)}
+.chips button{color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.track{background:#ece7e1}.track .band{background:#a5672b2e;border-color:#a5672b80}.track .dot{background:var(--ink);box-shadow:0 0 0 3px #fff}
+#sheet{background:#0006}
+#toast{background:var(--ink);color:#fff;box-shadow:0 8px 30px #0003}#toast b{color:#f2c995}
+.bnav{background:#fffffff2!important}
+.dots i{background:#e6e0d9}
+summary{color:var(--crema)}
+
+.recipe .big{display:flex;align-items:flex-start;gap:12px}
+.recipe .big span{display:flex;flex-direction:column}
+.recipe .big small{font:500 12px/1.3 Inter,sans-serif;color:var(--mute);margin-top:4px}
+.recipe .big i{line-height:1.05}
+.rtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.recipe{position:sticky;top:var(--hh,60px);z-index:9;transition:padding .2s}
+.recipe .big,.recipe .big small,#rSub{transition:font-size .2s,margin .2s}
+.recipe.stuck{padding:10px 16px;box-shadow:0 8px 24px #0000001f}
+.recipe.stuck .big{font-size:24px}
+.recipe.stuck .big small{font-size:11px;margin-top:2px}
+.recipe.stuck #rSub{font-size:13px;margin-top:2px}
+.recipe.pulse{animation:pulse .5s}
+@keyframes pulse{40%{box-shadow:0 0 0 3px #a5672b55,0 8px 24px #0000001f}}
+
+.shl{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;font-size:16px}
+#shW b{color:var(--ink)}
+
+#shW{color:#44403c;margin:10px 0 0;font-size:17px}
+
+.stats .sl{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.info.sm{width:24px;height:24px;font-size:11px}
+
+.nrd{margin-top:12px}
+.nrd summary{min-height:44px;font-weight:600}
+
+summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.nrd summary{justify-content:space-between;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card2);color:var(--ink)}
+.nrd[open] summary{border-radius:14px 14px 0 0}
+.nrd .shl{margin:0;padding:12px 16px 12px 34px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px}
+
+.rdock .btn{flex:1}
+#moreCue{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 6px 20px #0000001f;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translate(-50%,4px)}}
+@media(max-width:760px){#moreCue{bottom:calc(150px + env(safe-area-inset-bottom))}}
+#resMore{scroll-margin-top:90px}
+</style>
+<script>
+{
+const M={home:{name:'Home espresso machine',sweet:15,single:11,double:18,ret:1.5}};
+const SEGS={stopMode:[['weight','By weight'],['timer','Machine timer']],tampMode:[['manual','Manual'],['auto','Auto-tamp']],basket:[['single','Single'],['double','Double']],roast:[['light','Light'],['medium','Medium'],['dark','Dark']],dist:[['even','Even (WDT)'],['uneven','Uneven']],tamp:[['light','Light'],['firm','Firm'],['hard','Hard']],weather:[['normal','Normal'],['humid','Humid'],['dry','Dry']]};
+const RANGE={shotTime:[15,45,1,' s'],grind:[1,30,1,''],dose:[7,22,.5,' g'],yield:[12,60,1,' g'],temp:[88,97,1,'°C'],days:[1,60,1,' days']};
+const SECS=[['Recipe',[['basket','Basket'],['stopMode','Shot stops'],['grind','Grind'],['dose','Dose (in)'],['yield','Stop at (yield)'],['shotTime','Shot time'],['temp','Temperature']]],['Beans',[['roast','Roast'],['days','Days since roast']]],['Technique',[['tampMode','Tamping'],['dist','Distribution'],['tamp','Tamp'],['purge','Purge grinder']]],['Conditions',[['weather','Weather']]]];
+const WHAT={
+  weigh:'Trained baristas weigh both the ground coffee going in and the espresso coming out. Guessing by eye can be several grams off, which is enough to turn a good shot sour or bitter.',
+  basket:'How much coffee the portafilter holds: one shot or two.',
+  grind:'Your biggest control. On most grinders a smaller number means finer. Finer grounds slow the water down and pull out more flavour. Coarser grounds let it rush through. Move one or two steps at a time.',
+  dose:'How much ground coffee goes in the basket. More coffee means more resistance and a slower shot.',
+  yield:'You choose this one: it’s when you stop the shot. Stop when the cup reaches this weight. Your grind and dose decide how long it takes to get there. Most recipes aim for double the dose, called a 1:2 ratio. If your machine’s one-cup or two-cup button stops the shot for you, check the weight in the cup, because those buttons go by volume and can vary.',
+  temp:'Hotter water pulls out more flavour, cooler water less. 93°C suits most beans.',
+  roast:'How dark the beans were roasted. It changes how easily the flavour comes out.',
+  days:'Check the roast date on the bag. Freshly roasted beans are full of carbon dioxide, so they need to rest before they make good espresso.<ul class="shl"><li><b>Rest:</b> about 7–21 days for espresso. Light roasts often need closer to two weeks; dark roasts are usually ready sooner.</li><li><b>Too fresh</b> (under about 5 days): the gas foams up as big bubbles, the stream looks thick, pale and frothy, the shot runs unevenly and can taste sharp.</li><li><b>Stale</b> (over about 5 weeks): little gas is left, so shots run fast with thin, pale crema and taste flat. Grinding finer fixes the speed, not the flavour.</li><li><b>Storage:</b> keep beans airtight, away from light and heat, and buy what you’ll use in 2–3 weeks.</li></ul><details class="nrd"><summary>No roast date on the bag?</summary><ul class="shl"><li><b>Bloom test:</b> pour a little hot water over freshly ground coffee. Fresh coffee bubbles and puffs up; stale coffee barely bubbles.</li><li><b>Bag test:</b> seal some beans in a zip-lock bag overnight. If it puffs up, they’re fairly fresh.</li><li><b>Smell:</b> a strong, sweet aroma means fresher; flat or papery means old.</li><li><b>The shot:</b> thin, pale crema and a fast shot even when you grind finer point to stale beans.</li><li><b>Best-before date:</b> often set 6–12 months after roasting, so beans near it are well past their best for espresso.</li><li><b>Ask:</b> your café or roaster will usually tell you the roast date.</li></ul></details>',
+  dist:'Grounds come out of the grinder clumpy, and tapping the basket doesn’t fix it. An even bed needs a WDT tool: a handle with several very fine needles that you stir through the grounds before tamping.',
+  stopMode:'How your shot ends. Either you stop it when the cup reaches a weight, or your machine stops it after a set time (many automatic home machines let you set, say, 28 or 30 seconds). With a timer, the time is fixed and the amount in the cup becomes the result of your grind and dose.',
+  shotTime:'The time your machine is set to run each shot. Your grind and dose then decide how much espresso comes out in that time.',
+  tampMode:'Some machines, such as Breville’s Impress models, tamp the coffee for you. That keeps the tamp level and consistent, but there’s no chance to stir the grounds with a WDT tool first. Some let you adjust how firmly they tamp.',
+  tamp:'Pressing the grounds into a firm, flat puck. Level and consistent matters more than force.',
+  purge:'Grinders keep a little old coffee inside. After changing the setting, the next shot is a mix of old and new unless you grind and throw away 1–2 g first.',
+  weather:'Ground coffee soaks up moisture from the air, so the same grind setting behaves differently on humid and dry days. That is why baristas adjust the grind as the weather changes.'
+};
+const st={machine:'home',basket:'double',grind:18,dose:16,yield:36,temp:93,roast:'medium',days:14,dist:'uneven',tamp:'firm',tampMode:'manual',stopMode:'weight',shotTime:28,weather:'normal',purge:false};
+let lastGrind=null,running=false,ff=false,sheetKey=null;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fmtG=v=>(Math.round(v*10)/10).toFixed(1);
+const fmtV=(k,v)=>(k==='dose'?fmtG(v):v)+(k==='days'&&v===1?' day':RANGE[k][3]);
+
+function tab(name){
+  const mode=['setup','shot','result'].includes(name)?'setup':name;
+  document.querySelectorAll('.tabs button,.bnav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===mode));
+  document.querySelector('.learnBtn').setAttribute('aria-pressed',name==='learn');
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+name);
+  window.scrollTo({top:0});
+  if(name==='shot'){fit();draw()}
+  if(name==='result'&&lastR)requestAnimationFrame(showCue);else if($('moreCue'))$('moreCue').hidden=true;
+}
+
+$('secs').innerHTML=SECS.map(([t,items])=>`<div class="sec"><h3>${t}</h3><div class="list">${items.map(([k,l])=>{
+  const head=`<div class="head"><div class="lab"><span id="lab-${k}">${l}</span><button type="button" class="info" data-i="${k}" aria-label="About ${l.toLowerCase()}">i</button></div>${RANGE[k]?`<div class="ctrl"><button type="button" data-k="${k}" data-d="-1" aria-label="Less ${l.toLowerCase()}">−</button><span class="val" id="v-${k}"></span><button type="button" data-k="${k}" data-d="1" aria-label="More ${l.toLowerCase()}">+</button></div>`:''}${SEGS[k]?`<div class="seg inl" id="seg-${k}"></div>`:''}${k==='purge'?`<label class="sw"><input type="checkbox" id="purge" aria-label="Purge grinder"><span></span></label>`:''}</div>`;
+  const ctl='';
+  return `<div class="item" id="it-${k}">${head}${ctl}<p class="tip" id="c-${k}"><i></i><span></span></p></div>`}).join('')}</div></div>`).join('');
+
+function notes(){
+  const m=M[st.machine],tD=m[st.basket],d=st.days,rt=st.yield/st.dose;
+  const L={
+    basket:st.basket==='single'?`Single: <b>${m.single} g in → about ${m.single*2} g out.</b> Trickier to get right, which is why many people always pull a double.`:`Double: <b>18 g in → about 36 g out.</b> The easiest place to start.`,
+    grind:'<b>Lower number = finer</b>: slower shot, heading towards bitter. <b>Higher number = coarser</b>: faster shot, heading towards sour.',
+    dose:Math.abs(st.dose-tD)<.5?`On target for this basket (<b>${tD} g</b>).`:st.dose<tD?`<b>Under</b> the ${tD} g target, so expect a faster, sourer shot.`:`<b>Over</b> the ${tD} g target, so expect a slower shot that can choke.`,
+    yield:`Your ratio is <b>1:${rt.toFixed(1)}</b>. ${rt<1.7?'Short and intense, often sour.':rt>2.4?'Long and thin, often bitter.':'Right around the classic 1:2.'}`,
+    temp:st.temp>94?'<b>Hot.</b> More extraction, useful for light roasts, but can turn bitter.':st.temp<92?'<b>Cool.</b> Less extraction, useful for dark roasts, but can taste sour.':'<b>Standard.</b> Suits most medium roasts.',
+    roast:{light:'<b>Light:</b> dense beans, harder to extract, lean sour. Usually need a finer grind and hotter water.',medium:'<b>Medium:</b> the easiest to dial in.',dark:'<b>Dark:</b> extract easily and turn bitter fast. Usually need a coarser grind or cooler water.'}[st.roast],
+    days:d<5?'<b>Too fresh.</b> Still releasing gas, which shows as big foamy bubbles and an uneven shot.':d<7?'<b>Nearly ready.</b> Still a little gassy.':d<=21?'<b>The sweet spot</b> for espresso (about 7–21 days).':d<=35?'<b>Still good</b>, but starting to fade. You may need to grind a touch finer.':'<b>Going stale.</b> Shots run faster with thin, pale crema.',
+    dist:(st.dist==='even'?'<b>Even</b> means you stirred the grounds with a multi-needle WDT tool before tamping, so water soaks through all the coffee at the same rate.':'<b>Uneven</b> is what most people have without a WDT tool: clumps and loose spots give the water shortcuts. This is called channelling.')+' <a href="#" data-go="learn">See how on the Learn tab</a>',
+    tamp:{light:'<b>Light:</b> a loose puck lets water find easy paths, so the shot runs fast.',firm:'<b>Firm and level:</b> just right. The grind does the rest.',hard:'<b>Hard:</b> packs the puck tighter and slows the shot a little. It doesn’t fix a coarse grind.'}[st.tamp],
+    weather:{normal:'<b>Typical day.</b> No adjustment needed.',humid:'<b>Humid:</b> grounds soak up moisture and clump, so the shot runs <b>slower</b> and more bitter. Fix: grind 1–2 steps <b>coarser</b>.',dry:'<b>Dry:</b> grounds go fluffy and full of static, so the shot runs <b>faster</b> and more sour. Fix: grind 1–2 steps <b>finer</b>.'}[st.weather],
+    stopMode:st.stopMode==='timer'?'<b>Machine timer:</b> the shot always runs for the set time, so how much lands in the cup tells you if the grind is right. Too much means too coarse; too little means too fine.':'<b>By weight:</b> you stop the shot when the cup reaches your target weight. The time it takes tells you if the grind is right.',
+    shotTime:`Set to <b>${st.shotTime} s</b>. Most recipes aim for about 25–30 s.`,
+    tampMode:st.tampMode==='auto'?'<b>Auto-tamp:</b> the machine tamps level every time. There’s no WDT step, so the dose and settling the grounds matter more.':'<b>Manual:</b> you stir and tamp yourself, so distribution and tamp are up to you.',
+    weigh:'<b>Tip:</b> put your cup on a small coffee scale during the shot and stop at about double your dose, for example <b>18 g in → 36 g out</b>.',
+    purge:st.purge?'<b>On:</b> every shot uses only freshly ground coffee at your current setting.':'<b>Off:</b> after a grind change, your next shot still contains some old grounds, so it won’t fully change yet.'
+  };
+  const S={
+    basket:st.basket==='single'?['Trickier to dial in',1]:['Easiest place to start',0],
+    grind:['Lower number = finer, slower shot',0],
+    dose:Math.abs(st.dose-tD)<.5?[`On target (${tD} g)`,0]:st.dose<tD?[`Under ${tD} g: runs faster`,1]:[`Over ${tD} g: runs slower`,1],
+    yield:[`You stop it here · 1:${rt.toFixed(1)}${rt<1.7?' · short, often sour':rt>2.4?' · long, often bitter':' · classic'}`,rt<1.7||rt>2.4],
+    temp:st.temp>94?['Hot: more extraction',1]:st.temp<92?['Cool: less extraction',1]:['Standard',0],
+    roast:{light:['Leans sour',1],medium:['Easiest to dial in',0],dark:['Leans bitter',1]}[st.roast],
+    days:d<5?['Too fresh: foamy, uneven',1]:d<7?['Nearly ready',1]:d<=21?['Sweet spot',0]:d<=35?['Starting to fade',1]:['Stale: runs fast',1],
+    dist:st.dist==='even'?['Stirred with a WDT tool',0]:['No WDT: causes channelling',1],
+    tamp:{light:['Too loose: runs fast',1],firm:['Just right',0],hard:['Slows the shot a little',1]}[st.tamp],
+    weather:{normal:['No adjustment needed',0],humid:['Runs slower: grind coarser',1],dry:['Runs faster: grind finer',1]}[st.weather],
+    stopMode:st.stopMode==='timer'?['Fixed time: watch how much comes out',0]:['You stop at a weight',0],
+    shotTime:st.shotTime<25||st.shotTime>32?[`${st.shotTime} s: outside the usual 25–30 s`,1]:['Usual range',0],
+    tampMode:st.tampMode==='auto'?['Tamped for you: no WDT step',0]:['You stir and tamp by hand',0],
+    purge:st.purge?['Only fresh grounds',0]:['Old grounds mix in after a change',1]
+  };
+  return {L,S};
+}
+
+function sync(){
+  for(const k in SEGS){$('seg-'+k).innerHTML=SEGS[k].map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${st[k]===v}">${l}</button>`).join('')}
+  for(const k in RANGE)$('v-'+k).textContent=fmtV(k,st[k]);
+  $('purge').checked=st.purge;
+  const {L,S}=notes();
+  for(const k in S){const c=$('c-'+k);c.className='tip'+(S[k][1]?' warn':'');c.querySelector('span').textContent=S[k][0]}
+  if(sheetKey&&L[sheetKey])$('shN').innerHTML=L[sheetKey];
+  $('it-dist').hidden=st.tampMode==='auto';$('lab-tamp').textContent=st.tampMode==='auto'?'Auto-tamp strength':'Tamp';
+  $('it-yield').hidden=st.stopMode==='timer';$('it-shotTime').hidden=st.stopMode!=='timer';
+  const m=M[st.machine];
+  $('rMach').textContent=st.basket==='single'?'Single shot':'Double shot';
+  $('rBig').innerHTML=`<span>${fmtG(st.dose).replace('.0','')} g<small>ground coffee in</small></span><i>→</i>`+(st.stopMode==='timer'?`<span>${st.shotTime} s<small>machine stops at</small></span>`:`<span>${st.yield} g<small>espresso out</small></span>`);
+  const ex=[st.tampMode==='auto'?'auto-tamp':st.dist==='even'?'WDT':'no WDT',st.tamp==='firm'?'':st.tamp+' tamp',st.weather==='normal'?'':st.weather,st.purge?'purged':''].filter(Boolean);
+  $('rSub').textContent=`Grind ${st.grind} · ${st.temp}°C · ${st.roast}, ${st.days} day${st.days===1?'':'s'} · ${ex.join(' · ')}`;
+}
+let toastT=null;
+function toast(msg){const t=$('toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+function effect(k,v){
+  const d=st.days,E={
+    grind:v>0?'Higher number = coarser <b>→ faster shot</b>':'Lower number = finer <b>→ slower shot</b>',
+    dose:v>0?'More coffee <b>→ slower shot</b>':'Less coffee <b>→ faster shot</b>',
+    yield:v>0?'Stop later <b>→ lighter</b>, can turn bitter':'Stop earlier <b>→ stronger</b>, can turn sour',
+    temp:v>0?'Hotter <b>→ more flavour out</b>, can turn bitter':'Cooler <b>→ less flavour out</b>, can turn sour',
+    days:d<5?'Very fresh <b>→ foamy, uneven shot</b>':d<7?'Nearly rested <b>→ still a little gassy</b>':d<=21?'Rested beans <b>→ sweet spot</b>':d<=35?'Ageing beans <b>→ shot speeds up</b>':'Stale beans <b>→ faster shot, flat taste</b>',
+    roast:{light:'Light roast <b>→ harder to extract</b>, leans sour',medium:'Medium roast <b>→ easiest to dial in</b>',dark:'Dark roast <b>→ extracts fast</b>, leans bitter'}[v],
+    dist:v==='even'?'Stirred with WDT <b>→ even flow</b>':'No stir <b>→ water finds shortcuts</b>',
+    tamp:{light:'Light tamp <b>→ looser puck, faster</b>',firm:'Firm tamp <b>→ just right</b>',hard:'Hard tamp <b>→ slightly slower</b>'}[v],
+    weather:{normal:'Normal day <b>→ no change</b>',humid:'Humid <b>→ grounds clump, shot slows</b>',dry:'Dry <b>→ static, shot speeds up</b>'}[v],
+    purge:v?'Purge on <b>→ only fresh grounds</b>':'Purge off <b>→ old grounds mix in</b>',
+    stopMode:v==='timer'?'Machine timer <b>→ time is fixed, watch the weight</b>':'By weight <b>→ you stop at a target</b>',
+    shotTime:v>0?'Longer time <b>→ more in the cup</b>':'Shorter time <b>→ less in the cup</b>',
+    tampMode:v==='auto'?'Auto-tamp <b>→ level tamp every time</b>, no WDT step':'Manual <b>→ you stir and tamp</b>',
+    basket:v==='single'?'Single <b>→ 11 g in</b>, trickier':'Double <b>→ 18 g in</b>, easiest'
+  };
+  if(E[k])toast(E[k]);
+  const rc=document.querySelector('.recipe');rc.classList.remove('pulse');void rc.offsetWidth;rc.classList.add('pulse');
+}
+function openSheet(k){
+  sheetKey=k;const res=k.startsWith('r_');const lab=res?RT[k]:k==='weigh'?'Why weigh your coffee?':SECS.flatMap(s=>s[1]).find(x=>x[0]===k)[1];
+  $('shT').textContent=lab;$('shW').innerHTML=res?RW[k]:WHAT[k];$('shN').innerHTML=res?resNote(k):notes().L[k];
+  $('sheet').hidden=false;$('shX').focus();
+}
+function closeSheet(){$('sheet').hidden=true;const k=sheetKey;sheetKey=null;const b=document.querySelector(`.info[data-i="${k}"]`);if(b)b.focus()}
+
+function compute(){
+  const m=M[st.machine],tD=m[st.basket],tY=tD*2;
+  let eff=st.grind,retG=0;
+  if(lastGrind!==null&&lastGrind!==st.grind&&!st.purge){retG=m.ret;eff=st.grind+(lastGrind-st.grind)*Math.min(.5,m.ret/st.dose*1.5)}
+  const c={grind:.075*(m.sweet-st.grind),retention:.075*(st.grind-eff),dose:2*Math.log(st.dose/tD),tamp:{light:-.07,firm:0,hard:.09}[st.tamp],weather:{normal:0,humid:.12,dry:-.1}[st.weather],fresh:st.days<5?.12*(5-st.days)/4:st.days<=21?0:-Math.min(.35,(st.days-21)/60*.6),roast:{light:.06,medium:0,dark:-.08}[st.roast],dist:st.dist==='uneven'?-.28:0};
+  const L=Object.values(c).reduce((a,b)=>a+b,0),r=Math.exp(L);
+  const t1=clamp(9*r**1.3,2,30),timer=st.stopMode==='timer';
+  let ratio,tMain,total,out,choked=false;
+  if(timer){total=st.shotTime;const tt1=Math.min(t1,total-.5);out=Math.max(.5,tY*(total-tt1)/(19*r));tMain=total-tt1;ratio=out/tY;choked=r>1.6&&ratio<.45}
+  else{ratio=st.yield/tY;tMain=19*r*ratio;total=t1+tMain;out=st.yield;if(total>60){choked=true;out=st.yield*Math.max(0,(60-t1)/tMain)**1.15;total=60}}
+  const sRatio=(timer?.4:1.2)*Math.log(Math.max(ratio,.05)),sTemp=(st.temp-93)*.12,sRoast={light:-.25,medium:0,dark:.25}[st.roast];
+  const s=1.6*L+sRatio+sTemp+sRoast;
+  const imp={grind:1.6*c.grind,retention:1.6*c.retention,dose:1.6*c.dose,tamp:1.6*c.tamp,weather:1.6*c.weather,fresh:1.6*c.fresh,roast:1.6*c.roast+sRoast,dist:1.6*c.dist,ratio:timer?0:sRatio,temp:sTemp};
+  return {m,tD,tY,r,L,t1:Math.min(t1,total-.5),tMain:total-Math.min(t1,total-.5),total,out,choked,s,imp,retG,timer,ratio};
+}
+
+function info(k,R){
+  const i=R.imp[k],m=R.m,n=Math.abs(m.sweet-st.grind),d=st.days;
+  const T={
+    grind:i<0?['Grind too coarse',`Grind ${n} step${n===1?'':'s'} finer, then pull again.`,'Coarse grounds let water rush through before it can pick up the sweeter flavours, so the shot tastes sour and thin.']:['Grind too fine',`Grind ${n} step${n===1?'':'s'} coarser, then pull again.`,'Fine grounds pack tightly and slow the water, so it pulls out harsh, bitter flavours.'],
+    retention:['Old grounds still in the grinder','Tick “Purge” so the first 1–2 g are thrown away after a grind change, then pull again.',`About ${m.ret} g from your previous grind setting was still in the grinder, so this shot was a mix of old and new.`],
+    dose:i<0?['Dose too low',`Use ${R.tD} g in the basket.`,'Less coffee means less resistance, so water runs through too fast.']:['Dose too high',`Use ${R.tD} g in the basket.`,'An overfilled basket slows the water and can choke the shot.'],
+    tamp:i>0?['Tamped too hard','Tamp firmly and level, not with all your weight. Let the grind control the flow.','A very hard tamp packs the puck tighter and slows the shot.']:['Tamp too light','Tamp firmly and level.','A light tamp leaves the puck loose, so water finds an easy way through.'],
+    weather:i>0?['Humid day','Grind 1–2 steps coarser to make up for it.','Moist air makes grounds clump, which slows the shot even with the same settings.']:['Dry day','Grind 1–2 steps finer to make up for it.','Dry air makes grounds fluffy and full of static, so water runs through faster.'],
+    fresh:d<5?['Beans too fresh',`They are only ${d} day${d===1?'':'s'} off roast. Rest them until about day 7.`,'Freshly roasted beans are still releasing carbon dioxide. It foams up as big bubbles and pushes the water through unevenly.']:['Beans past their best',`At ${d} days old, grinding finer can fix the timing but not the lost flavour. For the best taste, use beans 7–21 days off roast.`,'As beans age they lose the gas and aromatic oils that give espresso its sweetness, aroma and crema. Water also runs through faster, which is why a finer grind can get the timing right, but the cup still tastes flat and dull.'],
+    roast:i<0?['Light roast','Grind a little finer and raise the temperature to 94–95°C.','Light roasts are denser and harder to extract, so they lean sour.']:['Dark roast','Grind a little coarser or lower the temperature to 91°C.','Dark roasts extract easily and turn bitter quickly.'],
+    dist:['Uneven distribution (channelling)','Stir the grounds with a fine needle tool (WDT) before tamping.','Water found the loose spots and rushed through them. Some coffee was over-extracted and some barely touched, so it tastes sour and bitter at once. That is what the spurts were.'],
+    ratio:i>0?['Shot ran too long',`Stop the shot at about ${R.tY} g.`,'The last part of a shot is mostly bitter, watery flavour.']:['Stopped too early',`Let it run to about ${R.tY} g.`,'The sweetness comes in the middle of the shot. Stopping early leaves it sour and sharp.'],
+    temp:i>0?['Water too hot','Set the temperature to 93°C.','Very hot water pulls out more bitter compounds.']:['Water too cool','Set the temperature to 93°C.','Cooler water extracts less, which leans sour.']
+  };
+  return T[k];
+}
+const GEAR={grind:'grinder',retention:'lowret',dose:'scale',ratio:'scale',dist:'wdt',tamp:'tamper',fresh:'beans',roast:'beans',weather:'canister',temp:'scale'};
+const ITEMS={scale:['Espresso scale with timer','Weigh the dose and the shot together, like a café does.'],grinder:['Better burr grinder','Finer, more even steps make dialling in much easier.'],lowret:['Low-retention grinder','Leaves less old coffee behind between shots.'],wdt:['WDT distribution tool','A few stirs before tamping stop channelling. Cheap and very effective.'],tamper:['Calibrated tamper','Clicks at the same pressure every time, so tamping stops being a guess.'],beans:['Fresh local beans','Look for a roast date on the bag and use them 1–3 weeks after it.'],canister:['Airtight bean canister','Keeps beans fresher and drier between shots.'],cleaner:['Machine cleaner and blind basket','For backflushing the group head to clear old coffee oils.'],filter:['Water filter jug','Softer, cleaner water for better-tasting espresso and less scale.']};
+
+let lastR=null;
+const RT={r_first:'First drops',r_total:'Total time',r_cup:'In cup',r_ratio:'Ratio'};
+const RW={
+  r_first:'How long after you start the shot before coffee appears at the spouts. It tells you early whether the grind is right. Aim for about 6–12 seconds, with around 9 ideal.',
+  r_total:'From pressing start to stopping the shot, including pre-infusion. For a 1:2 shot, aim for about 25–30 seconds.',
+  r_cup:'How much espresso ended up in the cup, weighed on a scale. Aim for about double your dose: 36 g for an 18 g double, 22 g for an 11 g single.',
+  r_ratio:'Ground coffee in compared with espresso out. 1:2 means 18 g of coffee makes 36 g of espresso. Most espresso sits between 1:1.8 and 1:2.5. Shorter, like 1:1.5, is stronger and can taste sour. Longer, like 1:3, is lighter and can taste bitter or thin.'
+};
+function resNote(k){
+  const R=lastR;if(!R)return '';
+  const rt=R.out/st.dose,tg=R.tD*2;
+  if(k==='r_first')return R.t1<5?`<b>Early (${fmtG(R.t1)} s):</b> water got through too easily. Usually the grind is too coarse, the dose is too low, or the puck channelled.`:R.t1>12?`<b>Late (${fmtG(R.t1)} s):</b> water struggled to get through. Usually the grind is too fine or the dose too high.`:`<b>Right on time (${fmtG(R.t1)} s).</b>`;
+  if(k==='r_total')return R.timer?`Your machine is set to stop at <b>${st.shotTime} s</b>, so the amount in the cup is what tells you about the grind.`:R.total<22?`<b>Too fast (${fmtG(R.total)} s).</b> Grind finer to slow it down.`:R.total>35?`<b>Too slow (${fmtG(R.total)} s).</b> Grind coarser to speed it up.`:`<b>Good timing (${fmtG(R.total)} s).</b>`;
+  if(k==='r_cup')return Math.abs(R.out-tg)<=3?`<b>On target</b> (${fmtG(R.out)} g of about ${tg} g).`:R.out>tg?`<b>${fmtG(R.out-tg)} g more</b> than the ${tg} g target.${R.timer?' On a timer, that means the grind is too coarse.':''}`:`<b>${fmtG(tg-R.out)} g less</b> than the ${tg} g target.${R.timer?' On a timer, that means the grind is too fine.':''}`;
+  if(k==='r_ratio')return rt<1.7?`<b>1:${rt.toFixed(1)}: short and strong.</b> Can taste sour or sharp.`:rt>2.5?`<b>1:${rt.toFixed(1)}: long and light.</b> Can taste thin or bitter.`:`<b>1:${rt.toFixed(1)}: in the classic range.</b>`;
+  return '';
+}
+function result(R){
+  const v=R.s<-.3?'sour':R.s>.3?'bitter':'bal';
+  const uneven=st.dist==='uneven',foam=st.days<5;
+  let keys=Object.keys(R.imp).filter(k=>Math.abs(R.imp[k])>.1);
+  keys=v==='sour'?keys.filter(k=>R.imp[k]<0).sort((a,b)=>R.imp[a]-R.imp[b]):v==='bitter'?keys.filter(k=>R.imp[k]>0).sort((a,b)=>R.imp[b]-R.imp[a]):[];
+  if(foam&&!keys.includes('fresh'))keys.push('fresh');
+  if(uneven){keys=keys.filter(k=>k!=='dist');keys.unshift('dist')}
+  const flat=v==='bal'&&st.days>35&&!R.choked;
+  if(flat&&!keys.includes('fresh'))keys.unshift('fresh');
+  const pick=keys.slice(0,2);
+  $('verdict').textContent=R.timer&&R.ratio>1.35&&v!=='bitter'?'Fast and watery':R.timer&&R.ratio<.7&&!R.choked?'Slow and too short':R.choked?'Choked and bitter':v==='sour'?(uneven?'Sour and bitter at once':'Sour and thin'):v==='bitter'?'Bitter and harsh':flat?'Balanced, but flat':'Dialled in';
+  $('vsub').textContent=flat?`The timing is right, but at ${st.days} days old the beans have lost much of their aroma and sweetness.`:R.choked?'The water could barely get through the puck.':v==='bal'&&!pick.length?'Sweet, balanced and rich. Note these settings.':v==='bal'?'Close, but something is still off.':'Here is what made the biggest difference.';
+  $('mark').style.left=clamp((R.s+1.5)/3,0,1)*100+'%';
+  lastR=R;
+  const stats=[['r_first','First drops',fmtG(R.t1)+' s'],['r_total','Total time',fmtG(R.total)+' s'],['r_cup','In cup',fmtG(R.out)+' g'],['r_ratio','Ratio','1:'+(R.out/st.dose).toFixed(1)]];
+  const statsH=`<div class="stats">${stats.map(([k,a,b])=>`<div><span class="sl">${a}<button type="button" class="info sm" data-i="${k}" aria-label="About ${a.toLowerCase()}">i</button></span><b>${b}</b></div>`).join('')}</div>`;
+  let h='';
+  pick.forEach((k,i)=>{const [t,f]=info(k,R);h+=`<div class="cause${i?' also':''}"><h3>${i?'Also: ':'Main cause: '}${t}</h3><p>${i?'':'<b>Try this first:</b> '}${f}</p></div>`});
+  if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(k=>`<p>${info(k,R)[2]}</p>`).join('')}</details>`;
+  h+=statsH;
+  $('out').innerHTML=h;
+  const kind=uneven?'channel':(R.L<-.35?'soupy':'even');
+  $('puckView').innerHTML=`<img class="pk" src="images/puck-${kind}.jpg" alt="${kind==='channel'?'Channelled':kind==='soupy'?'Soupy':'Even'} espresso puck seen from above">`;
+  $('puckTxt').innerHTML=kind==='channel'?'Pinholes, a crack, and a soaked area beside a dry edge: the water took shortcuts. <a href="#" data-go="learn">Learn about channelling</a>':kind==='soupy'?'Wet and sloppy with water on top: not enough resistance, usually a coarse grind or a low dose.':R.choked?'Dense and firm. The grind is so fine the water could barely get through.':'Firm, flat and even. The water passed through the whole puck.';
+  let g=[...new Set(pick.map(k=>GEAR[k]))];
+  for(const x of st.tampMode==='auto'?['scale','beans']:['scale','wdt'])if(g.length<3&&!g.includes(x))g.push(x);
+  $('gearList').innerHTML=g.slice(0,3).map(x=>`<div class="gc"><h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p></div>`).join('');
+}
+
+
+/* scene: photo background (1536×1024) drawn at 384×256 logical units */
+const cv=$('scene'),cx=cv.getContext('2d');
+let V={phase:'idle',t:0,w:0,dose:0,R:null,drips:[],spurts:[],splash:[],dt:0};
+let CROP=[345,270,840,560];
+const SPL={x:175,y:124.6},SPR={x:209.5,y:124.6},MC=192.25;
+const GT=131.3,INB=173.7,GL=[160.5,165],GR=[222,217.5];
+const photo=new Image(),hl=new Image();
+photo.onload=()=>draw();hl.onload=()=>draw();
+photo.src='images/machine.jpg';hl.src='images/glass-hl.png';
+function fit(){const w=cv.clientWidth;if(!w)return;CROP=innerWidth<=760?[465,235,600,750]:[345,270,840,560];const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(w*CROP[3]/CROP[2]*d)}
+const sceneObs=new ResizeObserver(()=>{fit();draw()});sceneObs.observe(cv);
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const STOPS=[[0,[38,14,6]],[.3,[96,44,18]],[.65,[146,86,40]],[1,[214,172,118]]];
+function shotRGB(q){for(let i=1;i<STOPS.length;i++){if(q<=STOPS[i][0]){const [a,ca]=STOPS[i-1],[b,cb]=STOPS[i];return mix(ca,cb,(q-a)/(b-a))}}return STOPS[3][1]}
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function lg(c,x0,y0,x1,y1,stops){const g=c.createLinearGradient(x0,y0,x1,y1);for(const [o,k] of stops)g.addColorStop(o,k);return g}
+function cremaFrac(){const R=V.R;if(!R)return .3;if(st.days<5)return .5;if(st.days>35)return .1;if(st.dist==='uneven'||R.r<.7)return .15;return .3}
+function liquidH(){return Math.min(40,V.w*.62)}
+function surfaceY(){return INB-liquidH()}
+function edgeX(y,side){const k=clamp((y-GT)/(INB-GT),0,1),e=side<0?GL:GR;return e[0]+(e[1]-e[0])*k}
+function flowState(){
+  const R=V.R;if(!R||V.phase!=='brew'||V.t<R.t1||V.t>=R.total)return null;
+  const p=clamp((V.t-R.t1)/R.tMain,0,1),rate=R.out/R.tMain;
+  const body=clamp(R.r**.8,.15,1.15)*(1-.6*p**3);
+  const q=clamp(p*.85+(1-clamp(R.r,0,1))*.55+(st.days>35?.15:0),0,1);
+  return {p,rate,body,q};
+}
+function draw(){
+  if(!cv.width)return;
+  const now=performance.now()/1000;
+  cx.setTransform(1,0,0,1,0,0);
+  if(photo.complete&&photo.naturalWidth)cx.drawImage(photo,CROP[0],CROP[1],CROP[2],CROP[3],0,0,cv.width,cv.height);else{cx.fillStyle='#2a1a11';cx.fillRect(0,0,cv.width,cv.height)}
+  const k=cv.width/CROP[2]*4;cx.setTransform(k,0,0,k,-CROP[0]/4*k,-CROP[1]/4*k);
+  /* scale display */
+  cx.fillStyle='#050d09';cx.beginPath();if(cx.roundRect)cx.roundRect(167,193.2,53,13.4,2);else cx.rect(167,193.2,53,13.4);cx.fill();
+  cx.strokeStyle='#ffffff22';cx.lineWidth=.4;cx.stroke();
+  cx.fillStyle='#9dffd6';cx.shadowColor='#5dffb0';cx.shadowBlur=4;cx.textBaseline='middle';
+  const wt=fmtG(V.w),F1='700 11px ui-monospace,Menlo,monospace',F2='700 6px ui-monospace,Menlo,monospace';
+  cx.font=F1;const w1=cx.measureText(wt).width;cx.font=F2;const w2=cx.measureText('g').width;
+  const x0=193.5-(w1+1+w2)/2;cx.textAlign='left';
+  cx.font=F1;cx.fillText(wt,x0,200.4);cx.font=F2;cx.fillText('g',x0+w1+1,201.6);
+  cx.shadowBlur=0;cx.textBaseline='alphabetic';cx.textAlign='center';
+  drawFlow(now);
+  drawLiquid(now);
+  if(hl.complete&&hl.naturalWidth)cx.drawImage(hl,159,128,65,64);
+  drawParticles();
+  if(V.phase==='done')drawSteam(now);
+}
+function band(C,k,off){cx.beginPath();C.forEach(([x,y,w],i)=>{const X=x+off*w-w*k;i?cx.lineTo(X,y):cx.moveTo(X,y)});for(let i=C.length-1;i>=0;i--){const [x,y,w]=C[i];cx.lineTo(x+off*w+w*k,y)}cx.closePath()}
+function stream(s,dir,f,y1,now,wm){
+  const fz=st.days<5?clamp((5-st.days)/4,.4,1):0;
+  const width=clamp(1.3+1.4*f.rate/1.9,1.1,4.2)*wm*(1+1.3*fz);
+  const bend=14*clamp((f.body-.4)/.6,0,1),wob=(f.body<.55?.9:.2)+fz*.4+(st.dist==='uneven'?.9:0),taper=(f.body>.6?.5:.1)*(1-.8*fz),c=mix(shotRGB(f.q),[204,156,104],.62*fz);
+  const N=24,C=[];
+  for(let i=0;i<=N;i++){const t=i/N;C.push([s.x+dir*bend*(1-(1-t)**2.4)+wob*Math.sin(now*9+t*7+dir)*t,s.y+(y1-s.y)*t,width*(1-taper*t)/2])}
+  cx.save();cx.translate(3,1);cx.globalAlpha=.14;band(C,1.4,0);cx.fillStyle='#000';cx.fill();cx.restore();
+  cx.save();cx.globalAlpha=f.body<.5?.85:1;
+  band(C,1,0);cx.fillStyle=rgba(mix(c,[0,0,0],.35),1);cx.fill();
+  band(C,.6,-.1);cx.fillStyle=rgba(c,1);cx.fill();
+  band(C,.16,-.4);cx.fillStyle='rgba(255,232,205,.45)';cx.fill();
+  if(fz){cx.lineWidth=.3;for(let k=0;k<10;k++){const t=(now*1.1+k/10+(dir>0?.06:0))%1,[x,y,w]=C[Math.round(t*N)],rr=w*(.6+.7*((k*37)%10)/10);cx.fillStyle='rgba(236,204,160,.6)';cx.strokeStyle='rgba(90,45,15,.65)';cx.beginPath();cx.arc(x+(k%2?.4:-.4)*w,y,rr,0,7);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.7)';cx.beginPath();cx.arc(x+(k%2?.4:-.4)*w-rr*.35,y-rr*.35,rr*.28,0,7);cx.fill()}}
+  if(!fz&&f.body>.7&&st.dist==='even'){cx.fillStyle=rgba(shotRGB(0),.8);for(let k=0;k<5;k++){const t=(now*1.5+k/5+(dir>0?.1:0))%1,[x,y,w]=C[Math.round(t*N)];cx.beginPath();cx.ellipse(x+(k%2?.35:-.35)*w,y,w*.35,w*.9,0,0,7);cx.fill()}}
+  cx.restore();
+  return C[N];
+}
+function drawFlow(now){
+  const R=V.R;V.impact=null;if(!R)return;
+  if(V.phase==='brew'&&V.t<R.t1){const b=clamp(1-(R.t1-V.t)/1.6,0,1);if(b>0)for(const s of [SPL,SPR]){cx.fillStyle=rgba(shotRGB(0),1);cx.beginPath();cx.ellipse(s.x,s.y+b*1.6,.8+b*1.5,b*2.4,0,0,7);cx.fill();cx.fillStyle='rgba(255,230,200,.4)';cx.beginPath();cx.arc(s.x-b*.5,s.y+b*1.1,b*.5,0,7);cx.fill()}}
+  const f=flowState();if(!f)return;
+  const y1=surfaceY();
+  if(f.rate<.7){V.dripAcc=(V.dripAcc||0)+V.dt*f.rate*3;if(V.dripAcc>1){V.dripAcc=0;const s=Math.random()<.5?SPL:SPR;V.drips.push({x:s.x,y:s.y,vy:0,c:shotRGB(f.q*.5)})}return}
+  const un=st.dist==='uneven';
+  const a=stream(SPL,1,f,y1,now,un?.55+.5*Math.abs(Math.sin(now*11)):1);
+  const b=stream(SPR,-1,f,y1,now,un?1.3:1);
+  V.impact=[a,b];
+  const c=shotRGB(f.q);
+  if(f.body<.5&&Math.random()<.5){const p=Math.random()<.5?a:b;V.splash.push({x:p[0],y:y1,vx:(Math.random()-.5)*26,vy:-12-Math.random()*16,life:.3,c})}
+  if(un&&Math.random()<.14){const dir=Math.random()<.5?-1:1,s=dir<0?SPL:SPR;V.spurts.push({x:s.x+dir*2,y:s.y-1,vx:dir*(25+Math.random()*40),vy:Math.random()*12,life:.6,c})}
+}
+function glassPath(){cx.beginPath();cx.moveTo(GL[0]+1.2,GT+1);cx.lineTo(GR[0]-1.2,GT+1);cx.lineTo(GR[1]-1.4,INB);cx.lineTo(GL[1]+1.4,INB);cx.closePath()}
+function drawLiquid(now){
+  const h=liquidH();if(h<.4)return;
+  cx.save();glassPath();cx.clip();
+  const top=INB-h,cf=cremaFrac(),ch=Math.max(.8,h*cf),stale=st.days>35;
+  cx.globalAlpha=.96;
+  cx.fillStyle=lg(cx,GL[0],0,GR[0],0,[[0,'#0e0502'],[.3,'#3b1a0a'],[.55,'#4a2210'],[1,'#0b0401']]);cx.fillRect(150,top+ch,80,h);
+  cx.fillStyle=lg(cx,0,top,0,top+ch,[[0,stale?'#c3a07a':'#dba567'],[.55,stale?'#94683e':'#ad6430'],[1,'#4a200c']]);cx.fillRect(150,top,80,ch+.6);
+  cx.fillStyle=lg(cx,GL[0],0,GR[0],0,[[0,'rgba(0,0,0,.45)'],[.28,'rgba(0,0,0,0)'],[.72,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.5)']]);cx.fillRect(150,top,80,ch+.6);
+  cx.globalAlpha=1;
+  if(cf>=.25&&st.days>=5){cx.fillStyle='rgba(60,24,8,.5)';for(let i=0;i<24;i++)cx.fillRect(GL[0]+4+(i*37)%54,top+1+(i*13)%Math.max(1.5,ch-1.5),1.2,.8)}
+  if(st.days<5){cx.lineWidth=.5;for(let i=0;i<12;i++){const x=GL[0]+5+(i*29)%50,y=top+1.5+(i*7)%Math.max(2,ch-2),r=1.2+i%3*.7;cx.fillStyle='rgba(240,205,155,.6)';cx.strokeStyle='rgba(110,60,25,.8)';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.arc(x-r*.35,y-r*.35,r*.3,0,7);cx.fill()}}
+  const lx=edgeX(top,-1),rx=edgeX(top,1);
+  cx.fillStyle=stale?'rgba(200,165,125,.9)':'rgba(222,170,110,.95)';cx.beginPath();cx.ellipse((lx+rx)/2,top,(rx-lx)/2,1.8,0,0,7);cx.fill();
+  if(V.impact)for(const [x] of V.impact){cx.fillStyle='rgba(250,215,170,.45)';cx.beginPath();cx.ellipse(x,top,2.6+Math.sin(now*20)*.5,1,0,0,7);cx.fill()}
+  cx.restore();
+}
+function drawParticles(){
+  const dt=V.dt||0,sy=surfaceY();
+  V.drips=V.drips.filter(d=>{d.vy+=260*dt;d.y+=d.vy*dt;return d.y<sy});
+  for(const k of ['spurts','splash'])V[k]=V[k].filter(d=>{d.life-=dt;d.vy+=180*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;return d.life>0});
+  for(const d of V.drips){cx.fillStyle=rgba(d.c,1);cx.beginPath();cx.ellipse(d.x,d.y,1.3,2,0,0,7);cx.fill();cx.fillStyle='rgba(255,230,200,.4)';cx.beginPath();cx.arc(d.x-.4,d.y-.6,.4,0,7);cx.fill()}
+  for(const d of [...V.spurts,...V.splash]){cx.fillStyle=rgba(d.c,.9);cx.beginPath();cx.arc(d.x,d.y,1,0,7);cx.fill()}
+}
+function drawSteam(now){
+  const a=clamp(1-(now-V.doneAt)/4,0,1)*.28;if(a<=0)return;
+  cx.strokeStyle=`rgba(255,248,240,${a})`;cx.lineWidth=2.4;cx.lineCap='round';
+  for(let k=0;k<3;k++){cx.beginPath();for(let i=0;i<=12;i++){const t=i/12,y=GT-3-t*30,x=MC-8+k*8+Math.sin(now*1.5+t*5+k*2)*3.5*t;i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
+}
+function say(key,txt){if(!V[key]){V[key]=1;$('phase').textContent=txt}}
+function tick(){
+  const R=V.R;if(!R)return;const dt=V.dt;
+  if(V.phase==='grind'){
+    V.g+=dt;const p=clamp(V.g/1.4,0,1);V.dose=st.dose*p;
+    if(p>=1){V.phase='brew';V.t=0;$('phase').textContent='Pre-infusion: the puck is soaking…'}
+  }else if(V.phase==='brew'){
+    V.t+=dt;const tt=Math.min(V.t,R.total);$('rTime').textContent=fmtG(tt)+' s';
+    if(tt>=R.t1){
+      if(!V.dripShown){V.dripShown=1;$('rDrip').textContent=fmtG(R.t1)+' s';$('phase').textContent=R.choked?'Barely dripping. The shot is choking.':R.t1<6?'Coffee already, and fast. Too early.':'First drops, right on time.'}
+      const p=clamp((tt-R.t1)/R.tMain,0,1);V.w=R.out*p**1.15;$('rOut').textContent=fmtG(V.w)+' g';
+      if(p>.2&&!R.choked){if(st.days<5)say('n1','Thick, pale and foamy with big bubbles: these beans are too fresh and still releasing gas.');else if(st.dist==='uneven')say('n1','Spurting and flickering: water is channelling through the puck.');else if(R.r<.75)say('n1','Pale, thin stream falling straight down: it is running too fast.');else if(R.r>1.3)say('n1','Dark, slow and thin: the shot is struggling to flow.');else say('n1','Thick, syrupy streams curving in towards each other as they fall. A great sign.')}
+      if(p>.8&&R.r>=.75&&!R.choked&&st.dist==='even')say('n2','Turning golden (blonding). Nearly there…');
+    }
+    if(V.t>=R.total){
+      V.phase='done';V.doneAt=performance.now()/1000;V.w=R.out;
+      $('phase').textContent=`Done: ${fmtG(R.out)} g in ${fmtG(R.total)} s. Loading your result…`;
+      lastGrind=st.grind;result(R);
+      setTimeout(()=>{running=false;tab('result')},2000);
+    }
+  }
+}
+let loopOn=false;
+function loop(){
+  if(loopOn)return;loopOn=true;let last=performance.now();
+  const f=now=>{V.dt=Math.min(.05,(now-last)/1000)*(ff?4:1);last=now;tick();draw();
+    const steam=V.phase==='done'&&now/1000-V.doneAt<4;
+    if(running||steam||V.drips.length||V.spurts.length)requestAnimationFrame(f);else loopOn=false};
+  requestAnimationFrame(f);
+}
+function pull(){
+  if(running)return;
+  const R=compute();running=true;$('event').textContent='';
+  V={phase:'grind',g:0,t:0,w:0,dose:0,R,drips:[],spurts:[],splash:[],dt:0};
+  $('rTime').textContent='0.0 s';$('rOut').textContent='0.0 g';$('rDrip').textContent='–';
+  $('phase').textContent=R.retG?`Grinding ${fmtG(st.dose)} g. Some old grounds from the last setting are mixed in (the dark layer).`:`Grinding ${fmtG(st.dose)} g…`;
+  tab('shot');fit();loop();
+}
+
+
+const EVENTS=[
+  ['Humid day today. Ground coffee soaks up moisture and clumps, so your usual settings will run slower.',()=>{st.weather='humid'}],
+  ['Dry, windy day. The grounds will be fluffy and full of static, so your usual settings will run faster.',()=>{st.weather='dry'}],
+  ['New bag of beans, roasted just 3 days ago. Very fresh beans are still releasing gas, so the shot will be foamy and uneven.',()=>{st.days=3}],
+  ['Your beans are now 6 weeks old. Stale beans give less resistance, so shots run faster.',()=>{st.days=42}],
+  ['New bag: a light roast this time. Light roasts are harder to extract and lean sour.',()=>{st.roast='light';st.days=10}],
+  ['New bag: a dark roast this time. Dark roasts extract easily and lean bitter.',()=>{st.roast='dark';st.days=12}]
+];
+let lastEv=-1;
+$('change').addEventListener('click',()=>{
+  if(running)return;
+  let i;do{i=Math.floor(Math.random()*EVENTS.length)}while(i===lastEv);lastEv=i;
+  st.weather='normal';EVENTS[i][1]();sync();
+  $('event').textContent=EVENTS[i][0]+' Pull a shot to see the change, then adjust.';
+  $('event').scrollIntoView({block:'nearest',behavior:'smooth'});
+});
+$('p-setup').addEventListener('click',e=>{
+  if(running)return;
+  const i=e.target.closest('.info');if(i){openSheet(i.dataset.i);return}
+  const s=e.target.closest('.ctrl button[data-k]');
+  if(s){const k=s.dataset.k,[mn,mx,stp]=RANGE[k];st[k]=Math.round(clamp(st[k]+stp*s.dataset.d,mn,mx)*10)/10;sync();effect(k,+s.dataset.d);return}
+  const b=e.target.closest('.seg button');if(!b)return;
+  const k=b.dataset.k;
+  if(k==='tampMode'&&b.dataset.v!==st.tampMode){if(b.dataset.v==='auto'){st._d=st.dist;st.dist='even'}else{st.dist=st._d||'uneven'}}
+  st[k]=b.dataset.v;effect(k,b.dataset.v);
+  if(k==='machine'||k==='basket'){const m=M[st.machine];st.dose=m[st.basket];st.yield=st.dose*2;if(k==='machine'){lastGrind=null;st.grind=m.sweet+3}}
+  sync();
+});
+let rpt=null;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.ctrl button');if(!b)return;clearInterval(rpt);rpt=setTimeout(()=>{rpt=setInterval(()=>b.click(),90)},420)});
+for(const ev of ['pointerup','pointercancel','pointerleave'])document.addEventListener(ev,()=>{clearTimeout(rpt);clearInterval(rpt)});
+$('purge').addEventListener('change',e=>{st.purge=e.target.checked;sync();effect('purge',st.purge)});
+$('shX').addEventListener('click',closeSheet);
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+const hdr=document.querySelector('header'),rcard=document.querySelector('.recipe');
+const setHH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');
+const hdrObs=new ResizeObserver(setHH);hdrObs.observe(hdr);setHH();
+addEventListener('scroll',()=>rcard.classList.toggle('stuck',scrollY>40),{passive:true});
+$('pull').addEventListener('click',pull);
+$('again').addEventListener('click',pull);
+$('p-result').addEventListener('click',e=>{const i=e.target.closest('.info');if(i)openSheet(i.dataset.i)});
+const moreObs=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)$('moreCue').hidden=true},{threshold:.15});moreObs.observe($('resMore'));
+function showCue(){const m=$('resMore').getBoundingClientRect();$('moreCue').hidden=m.top<innerHeight-120}
+addEventListener('scroll',()=>{if(scrollY>80)$('moreCue').hidden=true},{passive:true});
+$('moreCue').addEventListener('click',()=>{$('resMore').scrollIntoView({behavior:'smooth',block:'start'});$('moreCue').hidden=true});
+$('ff').addEventListener('click',()=>{ff=!ff;$('ff').setAttribute('aria-pressed',ff);$('ffl').textContent=ff?'Speed 4×':'Speed 1×'});
+for(const n of document.querySelectorAll('.tabs,.bnav'))n.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!running)tab(b.dataset.tab)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();if(!$('sheet').hidden){$('sheet').hidden=true;sheetKey=null}if(!running)tab(a.dataset.go)}});
+$('signs').innerHTML=[
+  ['Coffee arrives early','First drops at 3–5 seconds instead of about 9.'],
+  ['Spurts and sprays','Jets of coffee shoot sideways out of the spouts or the basket.'],
+  ['Pale streaks early','The stream turns light and watery well before the end.'],
+  ['Spouts run unevenly','One spout pours much faster than the other.']
+].map(([a,b])=>`<div><b>${a}</b><p>${b}</p></div>`).join('');
+$('learnPucks').innerHTML=[
+  ['even','Good puck','Firm, flat and evenly dark all over. No holes, cracks or puddles.'],
+  ['channel','Channelled puck','Look for pinholes, a crack, a shiny soaked area and a paler dry area where the water skipped the coffee.'],
+  ['soupy','Soupy puck','Wet and sloppy with water sitting on top. Too little resistance, usually a coarse grind or low dose. Often confused with channelling.']
+].map(([k,t,c])=>`<figure><h3>${t}</h3><img src="images/puck-${k}.jpg" alt="${t} seen from above" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
+$('fixes').innerHTML=[
+  ['Stir with a WDT tool','A WDT tool is a handle with several very fine needles. Stir in small circles all the way to the bottom of the basket to break up clumps, then level the top and tamp.'],
+  ['Auto-tamp machine?','Machines that tamp for you, such as Breville’s Impress models, leave no chance to stir. Get the dose right, tap the portafilter gently to settle the grounds level, and keep the basket dry.'],
+  ['Tamp level','A tilted tamp leaves one side thin, and water heads straight for it.'],
+  ['Get the dose right','Too little coffee leaves a gap above the puck; too much crushes it against the shower screen.'],
+  ['Watch the edges','Make sure there are no gaps between the puck and the basket wall.']
+].map(([a,b])=>`<div><b>${a}</b><p>${b}</p></div>`).join('');
+
+/* ---- Fix my real shot: step by step ---- */
+const cs={stopMode:'weight',tampMode:'manual',basket:'double',dose:18,yield:36,time:0,firstSec:null,first:'unsure',taste:null,puck:'unsure',days:14,signs:{},habits:{}};
+let step=0,editing=false,manual=false,hasSaved=false;
+const KEY='dialin.coach.v1';
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){hasSaved=true;Object.assign(cs,{basket:v.basket,dose:v.dose,yield:v.dose*2,tampMode:v.tampMode||'manual',stopMode:v.stopMode||'weight'});cs.days=Math.min(90,v.days+Math.max(0,Math.floor((Date.now()-v.at)/864e5)));cs.habits={wdt:!!v.wdt,cleaned:!!v.cleaned}}}catch(e){}
+function saveCoach(){try{localStorage.setItem(KEY,JSON.stringify({basket:cs.basket,dose:cs.dose,tampMode:cs.tampMode,stopMode:cs.stopMode,days:cs.days,at:Date.now(),wdt:!!cs.habits.wdt,cleaned:!!cs.habits.cleaned}));hasSaved=true}catch(e){}}
+const TASTES=[['sour','Sour','Sharp and tangy, like lemon. Makes your mouth pucker.'],['bitter','Bitter','Harsh and burnt, like very dark chocolate. Leaves your mouth dry.'],['both','Sour and bitter','Sharp at first, then harsh and drying.'],['watery','Thin, watery','Weak and light, like it’s missing body.'],['flat','Flat, dull','Not much flavour or aroma at all.'],['dirty','Dirty, muddy','Ashy, stale or muddy, like old coffee.'],['great','Great','Sweet, smooth and rich. You’d happily drink it again.']];
+const SIGNS=[['spurt','Spurting or spraying'],['pale','Turned pale early'],['bubbles','Big foamy bubbles'],['uneven','One spout faster'],['wobble','Stream wobbled a lot']];
+const PUCK=[['firm','Firm, flat'],['soupy','Wet, soupy'],['holes','Holes or cracks'],['unsure','Didn’t check']];
+const HAB=[['wdt','I used a WDT tool'],['changed','I changed the grind since last shot'],['purged','I purged the grinder'],['flushed','I flushed the group head first'],['cleaned','Machine cleaned this week']];
+const FIRST=[['early','Under 5 s'],['normal','6–12 s'],['late','Over 12 s'],['unsure','Not sure']];
+const tD=()=>cs.basket==='single'?11:18;
+const stepper=(k,l,v,unit)=>`<div class="item"><div class="head"><div class="lab"><span>${l}</span></div><div class="ctrl"><button type="button" data-ck="${k}" data-d="-1" aria-label="Less ${l.toLowerCase()}">−</button><span class="val">${v}${unit}</span><button type="button" data-ck="${k}" data-d="1" aria-label="More ${l.toLowerCase()}">+</button></div></div></div>`;
+const segH=(k,opts)=>`<div class="seg wrap">${opts.map(([v,l])=>`<button type="button" data-cs="${k}" data-v="${v}" aria-pressed="${cs[k]===v}">${l}</button>`).join('')}</div>`;
+const chipsH=(k,opts)=>`<div class="chips">${opts.map(([v,l])=>`<button type="button" data-cc="${k}" data-v="${v}" aria-pressed="${!!cs[k][v]}">${l}</button>`).join('')}</div>`;
+/* timer */
+let T0=0,TD=null,tState='ready',tmr=null;
+function timerHTML(){
+  const now=tState==='run'?(performance.now()-T0)/1000:cs.time;
+  const lab=tState==='ready'?'Tap as you start the shot':tState==='run'?(TD===null?'Tap when coffee appears':'Tap to stop'):'Shot timed';
+  return `<button type="button" class="tbtn ${tState==='run'?'run':''} ${TD!==null&&tState==='run'?'drops':''}" id="tbtn"><b id="tsec">${tState==='ready'?'Start':fmtG(now)+' s'}</b><span>${lab}</span></button>`;
+}
+function tinfo(){return tState==='done'?`First drops at <b>${cs.firstSec===null?'not marked':fmtG(cs.firstSec)+' s'}</b> · total <b>${fmtG(cs.time)} s</b>`:TD!==null?`First drops at <b>${fmtG(TD)} s</b>`:''}
+function tap(){
+  const t=(performance.now()-T0)/1000;
+  if(tState==='ready'){T0=performance.now();TD=null;tState='run';tmr=setInterval(()=>{const e=$('tsec');if(e)e.textContent=fmtG((performance.now()-T0)/1000)+' s'},100)}
+  else if(TD===null){TD=t}
+  else{clearInterval(tmr);tState='done';cs.time=Math.round(t);cs.firstSec=TD;cs.first=TD<5?'early':TD>12?'late':'normal';cs.yield=Math.round(cs.dose*2)}
+  render();
+}
+function render(){
+  $('wzDots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<=Math.min(step,3)?'on':''}"></i>`).join('');
+  $('wzDots').hidden=step===4;
+  const back=step>0&&step<4?`<button type="button" class="back" data-act="back">← Back</button>`:'';
+  let h='';
+  if(step===0){
+    const ed=editing||!hasSaved;
+    h=`<h2>${hasSaved?'Same recipe as last time?':'Your recipe'}</h2><p class="sub">${hasSaved?'Your beans have aged since then, so the days are updated.':'Set this once. It’s remembered for next time.'}</p>
+    <div class="sum"><div class="big">${fmtG(cs.dose).replace('.0','')} g <i>in</i></div><p>${cs.basket==='single'?'Single':'Double'} basket · ${cs.tampMode==='auto'?'auto-tamp':'manual tamp'} · ${cs.stopMode==='timer'?'machine timer':'stop by weight'} · beans ${cs.days} day${cs.days===1?'':'s'} old</p></div>
+    ${ed?`<div class="ed"><div class="list"><div class="item"><div class="head"><div class="lab"><span>Basket</span></div></div>${segH('basket',[['single','Single'],['double','Double']])}</div><div class="item"><div class="head"><div class="lab"><span>Tamping</span></div></div>${segH('tampMode',[['manual','Manual'],['auto','Auto-tamp']])}</div><div class="item"><div class="head"><div class="lab"><span>Shot stops</span></div></div>${segH('stopMode',[['weight','By weight'],['timer','Machine timer']])}</div>${stepper('dose','Dose',fmtG(cs.dose),' g')}${stepper('days','Days since roast',cs.days,'')}</div></div><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`
+    :`<div class="row2"><button type="button" class="btn" data-act="edit">Change</button><button type="button" class="btn go" data-act="next">Yes, same</button></div>`}`;
+  }else if(step===1){
+    h=`${back}<h2>Time your shot</h2><p class="sub">Three taps: start, first drops, stop.</p>`;
+    if(manual){
+      h+=`<div class="list" style="margin-top:16px">${stepper('time','Total time',cs.time||25,' s')}<div class="item"><div class="head"><div class="lab"><span>First drops appeared</span></div></div>${segH('first',FIRST)}</div></div><button type="button" class="link" data-act="usetimer">Use the timer instead</button>`;
+    }else{
+      h+=`<div class="timer">${timerHTML()}</div><p class="tinfo" id="tinfo">${tinfo()}</p>`;
+      h+=tState==='done'?`<div style="text-align:center"><button type="button" class="link" data-act="redo">Redo timer</button></div>`:`<div style="text-align:center"><button type="button" class="link" data-act="manual">I already know my time</button></div>`;
+    }
+    if(manual||tState==='done')h+=`<div class="list" style="margin-top:16px">${stepper('yield','In the cup',cs.yield,' g')}</div><p class="sub" style="font-size:14px">Weigh it if you can. Target is about ${tD()*2} g.</p><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`;
+  }else if(step===2){
+    h=`${back}<h2>How did it taste?</h2><p class="sub">Pick the closest one.</p><div class="tastes">${TASTES.map(([v,t,d])=>`<button type="button" data-taste="${v}" aria-pressed="${cs.taste===v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
+  }else if(step===3){
+    h=`${back}<h2>Anything odd?</h2><p class="sub">Tap anything you noticed, or skip straight on.</p>
+    <div class="blk"><h3>During the shot</h3>${chipsH('signs',SIGNS)}</div>
+    <div class="blk"><h3>The puck afterwards</h3>${segH('puck',PUCK)}</div>
+    <details><summary>More details (optional)</summary>${chipsH('habits',cs.tampMode==='auto'?HAB.filter(h=>h[0]!=='wdt'):HAB)}</details>
+    <div class="row2"><button type="button" class="btn go" data-act="diag">Diagnose my shot</button></div>`;
+  }
+  $('wz').innerHTML=h;
+}
+function nextShot(){
+  Object.assign(cs,{taste:null,puck:'unsure',signs:{},time:0,firstSec:null,first:'unsure'});
+  for(const k of ['changed','purged','flushed'])delete cs.habits[k];
+  tState='ready';TD=null;manual=false;editing=false;step=0;$('cOut').innerHTML='';render();window.scrollTo({top:0,behavior:'smooth'});
+}
+function gauge(label,val,unit,min,max,lo,hi,show){
+  const pc=v=>clamp((v-min)/(max-min),0,1)*100;
+  return `<div class="gauge"><div class="gl2"><span>${label}</span><span><b>${show||val+unit}</b> · target ${show?'1:'+lo+'–'+hi:lo+'–'+hi+unit}</span></div><div class="track"><span class="band" style="left:${pc(lo)}%;width:${pc(hi)-pc(lo)}%"></span><span class="dot" style="left:${pc(val)}%"></span></div></div>`;
+}
+function diagnose(){
+  const tD=cs.basket==='single'?11:18,d=cs.dose,y=cs.yield,T=cs.time,ratio=y/d,sg=cs.signs,hb=cs.habits;
+  const tmr=cs.stopMode==='timer';
+  const fast=tmr?(cs.first==='early'||ratio>2.5):(T<22||cs.first==='early'),slow=tmr?(cs.first==='late'||ratio<1.5):(T>35||cs.first==='late');
+  const C=[],add=(score,title,fix,why,gear)=>C.push({score,title,fix,why,gear});
+  const chan=sg.spurt||sg.uneven||cs.puck==='holes';
+  if(chan||(cs.taste==='both'&&!slow))add(chan?5:3.2,'Channelling',cs.tampMode==='auto'?'Your machine tamps for you, so get the dose right, give the portafilter a gentle tap to settle the grounds level before it tamps, and wipe the basket dry first.':hb.wdt?'Stir more thoroughly, right to the bottom of the basket, keep the tamp level, and check for gaps at the edges.':'Stir the grounds with a WDT tool before tamping, and keep the tamp level.','Water found weak spots in the puck and rushed through them. Some coffee was over-extracted and some barely touched, which is why it can taste sour and bitter at once.',cs.tampMode==='auto'?'scale':'wdt');
+  if(sg.wobble&&!chan&&(['sour','both','watery'].includes(cs.taste)||sg.pale||fast))add(3.4,'Channelling (wobbling stream)',cs.tampMode==='auto'?'Your machine tamps for you, so get the dose right, give the portafilter a gentle tap to settle the grounds level before it tamps, and wipe the basket dry first.':hb.wdt?'Stir more thoroughly, right to the bottom of the basket, and keep the tamp level.':'Stir the grounds with a WDT tool before tamping, and keep the tamp level.','A stream that wobbles and wanders, together with a sour or thin taste, usually means the water is finding uneven paths through the puck.',cs.tampMode==='auto'?'scale':'wdt');
+  if(cs.days<5||sg.bubbles)add(4,'Beans too fresh',`Rest the beans until about day 7 (they’re ${cs.days} day${cs.days===1?'':'s'} old).`,'Freshly roasted beans are still releasing carbon dioxide. It foams up as big bubbles and pushes water through unevenly.','beans');
+  if(cs.days>35)add(fast||cs.taste==='watery'||cs.taste==='flat'?3.6:2.4,'Beans past their best','Grind finer to fix the timing, and use beans 7–21 days off roast for the best flavour.','Old beans have lost the gas and aromatic oils that give espresso its sweetness and crema. They run faster and taste flat.','beans');
+  if(Math.abs(d-tD)>=1)add(2+Math.abs(d-tD)/2,d<tD?'Dose too low':'Dose too high',`Use ${tD} g in the basket.`,d<tD?'Less coffee means less resistance, so water runs through too fast.':'An overfilled basket presses against the shower screen and slows or chokes the shot.','scale');
+  if(!tmr&&(ratio<1.6||ratio>2.6))add(2.8,ratio<1.6?'Stopped too early':'Ran too long',`Stop the shot at about ${Math.round(d*2)} g, which is double your dose.`,ratio<1.6?'The sweetness comes in the middle of the shot. Stopping early leaves it sour and sharp.':'The last part of a shot is mostly bitter, watery flavour.','scale');
+  if(fast&&!slow){const n=clamp(tmr?Math.round((ratio-2)/.15):Math.round((27-T)/3),1,5);add(chan?2:4.5,'Grind too coarse',`Grind ${n} step${n>1?'s':''} finer, then pull again.`,'Coarse grounds let water rush through before it can pick up the sweeter flavours, so the shot runs fast and tastes sour or thin.','grinder')}
+  else if(slow){const n=clamp(tmr?Math.round((2-ratio)/.15):Math.round((T-28)/3),1,5);add(4.5,'Grind too fine',`Grind ${n} step${n>1?'s':''} coarser, then pull again.`,'Fine grounds pack tightly and slow the water, so it pulls out harsh, bitter flavours.','grinder')}
+  else{
+    if(cs.taste==='sour')add(3,'Under-extracted, even with good timing','Let it run a little longer (about 1:2.3), or raise the water temperature to 94–95°C. Light roasts often need both.','The timing is fine, but not enough flavour is coming out. More water or hotter water pulls out more sweetness.','scale');
+    if(cs.taste==='bitter')add(3,'Over-extracted, even with good timing','Stop a little earlier (about 1:1.8), or lower the temperature to 91–92°C. Dark roasts often need both.','The timing is fine, but too much flavour is coming out, including the harsh parts.','scale');
+    if(cs.taste==='watery')add(2.6,'Thin body','Use 1 g more coffee and keep the same ratio.','More coffee for the same amount of water gives a richer, heavier shot.','scale');
+  }
+  if(cs.puck==='soupy'&&!C.some(c=>/coarse|low/.test(c.title)))add(1.6,'Soupy puck','Grind a little finer or add 0.5–1 g of coffee.','Water sitting on the puck means there was too little resistance or too little coffee.','scale');
+  if(cs.taste==='dirty'){
+    if(!hb.cleaned)add(4.2,'Old coffee oils in the machine','Backflush the group head with espresso machine cleaner, scrub the shower screen, and soak the basket and portafilter.','Coffee oils build up in the group head, shower screen and basket, then go rancid. They give an ashy, dirty taste that no grind change will fix.','cleaner');
+    if(!hb.flushed)add(2.7,'Group head not flushed','Run water through the group head for 2–3 seconds before locking in the portafilter.','Flushing rinses off old grounds stuck to the shower screen and steadies the temperature.','cleaner');
+    add(hb.cleaned&&hb.flushed?2.4:1.5,'Stale grounds in the grinder','Purge 1–2 g before the first shot of the day, and brush out the burrs every few weeks.','Old grounds and oils caught in the grinder taste stale and muddy, and end up in your first shot.','lowret');
+    if(hb.cleaned&&hb.flushed)add(2,'Water quality','Try filtered water if your tap water is hard or tastes of chlorine.','Hard or chlorinated water can make espresso taste chalky or muddy, and builds up scale inside the machine.','filter');
+  }
+  if(hb.changed&&!hb.purged)add(1.8,'Old grounds in the grinder','After changing the grind, grind and throw away 1–2 g before the next shot.','Grinders keep some coffee inside, so the first shot after a change is a mix of old and new settings.','lowret');
+  C.sort((a,b)=>b.score-a.score);
+  const good=cs.taste==='great'&&!C.some(c=>c.score>=3);
+  const tl={sour:'sour',bitter:'bitter',both:'sour and bitter',watery:'watery',flat:'flat',dirty:'dirty',great:'tasty'}[cs.taste];
+  const tm=fast&&!slow?'Too fast':slow?'Too slow':'';
+  const verdict=good?'You nailed it':cs.taste==='great'?'Tastes great, but check this':tm?`${tm} and ${tl}`:`Good timing, but ${tl}`;
+  const pick=good?[]:C.slice(0,2);
+  const wobNote=sg.wobble&&!C.some(c=>/Channelling/.test(c.title)&&c.score>=3)?`<p style="margin:10px 0 0;color:#44403c"><b>About the wobble:</b> a gentle wobble is normal on many home machines, because their pumps vibrate. It only matters if the shot also tastes sour or thin, spurts, or one spout runs faster.</p>`:'';
+  let h=`<div class="res" style="margin-top:26px"><h2>${verdict}</h2><p id="vsub2" style="color:#44403c;margin:8px 0 0">${good?'Write these settings down. This is your recipe for this bag of beans.':'Change one thing at a time, starting with the first.'}</p>${wobNote}`;
+  h+=gauge('Total time',T,' s',0,60,25,30)+gauge('Ratio',ratio,'',1,3.2,1.8,2.2,'1:'+ratio.toFixed(1));
+  pick.forEach((c,i)=>{h+=`<div class="cause${i?' also':''}"><h3>${i?'Also: ':'Main cause: '}${c.title}</h3><p>${i?'':'<b>Try this first:</b> '}${c.fix}</p></div>`});
+  if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(c=>`<p>${c.why}</p>`).join('')}</details>`;
+  h+=`<div class="plan"><h3>Your next shot</h3><ul><li>${tD} g in → about ${tD*2} g out</li>${pick[0]?`<li>${pick[0].fix}</li>`:''}<li>Aim for first drops around 9 s and a total of 25–30 s</li></ul></div><div class="acts"><button type="button" class="btn go" id="nextShot">Start next shot</button></div></div>`;
+  const g=[...new Set(pick.map(c=>c.gear))];for(const x of cs.tampMode==='auto'?['scale','beans']:['scale','wdt'])if(g.length<2&&!g.includes(x))g.push(x);
+  if(!good)h+=`<div class="card" style="margin-top:14px"><h3>Tools that would help</h3><div class="gl">${g.slice(0,3).map(x=>`<div class="gc"><h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p></div>`).join('')}</div><p class="note">Sample suggestions. Product links will go here.</p></div>`;
+  saveCoach();step=4;render();$('cOut').innerHTML=h;window.scrollTo({top:0,behavior:'smooth'});
+}
+const CR={dose:[7,22,.5],yield:[10,70,1],time:[5,70,1],days:[1,90,1]};
+$('p-coach').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('#tbtn')){tap();return}
+  if(t.closest('#nextShot')){nextShot();return}
+  const a=t.closest('[data-act]');
+  if(a){const k=a.dataset.act;
+    if(k==='next'){if(step===1&&manual){cs.time=cs.time||25;cs.firstSec=null}step++;editing=false}
+    else if(k==='back')step--;
+    else if(k==='edit')editing=true;
+    else if(k==='manual'){manual=true;clearInterval(tmr);tState='ready';cs.time=cs.time||25;cs.yield=Math.round(cs.dose*2)}
+    else if(k==='usetimer'){manual=false;tState='ready'}
+    else if(k==='redo'){tState='ready';TD=null}
+    else if(k==='diag'){diagnose();return}
+    render();window.scrollTo({top:0});return}
+  const ts=t.closest('[data-taste]');if(ts){cs.taste=ts.dataset.taste;step=3;render();window.scrollTo({top:0});return}
+  const s=t.closest('[data-cs]');if(s){cs[s.dataset.cs]=s.dataset.v;if(s.dataset.cs==='basket'){cs.dose=tD();cs.yield=tD()*2}render();return}
+  const c=t.closest('[data-cc]');if(c){const o=cs[c.dataset.cc];o[c.dataset.v]=!o[c.dataset.v];c.setAttribute('aria-pressed',!!o[c.dataset.v]);return}
+  const b=t.closest('[data-ck]');if(b){const k=b.dataset.ck,[mn,mx,stp]=CR[k];cs[k]=Math.round(clamp((cs[k]||(k==='time'?25:0))+stp*b.dataset.d,mn,mx)*10)/10;if(k==='dose')cs.yield=Math.round(cs.dose*2);render()}
+});
+render();
+sync();
+}
+</script>
+</body>
+</html>
