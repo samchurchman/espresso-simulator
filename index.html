@@ -558,6 +558,7 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 #hello{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--card2);border:1px solid var(--line)}
 #hello[hidden]{display:none}#hello p{margin:0;flex:1;font-size:14.5px}#hello .btn{min-height:40px;padding:0 14px}
 .rdock .btn:not(.go){flex:0 0 auto;padding:0 22px}.rdock .go{white-space:nowrap}
+.dripB{display:block;margin:14px auto 0;border:0;background:none;color:var(--crema);font-weight:600;font-size:15px;min-height:40px;cursor:pointer}
 .plan2{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
 .plan2 li{display:flex;gap:12px;align-items:flex-start}
 .plan2 li>span{flex:none;width:26px;height:26px;border-radius:50%;background:#3b2416;color:#fff8f0;display:grid;place-items:center;font:600 13px/1 Sora,sans-serif;margin-top:1px}
@@ -1086,7 +1087,7 @@ const KEY='dialin.coach.v1';
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){hasSaved=true;Object.assign(cs,{basket:v.basket,dose:v.dose,yield:v.dose*2,tampMode:v.tampMode||'manual',stopMode:v.stopMode||'weight'});cs.days=Math.min(90,v.days+Math.max(0,Math.floor((Date.now()-v.at)/864e5)));cs.habits={wdt:!!v.wdt,cleaned:!!v.cleaned}}}catch(e){}
 function saveCoach(){try{localStorage.setItem(KEY,JSON.stringify({basket:cs.basket,dose:cs.dose,tampMode:cs.tampMode,stopMode:cs.stopMode,days:cs.days,at:Date.now(),wdt:!!cs.habits.wdt,cleaned:!!cs.habits.cleaned}));hasSaved=true}catch(e){}}
 const TASTES=[['sour','Sour','Sharp and tangy, like lemon. Makes your mouth pucker.'],['bitter','Bitter','Harsh and burnt, like very dark chocolate. Leaves your mouth dry.'],['both','Sour and bitter','Sharp at first, then harsh and drying.'],['watery','Thin, watery','Weak and light, like it’s missing body.'],['flat','Flat, dull','Not much flavour or aroma at all.'],['dirty','Dirty, muddy','Ashy, stale or muddy, like old coffee.'],['great','Great','Sweet, smooth and rich. You’d happily drink it again.']];
-const SIGNS=[['spurt','Spurting or spraying'],['pale','Turned pale early'],['bubbles','Big foamy bubbles'],['uneven','One spout faster'],['wobble','Stream wobbled a lot']];
+const SIGNS=[['drip','Only drips out'],['spurt','Spurting or spraying'],['pale','Turned pale early'],['bubbles','Big foamy bubbles'],['uneven','One spout faster'],['wobble','Stream wobbled a lot']];
 const PUCK=[['firm','Firm, flat'],['soupy','Wet, soupy'],['holes','Holes or cracks'],['unsure','Didn’t check']];
 const HAB=[['wdt','I used a WDT tool'],['changed','I changed the grind since last shot'],['purged','I purged the grinder'],['flushed','I flushed the group head first'],['cleaned','Machine cleaned this week']];
 const FIRST=[['early','Under 5 s'],['normal','6–12 s'],['late','Over 12 s'],['unsure','Not sure']];
@@ -1128,6 +1129,7 @@ function render(){
       h+=`<div class="timer">${timerHTML()}</div><p class="tinfo" id="tinfo">${tinfo()}</p>`;
       h+=tState==='done'?`<div style="text-align:center"><button type="button" class="link" data-act="redo">Redo timer</button></div>`:`<div style="text-align:center"><button type="button" class="link" data-act="manual">I already know my time</button></div>`;
     }
+    h+=`<button type="button" class="dripB" data-act="drip">It only dripped out ›</button>`;
     if(manual||tState==='done')h+=`<div class="list" style="margin-top:16px">${stepper('yield','In the cup',cs.yield,' g')}</div><p class="sub" style="font-size:14px">Weigh it if you can. Target is about ${tD()*2} g.</p><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`;
   }else if(step===2){
     h=`${back}<h2>How did it taste?</h2><p class="sub">Pick the closest one.</p><div class="tastes">${TASTES.map(([v,t,d])=>`<button type="button" data-taste="${v}" aria-pressed="${cs.taste===v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
@@ -1152,18 +1154,20 @@ function gauge(label,val,unit,min,max,lo,hi,show){
 function diagnose(){
   const tD=cs.basket==='single'?11:18,d=cs.dose,y=cs.yield,T=cs.time,ratio=y/d,sg=cs.signs,hb=cs.habits;
   const tmr=cs.stopMode==='timer';
-  const fast=tmr?(cs.first==='early'||ratio>2.5):(T<22||cs.first==='early'),slow=tmr?(cs.first==='late'||ratio<1.5):(T>35||cs.first==='late');
+  const drip=!!sg.drip,fast=!drip&&(tmr?(cs.first==='early'||ratio>2.5):(T<22||cs.first==='early')),slow=drip||(tmr?(cs.first==='late'||ratio<1.5):(T>35||cs.first==='late'));
   const C=[],add=(score,title,fix,why,gear)=>C.push({score,title,fix,why,gear});
   const chan=sg.spurt||sg.uneven||cs.puck==='holes';
   if(chan||(cs.taste==='both'&&!slow))add(chan?5:3.2,'Channelling',cs.tampMode==='auto'?'Your machine tamps for you, so get the dose right, give the portafilter a gentle tap to settle the grounds level before it tamps, and wipe the basket dry first.':hb.wdt?'Stir more thoroughly, right to the bottom of the basket, keep the tamp level, and check for gaps at the edges.':'Stir the grounds with a WDT tool before tamping, and keep the tamp level.','Water found weak spots in the puck and rushed through them. Some coffee was over-extracted and some barely touched, which is why it can taste sour and bitter at once.',cs.tampMode==='auto'?'scale':'wdt');
   if(sg.wobble&&!chan&&(['sour','both','watery'].includes(cs.taste)||sg.pale||fast))add(3.4,'Channelling (wobbling stream)',cs.tampMode==='auto'?'Your machine tamps for you, so get the dose right, give the portafilter a gentle tap to settle the grounds level before it tamps, and wipe the basket dry first.':hb.wdt?'Stir more thoroughly, right to the bottom of the basket, and keep the tamp level.':'Stir the grounds with a WDT tool before tamping, and keep the tamp level.','A stream that wobbles and wanders, together with a sour or thin taste, usually means the water is finding uneven paths through the puck.',cs.tampMode==='auto'?'scale':'wdt');
+  if(drip){add(6,'Choked: the water can barely get through',cs.tampMode==='auto'?`Grind 4–5 steps coarser, and check the dose is ${tD} g, not more.`:`Grind 4–5 steps coarser, check the dose is ${tD} g, not more, and tamp firmly but not with all your weight.`,'When the grounds are packed too tight, the pump can’t push water through, so the espresso only drips out. It tastes harsh and bitter. The grind is almost always the cause.','grinder');
+    add(2.9,'If it still only drips: check the machine','Make sure the water tank is full and seated properly, the machine has fully heated up, and the basket holes and shower screen aren’t blocked.','With no grind problem, a dripping shot usually means the pump isn’t getting water, or something is blocked.','cleaner')}
   if(cs.days<5||sg.bubbles)add(4,'Beans too fresh',`Rest the beans until about day 7 (they’re ${cs.days} day${cs.days===1?'':'s'} old).`,'Freshly roasted beans are still releasing carbon dioxide. It foams up as big bubbles and pushes water through unevenly.','beans');
   if(cs.days>35)add(fast||cs.taste==='watery'||cs.taste==='flat'?3.6:2.4,'Beans past their best','Grind finer to fix the timing, and use beans 7–21 days off roast for the best flavour.','Old beans have lost the gas and aromatic oils that give espresso its sweetness and crema. They run faster and taste flat.','beans');
   if(Math.abs(d-tD)>=1)add(2+Math.abs(d-tD)/2,d<tD?'Dose too low':'Dose too high',`Use ${tD} g in the basket.`,d<tD?'Less coffee means less resistance, so water runs through too fast.':'An overfilled basket presses against the shower screen and slows or chokes the shot.','scale');
-  if(!tmr&&(ratio<1.6||ratio>2.6))add(2.8,ratio<1.6?'Stopped too early':'Ran too long',`Stop the shot at about ${Math.round(d*2)} g, which is double your dose.`,ratio<1.6?'The sweetness comes in the middle of the shot. Stopping early leaves it sour and sharp.':'The last part of a shot is mostly bitter, watery flavour.','scale');
+  if(!tmr&&!drip&&(ratio<1.6||ratio>2.6))add(2.8,ratio<1.6?'Stopped too early':'Ran too long',`Stop the shot at about ${Math.round(d*2)} g, which is double your dose.`,ratio<1.6?'The sweetness comes in the middle of the shot. Stopping early leaves it sour and sharp.':'The last part of a shot is mostly bitter, watery flavour.','scale');
   if(fast&&!slow){const n=clamp(tmr?Math.round((ratio-2)/.15):Math.round((27-T)/3),1,5);add(chan?2:4.5,'Grind too coarse',`Grind ${n} step${n>1?'s':''} finer, then pull again.`,'Coarse grounds let water rush through before it can pick up the sweeter flavours, so the shot runs fast and tastes sour or thin.','grinder')}
-  else if(slow){const n=clamp(tmr?Math.round((2-ratio)/.15):Math.round((T-28)/3),1,5);add(4.5,'Grind too fine',`Grind ${n} step${n>1?'s':''} coarser, then pull again.`,'Fine grounds pack tightly and slow the water, so it pulls out harsh, bitter flavours.','grinder')}
-  else{
+  else if(slow&&!drip){const n=clamp(tmr?Math.round((2-ratio)/.15):Math.round((T-28)/3),1,5);add(4.5,'Grind too fine',`Grind ${n} step${n>1?'s':''} coarser, then pull again.`,'Fine grounds pack tightly and slow the water, so it pulls out harsh, bitter flavours.','grinder')}
+  else if(!drip){
     if(cs.taste==='sour')add(3,'Under-extracted, even with good timing','Let it run a little longer (about 1:2.3), or raise the water temperature to 94–95°C. Light roasts often need both.','The timing is fine, but not enough flavour is coming out. More water or hotter water pulls out more sweetness.','scale');
     if(cs.taste==='bitter')add(3,'Over-extracted, even with good timing','Stop a little earlier (about 1:1.8), or lower the temperature to 91–92°C. Dark roasts often need both.','The timing is fine, but too much flavour is coming out, including the harsh parts.','scale');
     if(cs.taste==='watery')add(2.6,'Thin body','Use 1 g more coffee and keep the same ratio.','More coffee for the same amount of water gives a richer, heavier shot.','scale');
@@ -1180,7 +1184,7 @@ function diagnose(){
   const good=cs.taste==='great'&&!C.some(c=>c.score>=3);
   const tl={sour:'sour',bitter:'bitter',both:'sour and bitter',watery:'watery',flat:'flat',dirty:'dirty',great:'tasty'}[cs.taste];
   const tm=fast&&!slow?'Too fast':slow?'Too slow':'';
-  const verdict=good?'You nailed it':cs.taste==='great'?'Tastes great, but check this':tm?`${tm} and ${tl}`:`Good timing, but ${tl}`;
+  const verdict=drip?'Choked: it only drips':good?'You nailed it':cs.taste==='great'?'Tastes great, but check this':tm?`${tm} and ${tl}`:`Good timing, but ${tl}`;
   const pick=good?[]:C.slice(0,2);
   const wobNote=sg.wobble&&!C.some(c=>/Channelling/.test(c.title)&&c.score>=3)?`<p style="margin:10px 0 0;color:#44403c"><b>About the wobble:</b> a gentle wobble is normal on many home machines, because their pumps vibrate. It only matters if the shot also tastes sour or thin, spurts, or one spout runs faster.</p>`:'';
   let h=`<div class="res" style="margin-top:26px"><h2>${verdict}</h2><p id="vsub2" style="color:#44403c;margin:8px 0 0">${good?'Write these settings down. This is your recipe for this bag of beans.':'Change one thing at a time, starting with the first.'}</p>${wobNote}`;
@@ -1205,6 +1209,7 @@ $('p-coach').addEventListener('click',e=>{
     else if(k==='manual'){manual=true;clearInterval(tmr);tState='ready';cs.time=cs.time||25;cs.yield=Math.round(cs.dose*2)}
     else if(k==='usetimer'){manual=false;tState='ready'}
     else if(k==='redo'){tState='ready';TD=null}
+    else if(k==='drip'){clearInterval(tmr);tState='ready';cs.signs.drip=true;cs.time=45;cs.first='late';cs.yield=Math.max(5,Math.round(cs.dose*.6));step=2}
     else if(k==='diag'){diagnose();return}
     render();window.scrollTo({top:0});return}
   const ts=t.closest('[data-taste]');if(ts){cs.taste=ts.dataset.taste;step=3;render();window.scrollTo({top:0});return}
