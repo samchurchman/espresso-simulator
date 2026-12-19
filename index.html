@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#f6efe7">
 <link rel="icon" type="image/png" href="images/mark-64.png">
 <link rel="apple-touch-icon" href="images/mark-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1032,6 +1033,7 @@ $('p-coach').addEventListener('click',e=>{
 });
 render();
 sync();
+if('serviceWorker' in navigator&&location.hostname==='espressocoach.app')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 const H={'#fix':'coach','#learn':'learn','#practice':'setup'}[location.hash];if(H)tab(H);
 }
 </script>

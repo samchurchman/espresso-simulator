@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#f6efe7">
 <link rel="icon" type="image/png" href="/images/mark-64.png">
 <link rel="apple-touch-icon" href="/images/mark-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -52,5 +53,6 @@ footer b{color:var(--ink)}
 <p><b>Affiliate disclosure:</b> some links on this site are affiliate links. If you buy through them, Espresso Coach may earn a small commission at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.</p>
 <p><b>Privacy:</b> there are no accounts and no tracking cookies. Fonts load from Google Fonts.</p>
 </div></footer>
+<script>if('serviceWorker' in navigator&&location.hostname==='espressocoach.app')navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>
