@@ -523,6 +523,7 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 .recipe .big{justify-content:center}
 
 #shN:empty{display:none}
+.nxt h3{margin:0 0 8px}.nxt ul{list-style:none;margin:0;padding:0}.nxt li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nxt li:first-child{border-top:0}.nxt .nl{font-weight:600;white-space:nowrap}.nxt .chg .nl{color:var(--warn)}.nxt .ok .nl{color:#4d7a4a}.nxt .nv{text-align:right;color:var(--mute)}.nxt .nv s{display:block;font-size:12.5px;text-decoration:none}.nxt .nv s:empty{display:none}.nxt .nv b{color:var(--ink);font-weight:600}
 </style>
 <script>
 {
@@ -1120,7 +1121,7 @@ function mBtns(){
    :`<button class="btn" data-ma="knock">Tap on bench${mv.knocks?` (${mv.knocks})`:''}</button><button class="btn" data-ma="swirl">${mv.swirled?'Swirled ✓':'Swirl'}</button><button class="btn go" data-ma="pour">Pour</button>`;
 }
 function mStart(){
-  mv={stage:'ready',T:ms.start==='cold'?4:20,t:0,air:0,coarse:0,sep:0,highT:0,deepT:0,underT:0,lateAir:0,centreT:0,tip:'under',pos:'off',knocks:0,swirled:false,spilled:false,peakT:0};
+  mv={stage:'ready',T:ms.start==='cold'?4:20,t:0,air:0,coarse:0,sep:0,highT:0,deepT:0,underT:0,lateAir:0,centreT:0,tip:'under',pos:'off',knocks:0,swirls:0,swirled:false,anim:null,spilled:false,peakT:0};
   $('mSetup').hidden=true;$('mResult').hidden=true;$('mSteam').hidden=false;
   mLiveRender();mBtns();mDraw();mRead();
   $('mCue').innerHTML='Set the tip <b>just under the surface</b> and the wand <b>off-centre</b>, then turn the steam on.';$('mCue2').textContent='';
@@ -1146,36 +1147,83 @@ function mTick(dt){
 function mRead(){
   $('mT').textContent=Math.round(mv.T)+'°C';$('mF').textContent=fmtG(mv.air/25)+' cm';$('mS').textContent=Math.round(mv.t)+' s';
 }
+const nB=n=>Math.min(26,Math.round(n*2.2));
+function coEff(k){return mv.coarse*Math.pow(.55,Math.min(2,k))}
 function mDraw(){
-  const vol=FILL[ms.fill].v,cap=400,base=300,top=86,H=base-top;
+  const vol=FILL[ms.fill].v,cap=400,base=300,top=86,H=base-top,now=performance.now();
   const milkTop=base-H*Math.min(1,vol/cap),foamTop=base-H*Math.min(1.04,(vol+mv.air)/cap);
-  const run=mv.stage==='run',tip=mv.tip,surf=milkTop-(milkTop-foamTop)*.4;
+  const run=mv.stage==='run',fin=mv.stage==='finish',tip=mv.tip,surf=milkTop-(milkTop-foamTop)*.4;
   const tx=mv.pos==='off'?190:158,ty=tip==='high'?surf-8:tip==='under'?surf+7:Math.min(base-24,surf+62);
   const roll=run&&mv.pos==='off'&&tip!=='high'&&ms.fill!=='low';
-  const shine=mv.swirled;
-  let b='';
-  for(let i=0;i<Math.min(46,Math.round(mv.coarse*2+mv.air*.18));i++){const big=i<mv.coarse*2;const x=86+(i*53)%150,y=foamTop+3+((i*31)%Math.max(4,(milkTop-foamTop)-4));b+=`<circle cx="${x}" cy="${y}" r="${big?3+(i%3):1.1}" fill="#fff" fill-opacity="${big?.55:.8}" stroke="#d8c3a8" stroke-width="${big?.8:0}"/>`}
-  const tH=Math.max(0,Math.min(1,(mv.T-0)/80))*200;
+  const A=mv.anim,p=A?Math.min(1,(now-A.t0)/A.dur):0;
+  let jx=0,jy=0,tilt=0,ang=0;
+  if(A&&A.type==='knock'){jy=p<.35?-14*Math.sin(p/.35*Math.PI/2):p<.5?-14+14*((p-.35)/.15):p<.7?-3*Math.sin((p-.5)/.2*Math.PI):0}
+  if(A&&A.type==='swirl'){ang=p*4*Math.PI*2;const env=Math.sin(p*Math.PI);jx=8*Math.sin(ang)*env;jy=3*(1-Math.cos(ang))*env;tilt=14*Math.cos(ang)*env}
+  const gloss=Math.min(1,mv.swirls*.6+(A&&A.type==='swirl'?p*.6:0));
+  const wob=run?1.4:0,S=(y0,x)=>y0+tilt*(x-160)/100+wob*Math.sin(x/11+now/70);
+  const line=(y0,rev)=>{let xs=[];for(let x=56;x<=264;x+=13)xs.push(x);if(rev)xs.reverse();return xs.map((x,i)=>`${i?'L':'M'}${x} ${S(y0,x).toFixed(1)}`).join(' ')};
+  const milkP=`${line(milkTop)} L264 320 L56 320 Z`;
+  const foamP=`${line(foamTop)} ${line(milkTop,true).replace('M','L')} Z`;
+  // big bubbles (coarse foam). knock: the last few pop.
+  const kNow=mv.knocks,before=A&&A.type==='knock'?coEff(kNow-1):coEff(kNow);
+  
+  const bub=i=>{const fh=Math.max(6,milkTop-foamTop);return[78+(i*53)%160,foamTop+3+((i*29)%Math.max(3,fh-5)),2.4+(i%3)*1.3]};
+  let b='';const nb=nB(coEff(kNow)),nb0=nB(before);
+  for(let i=0;i<nb;i++){const[x,y,rr]=bub(i);b+=`<circle cx="${x}" cy="${S(y,x)-S(foamTop,160)+foamTop}" r="${rr}" fill="#fff" fill-opacity=".35" stroke="#cdb99d" stroke-width=".8"/>`}
+  if(A&&A.type==='knock')for(let i=nb;i<nb0;i++){const[x,y,rr]=bub(i);const k=Math.min(1,p*1.6);b+=`<circle cx="${x}" cy="${y-k*10}" r="${rr+k*6}" fill="none" stroke="#b9a283" stroke-width="${1.2*(1-k)}" opacity="${1-k}"/>`+[0,1,2,3].map(j=>`<circle cx="${x+Math.cos(j*1.57+.7)*(rr+k*9)}" cy="${y-k*10+Math.sin(j*1.57+.7)*(rr+k*9)}" r=".9" fill="#b9a283" opacity="${1-k}"/>`).join('')}
+  if(run&&tip==='under'&&ms.fill!=='low')for(let j=0;j<5;j++){const k=((now/600)+j/5)%1;b+=`<circle cx="${tx-6+j*3}" cy="${ty-k*9}" r="${1+k}" fill="#fff" opacity="${1-k}"/>`}
+  if(run&&tip==='high')b+=[0,1,2,3,4,5].map(i=>{const k=((now/300)+i/6)%1;return `<circle cx="${tx-16+i*6}" cy="${surf-4-k*18}" r="${2+i%3}" fill="#fff" stroke="#cdb99d" stroke-width=".6" opacity="${1-k}"/>`}).join('');
+  let swirlMarks='';
+  if(roll||(A&&A.type==='swirl')){const off=roll?-now/25:-ang*30,cy=(milkTop+base)/2+8;swirlMarks=`<ellipse cx="${160+jx*.3}" cy="${cy}" rx="64" ry="${Math.max(14,(base-milkTop)/3.2)}" fill="none" stroke="#dfe3e8" stroke-width="3" stroke-dasharray="28 20" stroke-dashoffset="${off}"/><ellipse cx="160" cy="${cy}" rx="34" ry="${Math.max(8,(base-milkTop)/6)}" fill="none" stroke="#e7eaee" stroke-width="2" stroke-dasharray="16 14" stroke-dashoffset="${-off*1.4}"/>`}
+  const tH=Math.max(0,Math.min(1,mv.T/80))*200;
   const tCol=mv.T>MK[ms.milk].maxT+3?'#c4502a':mv.T>=55?'#a8652b':'#6b8db5';
+  const fh=milkTop-foamTop;
   $('jug').innerHTML=`<defs>
 <linearGradient id="jst" x1="0" x2="1"><stop offset="0" stop-color="#8e959c"/><stop offset=".35" stop-color="#e9ecef"/><stop offset=".55" stop-color="#c3c8cd"/><stop offset="1" stop-color="#6d737a"/></linearGradient>
+<linearGradient id="jinG" x1="0" x2="1"><stop offset="0" stop-color="#b9bfc5"/><stop offset=".5" stop-color="#dde1e5"/><stop offset="1" stop-color="#aeb4bb"/></linearGradient>
+<linearGradient id="milkG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef1f4"/></linearGradient>
+<linearGradient id="foamG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#fbf3e4"/></linearGradient>
+<linearGradient id="shG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<pattern id="mfp" width="7" height="6" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.6" r="1" fill="#e9dcc6"/><circle cx="5" cy="4.3" r=".7" fill="#e9dcc6"/><circle cx="4.2" cy="1" r=".45" fill="#e9dcc6"/></pattern>
 <clipPath id="jin"><path d="M80 86 H240 L252 300 Q160 312 68 300 Z"/></clipPath></defs>
+<g transform="translate(${jx.toFixed(1)} ${jy.toFixed(1)}) rotate(${(tilt*.25).toFixed(2)} 160 300)">
+<ellipse cx="160" cy="${312-jy}" rx="${100+jy}" ry="6" fill="#2b1c12" opacity=".08" transform="translate(${-jx} 0)"/>
 <path d="M60 300 Q160 318 260 300 L246 80 Q244 70 234 70 H86 Q66 70 44 56 Q58 76 70 86 Z" fill="url(#jst)"/>
 <path d="M246 110 Q300 116 296 170 Q292 222 250 232" fill="none" stroke="#8e959c" stroke-width="12" stroke-linecap="round"/>
 <g clip-path="url(#jin)">
-<rect x="60" y="80" width="200" height="230" fill="#f3f1ee"/>
-<rect x="60" y="${milkTop}" width="200" height="${base-milkTop+12}" fill="#f1e4cf"/>
-<rect x="60" y="${foamTop}" width="200" height="${Math.max(0,milkTop-foamTop)}" fill="#ffffff"/><line x1="60" x2="260" y1="${milkTop}" y2="${milkTop}" stroke="#e2cfb3" stroke-width="1.5"/>
-${shine?`<rect x="60" y="${foamTop}" width="200" height="4" fill="#fff"/>`:''}
+<rect x="56" y="80" width="210" height="240" fill="url(#jinG)"/>
+<path d="${milkP}" fill="url(#milkG)"/>
+${swirlMarks}
+${fh>.5?`<path d="${foamP}" fill="url(#foamG)"/><path d="${foamP}" fill="url(#mfp)" opacity="${(1-gloss*.75).toFixed(2)}"/>
+<path d="${line(milkTop)}" fill="none" stroke="#efe4d2" stroke-width="${(1.6+gloss*5).toFixed(1)}" opacity="${(.9-gloss*.5).toFixed(2)}"/>`:''}
+<path d="${line(Math.min(foamTop,milkTop))}" fill="none" stroke="#fff" stroke-width="2"/>
+${gloss>.05?`<path d="${line(Math.min(foamTop,milkTop)+2)}" fill="none" stroke="url(#shG)" stroke-width="4" opacity="${gloss.toFixed(2)}"/>`:''}
 ${b}
-${roll?`<g class="spin"><ellipse cx="160" cy="${(milkTop+base)/2+10}" rx="62" ry="${Math.max(16,(base-milkTop)/3)}" fill="none" stroke="#e5d6c2" stroke-width="3" stroke-dasharray="26 18"/></g>`:''}
 </g>
 <path d="M80 86 H240 L252 300 Q160 312 68 300 Z" fill="none" stroke="#5d636a" stroke-width="2" stroke-dasharray="5 5"/>
-<line x1="276" y1="0" x2="${tx}" y2="${ty}" stroke="#7b828a" stroke-width="7" stroke-linecap="round"/>
-<line x1="276" y1="0" x2="${tx}" y2="${ty}" stroke="#eef1f4" stroke-width="2" stroke-linecap="round"/>
-${run?`<g fill="#fff" fill-opacity=".8">${tip==='high'?[0,1,2,3,4].map(i=>`<circle cx="${tx-14+i*7}" cy="${surf-10-(i%2)*8}" r="${2+i%3}"/>`).join(''):''}</g>`:''}
+</g>
+${fin?'':`<g class="wand"><line x1="276" y1="0" x2="${tx}" y2="${ty}" stroke="#7b828a" stroke-width="7" stroke-linecap="round"/>
+<line x1="276" y1="0" x2="${tx}" y2="${ty}" stroke="#eef1f4" stroke-width="2" stroke-linecap="round"/><circle cx="${tx}" cy="${ty}" r="5" fill="#5d636a"/></g>`}
 <rect x="300" y="100" width="10" height="200" rx="5" fill="#e8dbcc"/><rect x="300" y="${300-tH}" width="10" height="${tH}" rx="5" fill="${tCol}"/>
-<line x1="296" y1="${300-60/80*200}" x2="314" y2="${300-60/80*200}" stroke="#2b1c12" stroke-width="1.5"/><text x="316" y="${304-60/80*200}" font-size="9" fill="#2b1c12" font-family="Inter,sans-serif" text-anchor="end" dx="-18">60°</text>`;
+<line x1="296" y1="150" x2="314" y2="150" stroke="#2b1c12" stroke-width="1.5"/><text x="298" y="154" font-size="9" fill="#2b1c12" font-family="Inter,sans-serif" text-anchor="end">60°</text>
+${mv.stage==='ready'||run?`<text x="12" y="322" font-size="10.5" fill="#7a6656" font-family="Inter,sans-serif">Tap the jug to move the tip</text>`:fin?`<text x="12" y="322" font-size="10.5" fill="#7a6656" font-family="Inter,sans-serif">${A?'':mv.swirls?'Glossy: ready to pour':'Tap the jug on the bench, then swirl'}</text>`:''}`;
+  mv.geo={surf,milkTop,foamTop};
+}
+function mAnim(type,dur,done){
+  if(mv.anim)return;mv.anim={type,t0:performance.now(),dur};
+  const f=()=>{if(!mv||!mv.anim)return;mDraw();if(performance.now()-mv.anim.t0<dur)requestAnimationFrame(f);else{mv.anim=null;done&&done();mDraw()}};
+  requestAnimationFrame(f);
+}
+function jugPoint(e){
+  const sv=$('jug'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  const q=pt.matrixTransform(sv.getScreenCTM().inverse());return q;
+}
+function wandTo(e){
+  if(!mv||!mv.geo||(mv.stage!=='ready'&&mv.stage!=='run'))return;
+  const q=jugPoint(e),g=mv.geo;
+  mv.tip=q.y<g.surf-4?'high':q.y<g.surf+22?'under':'deep';
+  if(q.x>60&&q.x<262)mv.pos=Math.abs(q.x-160)<20?'centre':'off';
+  mLiveRender();if(mv.stage!=='run')mDraw();
 }
 function mLoop(){
   let last=performance.now();
@@ -1187,7 +1235,7 @@ function mScore(){
   const m=MK[ms.milk],d=DR[ms.drink],cm=mv.air/25,T=mv.peakT,co=mv.coarse*Math.pow(.55,Math.min(2,mv.knocks));
   const C=[],add=(s,t,f,w)=>C.push({s,t,f,w});
   if(T>m.maxT+3)add(4+(T-m.maxT)/5,'Milk too hot',`Stop at about ${m.maxT===60?'55–60':'60–65'}°C, when the jug becomes too hot to hold.`,'Hot milk loses its sweetness and tastes flat or scalded.'+(m.maxT===60?' Plant milks can also curdle or go thin.':''));
-  else if(T<50)add(3,'Milk too cool','Keep steaming until the jug is just too hot to hold, about 55–65°C.','Lukewarm milk feels flat and cools the coffee too much.');
+  else if(T<m.maxT-10)add(3,'Milk too cool','Keep steaming until the jug is just too hot to hold, about 55–65°C.','Lukewarm milk feels flat and cools the coffee too much.');
   if(ms.fill==='low')add(3.2,'Not enough milk in the jug','Fill to just below where the spout starts.','With too little milk the tip can’t stay under the surface, so it splutters and heats too fast.');
   if(ms.fill==='full')add(2.6,'Jug too full','Fill to just below where the spout starts.','The foam needs room to grow, otherwise it spills over.');
   if(cm<d.lo){if(mv.deepT>mv.underT*3&&mv.underT<3)add(3.6,'Tip too deep: not enough air','Start with the tip just under the surface until you hear a gentle chirp, then sink it once the jug feels warm.','Air only goes in while the tip is at the surface.');else add(3.4,'Not enough foam',`Stretch a little longer at the start: about ${ms.drink==='flat'?'2–3':ms.drink==='latte'?'3–5':'6–8'} seconds of chirping.`,`A ${d.n.toLowerCase()} needs about ${ms.drink==='capp'?'2 cm or more':ms.drink==='latte'?'1.5 cm':'1 cm'} of foam.`)}
@@ -1207,13 +1255,32 @@ function artSVG(a){
   return `<svg class="art" viewBox="0 0 200 200" role="img" aria-label="Top view of the poured drink"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#e8dbcc" stroke-width="4"/><circle cx="100" cy="100" r="82" fill="#a8652b"/><circle cx="100" cy="100" r="82" fill="#7a4520" opacity=".35"/>${w}</svg>`;
 }
 const ART_T={none:'No pattern: not enough foam to show on top.',bubbly:'Broken, bubbly pattern: big bubbles in the foam.',blob:'A white blob: the foam was too stiff to flow.',heart:'A clean heart: silky microfoam that flowed into a pattern.',dome:'A smooth white dome: thick, airy cappuccino foam.'};
+function mNext(){
+  const m=MK[ms.milk],d=DR[ms.drink],T=mv.peakT,cm=mv.air/25;
+  const st={flat:[2,3],latte:[3,5],capp:[6,8]}[ms.drink],tr=m.maxT===60?[55,60]:[60,65];
+  const R=[];
+  const row=(ok,l,you,aim)=>R.push({ok,l,you,aim});
+  row(ms.fill==='ok','Milk in the jug',ms.fill==='low'?'Too little':ms.fill==='full'?'Too full':'Just right','Just below the spout');
+  row(mv.highT<1.5,'Tip height',mv.highT>=1.5?`Spluttered for ${Math.round(mv.highT)} s`:'Chirped nicely','Just under: gentle chirp, no splutter');
+  const sOk=cm>=d.lo&&cm<=d.hi;
+  row(sOk,'Stretching',`${Math.round(mv.underT+mv.highT)} s of air → ${fmtG(cm)} cm foam`,`${st[0]}–${st[1]} s → ${ms.drink==='capp'?'2–3':ms.drink==='latte'?'1.5':'1'} cm foam`+(sOk?'':cm<d.lo?' (stretch longer)':' (stretch less)'));
+  row(mv.lateAir<4,'When to add air',mv.lateAir<4?'While the jug was cool':'Still adding air when warm','Only while the jug feels cool (under ~40°C)');
+  row(!(mv.centreT>mv.t*.5&&mv.t>4),'Wand position',mv.centreT>mv.t*.5?'Mostly centre':'Off-centre, spinning','Off-centre so it whirlpools');
+  row(T>=tr[0]-5&&T<=tr[1]+3,'Stop temperature',`${Math.round(T)}°C`,`${tr[0]}–${tr[1]}°C`+(T<tr[0]-5?' (steam longer)':T>tr[1]+3?' (stop sooner)':''));
+  row(coEff(mv.knocks)<=6&&mv.knocks>0||coEff(0)<=3,'Tap on bench',mv.knocks?`${mv.knocks} tap${mv.knocks>1?'s':''}`:'Not tapped','1–2 firm taps if you see big bubbles');
+  row(mv.swirled,'Swirl',mv.swirled?`Swirled${mv.swirls>1?' ×'+mv.swirls:''}`:'Not swirled','Swirl until glossy, then pour straight away');
+  R.sort((a,b)=>a.ok-b.ok);
+  const n=R.filter(x=>!x.ok).length;
+  mv.nChg=n;return `<div class="card nxt" style="margin-top:14px"><h3>${n?`Next time, change ${n===1?'this':'these '+n}`:'Next time: do it all again'}</h3><ul>${R.map(x=>`<li class="${x.ok?'ok':'chg'}"><span class="nl">${x.ok?'✓':'→'} ${x.l}</span><span class="nv"><s>${x.ok?'':'You: '+x.you}</s>${x.ok?x.you:'<b>'+x.aim+'</b>'}</span></li>`).join('')}</ul></div>`;
+}
 function mResult(){
-  const R=mScore(),good=!R.bad.length&&R.tex==='Silky';
+  const R=mScore(),nx=mNext(),good=!R.bad.length&&R.tex==='Silky'&&!mv.nChg;
   const pick=R.C.slice(0,2);
-  let h=`<div class="res"><h2>${good?'Silky and ready to pour':R.bad[0]?R.bad[0].t:'Nearly there'}</h2><p id="vsub" style="margin:8px 0 0">${good?'Glossy microfoam at the right temperature.':'Here’s what made the biggest difference.'}</p>`;
+  let h=`<div class="res"><h2>${good?'Silky and ready to pour':R.bad[0]?R.bad[0].t:'Nearly there'}</h2><p id="vsub" style="margin:8px 0 0">${good?'Glossy microfoam at the right temperature. Do the same again next time.':R.bad[0]?'Here’s what made the biggest difference.':'Good milk. A small change below will make it even better.'}</p>`;
   if(!good)pick.forEach((c,i)=>{h+=`<div class="cause${i?' also':''}"><h3>${i?'Also: ':'Main cause: '}${c.t}</h3><p>${i?'':'<b>Try this first:</b> '}${c.f}</p></div>`});
   if(!good&&pick.length)h+=`<details><summary>Why?</summary>${pick.map(c=>`<p>${c.w}</p>`).join('')}</details>`;
   h+=`<div class="stats"><div><span class="sl">Temperature</span><b>${Math.round(R.T)}°C</b></div><div><span class="sl">Foam</span><b>${fmtG(R.cm)} cm</b></div><div><span class="sl">Texture</span><b>${R.tex}</b></div><div><span class="sl">Time</span><b>${Math.round(mv.t)} s</b></div></div></div>`;
+  h+=nx;
   h+=`<div class="card" style="margin-top:14px;text-align:center"><h3>Your pour</h3>${artSVG(R.art)}<p>${ART_T[R.art]}</p></div>`;
   h+=`<div class="dock"><button class="btn" data-ma="setup">Change milk</button><button class="btn go" data-ma="again">Steam again</button></div>`;
   $('mSteam').hidden=true;$('mResult').hidden=false;$('mResult').innerHTML=h;window.scrollTo({top:0});
@@ -1228,12 +1295,13 @@ $('p-milk').addEventListener('click',e=>{
   if(act==='back'||act==='setup'){if(mv)cancelAnimationFrame(mRaf);$('mSteam').hidden=true;$('mResult').hidden=true;$('mSetup').hidden=false;mSetRender();window.scrollTo({top:0})}
   else if(act==='on'){mv.stage='run';mBtns();mLoop()}
   else if(act==='off')mOff();
-  else if(act==='knock'){mv.knocks++;mBtns();mDraw();$('mCue').innerHTML=mv.knocks<=2?'<b>Tap!</b> Big bubbles pop and rise to the top.':'Another tap doesn’t help much now. <b>Swirl</b>, then pour.'}
-  else if(act==='swirl'){mv.swirled=true;mv.sep=0;mBtns();mDraw();$('mCue').innerHTML='<b>Swirling:</b> the milk turns glossy, like wet paint. Pour straight away.'}
+  else if(act==='knock'){if(mv.anim)return;mv.knocks++;mBtns();mAnim('knock',650);$('mCue').innerHTML=mv.knocks<=2?(nB(coEff(mv.knocks-1))>nB(coEff(mv.knocks))?'<b>Tap!</b> The big bubbles pop.':'<b>Tap!</b> Hardly any big bubbles to pop: your foam is already fine.'):'Another tap doesn’t help much now. <b>Swirl</b>, then pour.'}
+  else if(act==='swirl'){if(mv.anim)return;$('mCue').innerHTML='<b>Swirling…</b> foam and milk fold together.';mAnim('swirl',2200,()=>{mv.swirls++;mv.swirled=true;mv.sep=0;mBtns();$('mCue').innerHTML=mv.swirls>1?'Glossy, like wet paint. <b>Pour</b> now, before it separates.':'<b>Glossy</b>, like wet paint. Pour straight away, or swirl once more.'})}
   else if(act==='pour')mResult();
   else if(act==='again')mStart();
 });
 $('mGo').addEventListener('click',mStart);
+{let drag=false;const J=$('jug');J.addEventListener('pointerdown',e=>{drag=true;J.setPointerCapture(e.pointerId);wandTo(e)});J.addEventListener('pointermove',e=>{if(drag)wandTo(e)});J.addEventListener('pointerup',()=>drag=false);J.addEventListener('pointercancel',()=>drag=false);J.style.touchAction='none';J.style.cursor='pointer'}
 mSetRender();
 
 if('serviceWorker' in navigator&&location.hostname==='espressocoach.app')navigator.serviceWorker.register('/sw.js').catch(()=>{});
