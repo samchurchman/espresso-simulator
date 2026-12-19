@@ -50,15 +50,15 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 <div class="top"><h1 class="logo"><img class="mark" src="images/mark-192.png" alt="" width="34" height="34"><span class="wm">Espresso <span>Coach</span></span></h1><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div>
 <nav class="tabs" role="tablist" aria-label="Simulator steps">
 <button role="tab" data-tab="setup" aria-selected="true">Practice</button>
-<button role="tab" data-tab="milk" aria-selected="false">Milk</button>
 <button role="tab" data-tab="coach" aria-selected="false">Fix my shot</button>
+<button role="tab" data-tab="milk" aria-selected="false">Milk</button>
 </nav>
 </div>
 </header>
 <nav class="bnav" aria-label="Sections">
 <button type="button" data-tab="setup" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 9h1.5a2.5 2.5 0 0 1 0 5H16M4 21h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Practice</span></button>
-<button type="button" data-tab="milk" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h11l-1.5 14h-8zM6 6l-2-2M17 9h1.5a2 2 0 0 1 0 4H16.5M9 2c0 1 1 1.4 1 2.4M13 2c0 1 1 1.4 1 2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Milk</span></button>
 <button type="button" data-tab="coach" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fix my shot</span></button>
+<button type="button" data-tab="milk" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h11l-1.5 14h-8zM6 6l-2-2M17 9h1.5a2 2 0 0 1 0 4H16.5M9 2c0 1 1 1.4 1 2.4M13 2c0 1 1 1.4 1 2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Milk</span></button>
 <button type="button" data-tab="learn" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Learn</span></button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1129,7 +1129,7 @@ function mStart(){
 function mTick(dt){
   const m=MK[ms.milk],vol=FILL[ms.fill].v,tip=ms.fill==='low'&&mv.tip!=='high'?'high':mv.tip;
   mv.t+=dt;mv.T+=1.9*220/vol*dt;mv.peakT=mv.T;
-  if(tip==='under'){const a=7.5*m.foam*dt;mv.air+=a;mv.underT+=dt;if(mv.T>40){mv.lateAir+=a;mv.coarse+=a*.55}}
+  if(tip==='under'){const a=7.5*m.foam*dt*Math.max(.35,1-mv.air/70);mv.air+=a;mv.underT+=dt;if(mv.T>40){mv.lateAir+=a;mv.coarse+=a*.55}}
   else if(tip==='high'){mv.air+=10*m.foam*dt;mv.coarse+=5*dt;mv.highT+=dt}
   else mv.deepT+=dt;
   const roll=mv.pos==='off'&&tip!=='high';
@@ -1138,7 +1138,7 @@ function mTick(dt){
   if(ms.fill==='full'&&mv.air>45){mv.spilled=true;mv.air=45}
   const tf=mv.T;
   $('mCue').innerHTML=tip==='high'?'<b>Splutter!</b> Big bubbles spraying: the tip is too high.'
-    :tip==='under'?(tf<38?'<b>tss-tss-tss:</b> a gentle, paper-tearing chirp. Air is going in.':'<b>Still chirping</b>, but the jug is warm: air added now makes big bubbles.')
+    :tip==='under'?(mv.air>45?'<b>Chirp fading:</b> the rising foam is covering the tip. Lower the jug slightly to keep adding air.':tf<38?'<b>tss-tss-tss:</b> a gentle, paper-tearing chirp. Air is going in.':'<b>Still chirping</b>, but the jug is warm: air added now makes big bubbles.')
     :roll?'<b>Quiet rumble:</b> the milk is spinning and no air is going in.':'<b>High-pitched scream:</b> tip deep and centred, so there’s no whirlpool.';
   $('mCue2').textContent=(ms.fill==='low'?'The jug is too empty to keep the tip under. ':'')+(mv.spilled?'Foam is spilling over the top. ':'')+(tf<37?'Jug feels cold.':tf<50?'Jug feels warm: finish adding air now.':tf<60?'Getting hot: nearly there.':tf<66?'Too hot to hold for long: stop now.':'Scalding: the milk is overheating.');
   if(mv.T>=85){mOff()}
@@ -1149,7 +1149,7 @@ function mRead(){
 function mDraw(){
   const vol=FILL[ms.fill].v,cap=400,base=300,top=86,H=base-top;
   const milkTop=base-H*Math.min(1,vol/cap),foamTop=base-H*Math.min(1.04,(vol+mv.air)/cap);
-  const run=mv.stage==='run',tip=mv.tip,surf=foamTop;
+  const run=mv.stage==='run',tip=mv.tip,surf=milkTop-(milkTop-foamTop)*.4;
   const tx=mv.pos==='off'?190:158,ty=tip==='high'?surf-8:tip==='under'?surf+7:Math.min(base-24,surf+62);
   const roll=run&&mv.pos==='off'&&tip!=='high'&&ms.fill!=='low';
   const shine=mv.swirled;
