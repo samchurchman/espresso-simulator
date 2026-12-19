@@ -7,7 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Espresso dial-in simulator</title>
+<title>Espresso Coach: espresso dial-in simulator and shot fixer</title>
+<meta name="description" content="Practise dialling in espresso on a realistic simulator, then fix your real shots at home. Free help for sour, bitter and channelled espresso.">
+<link rel="canonical" href="https://espressocoach.app/">
 <meta name="claude:search" content="An interactive espresso simulator for home baristas, in a dark, warm app-style layout. Set up machine, basket, grind, dose, yield, temperature, beans, technique and weather with big plus and minus steppers and short tips, with an info sheet explaining each setting; pull an animated front-view shot with live scales; then see the result, the main cause and the spent puck. A Learn tab explains channelling. Like a barista training game or dial-in calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
@@ -261,6 +263,7 @@ details p{margin:6px 0 0;color:var(--mute)}
 #p-learn h2:first-child{margin-top:8px}
 </style>
 <div class="wrap">
+<p class="gl3"><a href="/guides/">More espresso guides: sour, bitter, bean freshness, ratios and more →</a></p>
 <h2>What is channelling?</h2>
 <p class="lead">Water is lazy. If the coffee has a loose spot, a crack or a thin edge, the water rushes through that one path instead of soaking through the whole puck.</p>
 <p class="lead">Coffee along the channel is over-extracted (bitter) and the rest is barely touched (sour), so the shot tastes both at once.</p>
@@ -277,7 +280,7 @@ details p{margin:6px 0 0;color:var(--mute)}
 
 <footer class="site">
 <div class="wrap">
-<p><b>Espresso Coach</b> is a free dial-in trainer for home baristas: practise on the simulator, then fix your real shots.</p>
+<p><b>Espresso Coach</b> is a free dial-in trainer for home baristas: practise on the simulator, then fix your real shots. <a href="/guides/">Read the espresso guides</a>.</p>
 <p><b>Affiliate disclosure:</b> some links on this site are affiliate links. If you buy through them, Espresso Coach may earn a small commission at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.</p>
 <p><b>Privacy:</b> there are no accounts and no tracking cookies. Your settings are saved only on your own device. Fonts load from Google Fonts.</p>
 <p class="fine">The shot model is simplified to teach cause and effect; real machines and beans vary.</p>
@@ -438,6 +441,9 @@ footer.site{margin-top:30px;padding:22px 0 30px;border-top:1px solid var(--line)
 footer.site p{margin:0 0 8px;max-width:70ch}
 footer.site b{color:var(--ink)}
 footer.site .fine{font-size:12px}
+
+footer.site a,.gl3 a{color:var(--crema);font-weight:600}
+.gl3{margin:0 0 18px}
 </style>
 <script>
 {
@@ -999,6 +1005,7 @@ $('p-coach').addEventListener('click',e=>{
 });
 render();
 sync();
+const H={'#fix':'coach','#learn':'learn','#practice':'setup'}[location.hash];if(H)tab(H);
 }
 </script>
 </body>
