@@ -611,7 +611,18 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 #p-result #resMore>.card:nth-child(1),#mResult>*:nth-child(2){animation-delay:.18s!important}
 #p-result #resMore>.card:nth-child(2),#mResult>*:nth-child(3){animation-delay:.26s!important}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.btn,.seg button,.ctrl button,.info,.bnav button,.tabs button,.tastes button,.chips button,.pic,.whatB,.learnBtn{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .25s,color .2s,border-color .2s!important}
+.btn:active,.seg button:active,.ctrl button:active,.info:active,.bnav button:active,.tabs button:active,.tastes button:active,.chips button:active,.learnBtn:active{transform:scale(.92)!important;transition-duration:.08s!important}
+.rip{opacity:.28}
+.go::after{background:linear-gradient(105deg,transparent 35%,#ffffff5c 50%,transparent 65%)}
+#pull::after,#mGo::after,#again::after,#nextShot::after,.hl.go::after{animation:shineLoop 4s ease-in-out 1s infinite}
+.pick{animation:pick .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pick{0%{transform:scale(.82)}100%{transform:scale(1)}}
+.info.ping::before{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--crema);animation:ping .5s ease-out forwards}
+@keyframes ping{to{transform:scale(1.7);opacity:0}}
+@media(hover:hover){.btn:hover{transform:translateY(-2px)}.seg button:not([aria-pressed=true]):hover{background:#ffffff8c}.ctrl button:hover{background:var(--card2)}}
+@media(prefers-reduced-motion:reduce){.rip,.go::after,.res,.cause,.card,#mResult>*{animation:none!important}}
 </style>
 <script>
 {
@@ -1033,7 +1044,11 @@ $('p-setup').addEventListener('click',e=>{
   if(k==='machine'||k==='basket'){const m=M[st.machine];st.dose=m[st.basket];st.yield=st.dose*2;if(k==='machine'){lastGrind=null;st.grind=m.sweet+3}}
   sync();
 });
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.seg button,.tabs button');if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
+document.addEventListener('click',e=>{const b=e.target.closest('.seg button,.tastes button,.chips button,.info');if(!b)return;
+  if(b.classList.contains('info')){b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping');setTimeout(()=>b.classList.remove('ping'),500);return}
+  const sel=['k','mk','ml','cs','cc','taste'].map(a=>b.dataset[a]!==undefined?`[data-${a}="${b.dataset[a]}"]`:'').join('')+(b.dataset.v!==undefined?`[data-v="${b.dataset.v}"]`:'');
+  requestAnimationFrame(()=>{const n=sel&&document.querySelector(sel);if(n){n.classList.remove('pick');void n.offsetWidth;n.classList.add('pick')}})},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.seg button,.tabs button,.tastes button,.chips button');if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(getComputedStyle(b).position==='static')b.style.position='relative';b.style.overflow='hidden';const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
 let rpt=null;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.ctrl button');if(!b)return;clearInterval(rpt);rpt=setTimeout(()=>{rpt=setInterval(()=>b.click(),90)},420)});
 for(const ev of ['pointerup','pointercancel','pointerleave'])document.addEventListener(ev,()=>{clearTimeout(rpt);clearInterval(rpt)});
