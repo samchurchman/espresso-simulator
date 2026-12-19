@@ -8,29 +8,31 @@
 <link rel="canonical" href="https://espressocoach.app/guides/">
 <meta property="og:title" content="Espresso guides for home baristas | Espresso Coach">
 <meta property="og:description" content="Practical guides for home baristas: sour and bitter espresso, channelling, bean freshness, ratios, shot time and machine cleaning.">
-<meta name="theme-color" content="#f6f4f1">
+<meta name="theme-color" content="#f6efe7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%233b2416%22/%3E%3Cpath%20d%3D%22M32%209c3.2%204.3%204.6%206.8%204.6%209a4.6%204.6%200%200%201-9.2%200c0-2.2%201.4-4.7%204.6-9z%22%20fill%3D%22%23d39a5c%22/%3E%3Cpath%20d%3D%22M17%2029h30v7a15%2015%200%200%201-15%2015h0a15%2015%200%200%201-15-15z%22%20fill%3D%22%23f6e9da%22/%3E%3Cpath%20d%3D%22M47%2032.5h2.5a5.5%205.5%200%200%201%200%2011H46%22%20fill%3D%22none%22%20stroke%3D%22%23f6e9da%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2229%22%20rx%3D%2215%22%20ry%3D%223.4%22%20fill%3D%22%23c4853f%22/%3E%3Cpath%20d%3D%22M13%2056h38%22%20stroke%3D%22%23f6e9da%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f4f1;--card:#fff;--line:#e6e0d9;--ink:#1c1917;--mute:#6b625a;--crema:#a5672b}
+:root{--bg:#f6efe7;--card:#fffaf4;--line:#e8dbcc;--ink:#2b1c12;--mute:#7a6656;--crema:#a8652b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif}
 a{color:var(--crema)}
 h1,h2{font-family:Sora,Inter,sans-serif;line-height:1.15}
 h1{font-size:clamp(30px,6vw,42px);margin:6px 0 12px}
 h2{font-size:22px;margin:30px 0 8px}
-.top{position:sticky;top:0;background:#f6f4f1ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
+.top{position:sticky;top:0;background:#f6efe7ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
 .top .wrap{display:flex;justify-content:space-between;align-items:center;min-height:56px}
-.brand{font:600 19px Sora,sans-serif;color:var(--ink);text-decoration:none}.brand span{color:var(--crema)}
+.brand{display:flex;align-items:center;gap:10px;font:600 19px Sora,sans-serif;color:var(--ink);text-decoration:none}.brand .mark{width:32px;height:32px}.brand span{color:var(--crema)}
 .top nav a{margin-left:16px;font-weight:600;text-decoration:none}
+@media(max-width:480px){.top nav a+a{display:none}.brand{font-size:17px}.top nav a{font-size:15px}}
 .wrap{max-width:720px;margin:0 auto;padding:0 18px}
 .crumb{margin:22px 0 0;font-size:14px}
 .lead{font-size:19px;color:#3d3833}
 li{margin:6px 0}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:32px 0;padding:20px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
 .cta p{flex-basis:100%;margin:0 0 4px;font-weight:600}
-.cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--ink);background:#fff}
-.cta a.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+.cta a.go{background:#3b2416;color:#fff8f0;border-color:#3b2416}
 .cards{list-style:none;padding:0;display:grid;gap:10px}
 .cards a{display:block;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .cards a b{display:block;font-family:Sora,sans-serif}
@@ -40,7 +42,7 @@ footer b{color:var(--ink)}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="/">Espresso <span>Coach</span></a><nav><a href="/guides/">Guides</a><a href="/">Simulator</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="/"><svg class="mark" aria-hidden="true" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="16" fill="#3b2416"/><path d="M32 9c3.2 4.3 4.6 6.8 4.6 9a4.6 4.6 0 0 1-9.2 0c0-2.2 1.4-4.7 4.6-9z" fill="#d39a5c"/><path d="M17 29h30v7a15 15 0 0 1-15 15h0a15 15 0 0 1-15-15z" fill="#f6e9da"/><path d="M47 32.5h2.5a5.5 5.5 0 0 1 0 11H46" fill="none" stroke="#f6e9da" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="32" cy="29" rx="15" ry="3.4" fill="#c4853f"/><path d="M13 56h38" stroke="#f6e9da" stroke-width="3.2" stroke-linecap="round"/></svg>Espresso <span>Coach</span></a><nav><a href="/guides/">Guides</a><a href="/">Simulator</a></nav></div></header>
 <main class="wrap">
 <h1>Espresso guides</h1><p class="lead">Short, practical answers for home baristas: why shots taste sour or bitter, how long beans need to rest, and how to dial in.</p><ul class="cards"><li><a href="/guides/why-is-my-espresso-sour/"><b>Why is my espresso sour?</b><span>Sour espresso is under-extracted: the water didn't pull enough flavour from the coffee. Here are the usual causes and the one thing to change first.</span></a></li><li><a href="/guides/why-is-my-espresso-bitter/"><b>Why is my espresso bitter?</b><span>Bitter espresso is usually over-extracted: too much came out of the coffee. Learn the common causes and the first fix to try.</span></a></li><li><a href="/guides/what-is-channelling/"><b>What is channelling in espresso?</b><span>Channelling is when water finds a shortcut through the coffee puck. Learn the signs during the shot, what the puck looks like and how to stop it.</span></a></li><li><a href="/guides/how-long-should-coffee-beans-rest/"><b>How long should coffee beans rest after roasting?</b><span>For espresso, most beans taste best about 7–21 days after roasting. Here's why beans need to rest, and what very fresh or stale beans do to your shot.</span></a></li><li><a href="/guides/how-to-tell-if-coffee-beans-are-fresh/"><b>No roast date? How to tell if coffee beans are fresh</b><span>No roast date on the bag? Use the bloom test, the bag test, smell and the shot itself to judge how fresh your coffee beans are.</span></a></li><li><a href="/guides/espresso-ratio-explained/"><b>Espresso ratio explained: what does 1:2 mean?</b><span>The espresso ratio compares coffee in with espresso out. Learn what 1:2 means, the usual range, and how shorter or longer ratios taste.</span></a></li><li><a href="/guides/espresso-shot-time/"><b>How long should an espresso shot take?</b><span>Most espresso shots take about 25–30 seconds, with first drops around 9 seconds. Here's how to read your shot time and what to change.</span></a></li><li><a href="/guides/dialling-in-auto-tamp-machines/"><b>Dialling in an auto-tamp espresso machine</b><span>Machines that grind and tamp for you leave no chance to stir the grounds. Here's how to dial in, avoid channelling and get better shots.</span></a></li><li><a href="/guides/do-i-need-a-coffee-scale/"><b>Do I need a coffee scale for espresso?</b><span>A small coffee scale is the cheapest upgrade that makes dialling in easier. Here's why weighing beats guessing, and what to look for.</span></a></li><li><a href="/guides/why-does-my-espresso-taste-dirty/"><b>Why does my espresso taste dirty or muddy?</b><span>A dirty, ashy or muddy taste is usually old coffee oils in the machine or grinder, not your grind. Here's how to clean it up.</span></a></li></ul><div class="cta"><p>Still not right? Get a fix for your own shot.</p><a class="go" href="/#fix">Fix my real shot</a><a href="/">Practise on the simulator</a></div>
 </main>

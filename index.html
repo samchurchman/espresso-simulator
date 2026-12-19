@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f4f1">
+<meta name="theme-color" content="#f6efe7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%233b2416%22/%3E%3Cpath%20d%3D%22M32%209c3.2%204.3%204.6%206.8%204.6%209a4.6%204.6%200%200%201-9.2%200c0-2.2%201.4-4.7%204.6-9z%22%20fill%3D%22%23d39a5c%22/%3E%3Cpath%20d%3D%22M17%2029h30v7a15%2015%200%200%201-15%2015h0a15%2015%200%200%201-15-15z%22%20fill%3D%22%23f6e9da%22/%3E%3Cpath%20d%3D%22M47%2032.5h2.5a5.5%205.5%200%200%201%200%2011H46%22%20fill%3D%22none%22%20stroke%3D%22%23f6e9da%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2229%22%20rx%3D%2215%22%20ry%3D%223.4%22%20fill%3D%22%23c4853f%22/%3E%3Cpath%20d%3D%22M13%2056h38%22%20stroke%3D%22%23f6e9da%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -44,7 +45,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <div class="wrap">
-<div class="top"><h1>Espresso <span>Coach</span></h1><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div>
+<div class="top"><h1 class="logo"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#3b2416"/><path d="M32 9c3.2 4.3 4.6 6.8 4.6 9a4.6 4.6 0 0 1-9.2 0c0-2.2 1.4-4.7 4.6-9z" fill="#d39a5c"/><path d="M17 29h30v7a15 15 0 0 1-15 15h0a15 15 0 0 1-15-15z" fill="#f6e9da"/><path d="M47 32.5h2.5a5.5 5.5 0 0 1 0 11H46" fill="none" stroke="#f6e9da" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="32" cy="29" rx="15" ry="3.4" fill="#c4853f"/><path d="M13 56h38" stroke="#f6e9da" stroke-width="3.2" stroke-linecap="round"/></svg><span class="wm">Espresso <span>Coach</span></span></h1><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div>
 <nav class="tabs" role="tablist" aria-label="Simulator steps">
 <button role="tab" data-tab="setup" aria-selected="true">Practice</button>
 <button role="tab" data-tab="coach" aria-selected="false">Fix my shot</button>
@@ -438,17 +439,42 @@ details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 #resMore{scroll-margin-top:90px}
 
 footer.site{margin-top:30px;padding:22px 0 30px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
-footer.site p{margin:0 0 8px;max-width:70ch}
+footer.site p{margin:0 0 8px}
 footer.site b{color:var(--ink)}
 footer.site .fine{font-size:12px}
 
 footer.site a,.gl3 a{color:var(--crema);font-weight:600}
 .gl3{margin:0 0 18px}
+
+/* coffee palette */
+:root{--bg:#f6efe7;--card:#fffaf4;--card2:#f1e6da;--line:#e8dbcc;--ink:#2b1c12;--mute:#7a6656;--crema:#a8652b;--acc:#a8652b;--ok:#c99868;--warn:#c4502a}
+header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
+.dock{background:linear-gradient(#f6efe700,#f6efe7 35%)}
+.stats div,.gc,.plan{background:#f6efe7}
+.list,.card,.tastes button,.chips button,.steps div,.pucks figure,.read div,.sh,.btn,.info,.ctrl button,.recipe,.res,.sum,.intro,.cause{background:var(--card)}
+.seg{background:#efe2d4}
+.seg button[aria-pressed=true]{background:#fffaf4}
+.go{background:#3b2416!important;border-color:#3b2416!important;color:#fff8f0!important;box-shadow:0 6px 16px #3b241633}
+.tabs button[aria-selected=true],.chips button[aria-pressed=true]{background:#3b2416;border-color:#3b2416;color:#fff8f0}
+.recipe{background:linear-gradient(160deg,#fffaf4,#f8ecdf)}
+.bnav{background:#fffaf4f2!important}
+#toast{background:#3b2416}
+/* logo */
+.logo{display:flex;align-items:center;gap:10px}
+.logo .mark{width:34px;height:34px;flex:none}
+.top h1.logo .wm{color:var(--ink)}
+.top h1.logo .wm span{color:var(--crema)}
+@media(max-width:760px){.logo .mark{width:30px;height:30px}}
+/* centred recipe card */
+.recipe{text-align:center}
+.rtop{justify-content:center;position:relative}
+.rtop .info{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.recipe .big{justify-content:center}
 </style>
 <script>
 {
 const M={home:{name:'Home espresso machine',sweet:15,single:11,double:18,ret:1.5}};
-const SEGS={stopMode:[['weight','By weight'],['timer','Machine timer']],tampMode:[['manual','Manual'],['auto','Auto-tamp']],basket:[['single','Single'],['double','Double']],roast:[['light','Light'],['medium','Medium'],['dark','Dark']],dist:[['even','Even (WDT)'],['uneven','Uneven']],tamp:[['light','Light'],['firm','Firm'],['hard','Hard']],weather:[['normal','Normal'],['humid','Humid'],['dry','Dry']]};
+const SEGS={stopMode:[['weight','Weight'],['timer','Timer']],tampMode:[['manual','Manual'],['auto','Auto-tamp']],basket:[['single','Single'],['double','Double']],roast:[['light','Light'],['medium','Medium'],['dark','Dark']],dist:[['even','Even (WDT)'],['uneven','Uneven']],tamp:[['light','Light'],['firm','Firm'],['hard','Hard']],weather:[['normal','Normal'],['humid','Humid'],['dry','Dry']]};
 const RANGE={shotTime:[15,45,1,' s'],grind:[1,30,1,''],dose:[7,22,.5,' g'],yield:[12,60,1,' g'],temp:[88,97,1,'°C'],days:[1,60,1,' days']};
 const SECS=[['Recipe',[['basket','Basket'],['stopMode','Shot stops'],['grind','Grind'],['dose','Dose (in)'],['yield','Stop at (yield)'],['shotTime','Shot time'],['temp','Temperature']]],['Beans',[['roast','Roast'],['days','Days since roast']]],['Technique',[['tampMode','Tamping'],['dist','Distribution'],['tamp','Tamp'],['purge','Purge grinder']]],['Conditions',[['weather','Weather']]]];
 const WHAT={
