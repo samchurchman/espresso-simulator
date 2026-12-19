@@ -538,6 +538,10 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 
 #shN:empty{display:none}
 #secs{display:block}
+.wdtPic{display:block;width:100%;max-width:300px;margin:6px auto 4px}
+.pic{display:block;width:100%;border:0;background:#fffaf4;border-radius:14px;padding:6px;margin-top:10px;cursor:pointer}
+.pic.sm{max-width:220px;margin:0 0 6px}.pic.sm .wdtPic{margin:0}
+.whatB{border:0;background:none;padding:6px 0 0;color:var(--crema);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:36px;cursor:pointer}
 .setup{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:0}
 .setup>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;min-height:56px;color:var(--ink)}
 .setup>summary::-webkit-details-marker{display:none}.setup>summary::after{display:none}
@@ -561,6 +565,11 @@ const M={home:{name:'Home espresso machine',sweet:15,single:11,double:18,ret:1.5
 const SEGS={stopMode:[['weight','Weight'],['timer','Timer']],tampMode:[['manual','Manual'],['auto','Auto-tamp']],basket:[['single','Single'],['double','Double']],roast:[['light','Light'],['medium','Medium'],['dark','Dark']],dist:[['even','Even (WDT)'],['uneven','Uneven']],tamp:[['light','Light'],['firm','Firm'],['hard','Hard']],weather:[['normal','Normal'],['humid','Humid'],['dry','Dry']]};
 const RANGE={shotTime:[15,45,1,' s'],grind:[1,30,1,''],dose:[7,22,.5,' g'],yield:[12,60,1,' g'],temp:[88,97,1,'°C'],days:[1,60,1,' days']};
 const SECS=[['Recipe',[['basket','Basket'],['stopMode','Shot stops'],['grind','Grind'],['dose','Dose (in)'],['yield','Stop at (yield)'],['shotTime','Shot time'],['temp','Temperature']]],['Beans',[['roast','Roast'],['days','Days since roast']]],['Technique',[['tampMode','Tamping'],['dist','Distribution'],['tamp','Tamp'],['purge','Purge grinder']]],['Conditions',[['weather','Weather']]]];
+const WDT_SVG=`<svg class="wdtPic" viewBox="0 0 260 150" role="img" aria-label="A WDT tool: a small handle with thin needles, stirring ground coffee in the basket"><defs><linearGradient id="wh" x1="0" x2="1"><stop offset="0" stop-color="#6b4226"/><stop offset=".5" stop-color="#9a6a42"/><stop offset="1" stop-color="#5a361e"/></linearGradient><linearGradient id="wb" x1="0" x2="1"><stop offset="0" stop-color="#8e959c"/><stop offset=".4" stop-color="#e9ecef"/><stop offset="1" stop-color="#6d737a"/></linearGradient></defs><rect x="50" y="10" width="34" height="56" rx="14" fill="url(#wh)"/><rect x="48" y="62" width="38" height="8" rx="3" fill="#c3c8cd"/>${[55,60,65,69,74,79].map(x=>`<line x1="${x}" y1="70" x2="${x+(x-67)*.25}" y2="128" stroke="#9aa1a8" stroke-width="1.2"/>`).join('')}<path d="M14 112 H124 L118 140 Q69 146 20 140 Z" fill="url(#wb)"/><path d="M20 112 H118 L116 122 Q69 126 22 122 Z" fill="#4a2c18"/>${[[34,116],[48,119],[88,115],[103,118],[62,121],[94,121]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#2d1a0e"/>`).join('')}<path d="M40 104 C 52 96, 86 96, 98 104" fill="none" stroke="#a8652b" stroke-width="2.4" stroke-linecap="round"/><path d="M98 104 l-8 -1 m8 1 l-3 -7" stroke="#a8652b" stroke-width="2.4" stroke-linecap="round"/><text x="150" y="40" font-family="Inter,sans-serif" font-size="12.5" fill="#2b1c12" font-weight="600">Handle</text><line x1="146" y1="36" x2="90" y2="36" stroke="#b9a283" stroke-width="1"/><text x="150" y="98" font-family="Inter,sans-serif" font-size="12.5" fill="#2b1c12" font-weight="600">Very thin needles</text><line x1="146" y1="94" x2="84" y2="94" stroke="#b9a283" stroke-width="1"/><text x="150" y="132" font-family="Inter,sans-serif" font-size="12.5" fill="#2b1c12" font-weight="600">Stir in circles</text><line x1="146" y1="128" x2="124" y2="124" stroke="#b9a283" stroke-width="1"/></svg>`;
+const XPL={
+  x_wdt:['What’s a WDT tool?',WDT_SVG+'<p>A small handle with 5–8 very thin needles (about 0.3 mm). Ground coffee comes out of the grinder in clumps. Before tamping, you stir the needles through the grounds in small circles for about 10 seconds, right to the bottom of the basket.</p><ul class="shl"><li><b>Why:</b> it breaks up clumps and evens out the coffee, so the water can’t find shortcuts.</li><li><b>Cost:</b> about $10–$30, or make one from a cork and acupuncture needles.</li><li><b>Auto-tamp machine?</b> There’s no chance to stir, so set <b>Tamping</b> to <b>Auto-tamp</b> in Your setup.</li></ul><p><a href="#" data-go="learn">See what channelling looks like</a></p>'],
+  x_purge:['What’s purging the grinder?','<p>Your grinder keeps 1–2 g of old coffee inside. After changing the grind setting, run the grinder for a second and throw away what comes out. Now your next shot is all ground at the new setting.</p>']
+};
 const WHAT={
   weigh:'Trained baristas weigh both the ground coffee going in and the espresso coming out. Guessing by eye can be several grams off, which is enough to turn a good shot sour or bitter.',
   basket:'How much coffee the portafilter holds: one shot or two.',
@@ -570,7 +579,7 @@ const WHAT={
   temp:'Hotter water pulls out more flavour, cooler water less. 93°C suits most beans.',
   roast:'How dark the beans were roasted. It changes how easily the flavour comes out.',
   days:'Check the roast date on the bag. Freshly roasted beans are full of carbon dioxide, so they need to rest before they make good espresso.<ul class="shl"><li><b>Rest:</b> about 7–21 days for espresso. Light roasts often need closer to two weeks; dark roasts are usually ready sooner.</li><li><b>Too fresh</b> (under about 5 days): the gas foams up as big bubbles, the stream looks thick, pale and frothy, the shot runs unevenly and can taste sharp.</li><li><b>Stale</b> (over about 5 weeks): little gas is left, so shots run fast with thin, pale crema and taste flat. Grinding finer fixes the speed, not the flavour.</li><li><b>Storage:</b> keep beans airtight, away from light and heat, and buy what you’ll use in 2–3 weeks.</li></ul><details class="nrd"><summary>No roast date on the bag?</summary><ul class="shl"><li><b>Bloom test:</b> pour a little hot water over freshly ground coffee. Fresh coffee bubbles and puffs up; stale coffee barely bubbles.</li><li><b>Bag test:</b> seal some beans in a zip-lock bag overnight. If it puffs up, they’re fairly fresh.</li><li><b>Smell:</b> a strong, sweet aroma means fresher; flat or papery means old.</li><li><b>The shot:</b> thin, pale crema and a fast shot even when you grind finer point to stale beans.</li><li><b>Best-before date:</b> often set 6–12 months after roasting, so beans near it are well past their best for espresso.</li><li><b>Ask:</b> your café or roaster will usually tell you the roast date.</li></ul></details>',
-  dist:'Grounds come out of the grinder clumpy, and tapping the basket doesn’t fix it. An even bed needs a WDT tool: a handle with several very fine needles that you stir through the grounds before tamping.',
+  dist:WDT_SVG+'Grounds come out of the grinder clumpy, and tapping the basket doesn’t fix it. An even bed needs a WDT tool: a handle with several very fine needles that you stir through the grounds before tamping.',
   stopMode:'How your shot ends. Either you stop it when the cup reaches a weight, or your machine stops it after a set time (many automatic home machines let you set, say, 28 or 30 seconds). With a timer, the time is fixed and the amount in the cup becomes the result of your grind and dose.',
   shotTime:'The time your machine is set to run each shot. Your grind and dose then decide how much espresso comes out in that time.',
   tampMode:'Some machines, such as Breville’s Impress models, tamp the coffee for you. That keeps the tamp level and consistent, but there’s no chance to stir the grounds with a WDT tool first. Some let you adjust how firmly they tamp.',
@@ -682,10 +691,11 @@ function effect(k,v){
   const rc=document.querySelector('.recipe');rc.classList.remove('pulse');void rc.offsetWidth;rc.classList.add('pulse');
 }
 function openSheet(k){
-  if(k.startsWith('m_')){sheetKey=null;$('shT').textContent=MSH[k][0];$('shW').innerHTML=MSH[k][1];$('shN').innerHTML='';$('sheet').hidden=false;$('shX').focus();return}
+  if(k.startsWith('m_')){sheetKey=null;$('shT').textContent=MSH[k][0];$('shW').innerHTML=MSH[k][1];$('shN').innerHTML='';$('sheet').hidden=false;$('shX').focus({preventScroll:true});$('sheet').querySelectorAll('*').forEach(x=>{if(x.scrollTop)x.scrollTop=0});return}
+  if(k.startsWith('x_')){sheetKey=null;$('shT').textContent=XPL[k][0];$('shW').innerHTML=XPL[k][1];$('shN').innerHTML='';$('sheet').hidden=false;$('shX').focus({preventScroll:true});$('sheet').querySelectorAll('*').forEach(x=>{if(x.scrollTop)x.scrollTop=0});return}
   sheetKey=k;const res=k.startsWith('r_');const lab=res?RT[k]:k==='weigh'?'Why weigh your coffee?':SECS.flatMap(s=>s[1]).find(x=>x[0]===k)[1];
   $('shT').textContent=lab;$('shW').innerHTML=res?RW[k]:WHAT[k];$('shN').innerHTML=res?resNote(k):notes().L[k];
-  $('sheet').hidden=false;$('shX').focus();
+  $('sheet').hidden=false;$('shX').focus({preventScroll:true});$('sheet').querySelectorAll('*').forEach(x=>{if(x.scrollTop)x.scrollTop=0});
 }
 function closeSheet(){$('sheet').hidden=true;const k=sheetKey;sheetKey=null;const b=document.querySelector(`.info[data-i="${k}"]`);if(b)b.focus()}
 
@@ -715,7 +725,7 @@ function info(k,R){
     weather:i>0?['Humid day','Grind 1–2 steps coarser to make up for it.','Moist air makes grounds clump, which slows the shot even with the same settings.']:['Dry day','Grind 1–2 steps finer to make up for it.','Dry air makes grounds fluffy and full of static, so water runs through faster.'],
     fresh:d<5?['Beans too fresh',`They are only ${d} day${d===1?'':'s'} off roast. Rest them until about day 7.`,'Freshly roasted beans are still releasing carbon dioxide. It foams up as big bubbles and pushes the water through unevenly.']:['Beans past their best',`At ${d} days old, grinding finer can fix the timing but not the lost flavour. For the best taste, use beans 7–21 days off roast.`,'As beans age they lose the gas and aromatic oils that give espresso its sweetness, aroma and crema. Water also runs through faster, which is why a finer grind can get the timing right, but the cup still tastes flat and dull.'],
     roast:i<0?['Light roast','Grind a little finer and raise the temperature to 94–95°C.','Light roasts are denser and harder to extract, so they lean sour.']:['Dark roast','Grind a little coarser or lower the temperature to 91°C.','Dark roasts extract easily and turn bitter quickly.'],
-    dist:['Uneven distribution (channelling)','Stir the grounds with a fine needle tool (WDT) before tamping.','Water found the loose spots and rushed through them. Some coffee was over-extracted and some barely touched, so it tastes sour and bitter at once. That is what the spurts were.'],
+    dist:['Water took shortcuts (channelling)','Before tamping, stir the grounds with a <b>WDT tool</b>: a small handle with very thin needles that breaks up clumps.','Water found the loose spots and rushed through them. Some coffee was over-extracted and some barely touched, so it tastes sour and bitter at once. That is what the spurts were.'],
     ratio:i>0?['Shot ran too long',`Stop the shot at about ${R.tY} g.`,'The last part of a shot is mostly bitter, watery flavour.']:['Stopped too early',`Let it run to about ${R.tY} g.`,'The sweetness comes in the middle of the shot. Stopping early leaves it sour and sharp.'],
     temp:i>0?['Water too hot','Set the temperature to 93°C.','Very hot water pulls out more bitter compounds.']:['Water too cool','Set the temperature to 93°C.','Cooler water extracts less, which leans sour.']
   };
@@ -741,6 +751,7 @@ function resNote(k){
   if(k==='r_ratio')return rt<1.7?`<b>1:${rt.toFixed(1)}: short and strong.</b> Can taste sour or sharp.`:rt>2.5?`<b>1:${rt.toFixed(1)}: long and light.</b> Can taste thin or bitter.`:`<b>1:${rt.toFixed(1)}: in the classic range.</b>`;
   return '';
 }
+const HELP={dist:['x_wdt','What’s a WDT tool?'],retention:['x_purge','What’s purging?']};
 function FIX(k,R){
   const i=R.imp[k],m=R.m,d=st.days,n=Math.max(1,Math.abs(m.sweet-st.grind));
   const F={
@@ -751,7 +762,7 @@ function FIX(k,R){
     weather:[i>0?'Grind 2 coarser and pull again':'Grind 2 finer and pull again',()=>{st.grind=clamp(st.grind+(i>0?2:-2),1,30)}],
     fresh:d<5?['Rest the beans to day 7, then pull',()=>{st.days=7}]:['Try fresher beans (day 14)',()=>{st.days=14}],
     roast:i<0?['Grind 1 finer, 95°C, pull again',()=>{st.grind=clamp(st.grind-1,1,30);st.temp=95}]:['Grind 1 coarser, 91°C, pull again',()=>{st.grind=clamp(st.grind+1,1,30);st.temp=91}],
-    dist:st.tampMode==='auto'?null:['Use a WDT tool and pull again',()=>{st.dist='even'}],
+    dist:st.tampMode==='auto'?null:['Stir the grounds and pull again',()=>{st.dist='even'}],
     ratio:[`Stop at ${R.tY} g and pull again`,()=>{st.yield=R.tY}],
     temp:['Set 93°C and pull again',()=>{st.temp=93}]
   };
@@ -774,7 +785,7 @@ function result(R){
   const stats=[['r_first','First drops',fmtG(R.t1)+' s'],['r_total','Total time',fmtG(R.total)+' s'],['r_cup','In cup',fmtG(R.out)+' g'],['r_ratio','Ratio','1:'+(R.out/st.dose).toFixed(1)]];
   const statsH=`<div class="stats">${stats.map(([k,a,b])=>`<div><span class="sl">${a}<button type="button" class="info sm" data-i="${k}" aria-label="About ${a.toLowerCase()}">i</button></span><b>${b}</b></div>`).join('')}</div>`;
   let h='';
-  pick.forEach((k,i)=>{const [t,f]=info(k,R),fx=i?null:FIX(k,R);h+=`<div class="cause${i?' also':''}"><h3>${i?'Also: ':'Main cause: '}${t}</h3><p>${i?'':'<b>Try this first:</b> '}${f}</p>${fx?`<button type="button" class="btn go fixB" data-fix="${k}">${fx[0]}</button>`:''}</div>`});
+  pick.forEach((k,i)=>{const [t,f]=info(k,R),fx=i?null:FIX(k,R);h+=`<div class="cause${i?' also':''}"><h3>${i?'Also: ':'Main cause: '}${t}</h3>${k==='dist'&&!i?`<button type="button" class="pic" data-i="x_wdt">${WDT_SVG}</button>`:''}<p>${i?'':'<b>Try this first:</b> '}${f}</p>${HELP[k]?`<button type="button" class="whatB" data-i="${HELP[k][0]}">${HELP[k][1]}</button>`:''}${fx?`<button type="button" class="btn go fixB" data-fix="${k}">${fx[0]}</button>`:''}</div>`});
   if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(k=>`<p>${info(k,R)[2]}</p>`).join('')}</details>`;
   h+=statsH;
   $('out').innerHTML=h;
@@ -783,7 +794,7 @@ function result(R){
   $('puckTxt').innerHTML=kind==='channel'?'Pinholes, a crack, and a soaked area beside a dry edge: the water took shortcuts. <a href="#" data-go="learn">Learn about channelling</a>':kind==='soupy'?'Wet and sloppy with water on top: not enough resistance, usually a coarse grind or a low dose.':R.choked?'Dense and firm. The grind is so fine the water could barely get through.':'Firm, flat and even. The water passed through the whole puck.';
   let g=[...new Set(pick.map(k=>GEAR[k]))];
   for(const x of st.tampMode==='auto'?['scale','beans']:['scale','wdt'])if(g.length<3&&!g.includes(x))g.push(x);
-  $('gearList').innerHTML=g.slice(0,3).map(x=>`<div class="gc"><h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p></div>`).join('');
+  $('gearList').innerHTML=g.slice(0,3).map(x=>`<div class="gc">${x==='wdt'?`<button type="button" class="pic sm" data-i="x_wdt">${WDT_SVG}</button>`:''}<h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p></div>`).join('');
 }
 
 
@@ -981,7 +992,7 @@ $('hello').hidden=!!LS.get('ec.hello');
 const helloOff=()=>{$('hello').hidden=true;LS.set('ec.hello','1')};
 $('helloX').addEventListener('click',helloOff);$('pull').addEventListener('click',helloOff);
 $('again').addEventListener('click',pull);
-$('p-result').addEventListener('click',e=>{const i=e.target.closest('.info');if(i){openSheet(i.dataset.i);return}
+$('p-result').addEventListener('click',e=>{const i=e.target.closest('[data-i]');if(i){openSheet(i.dataset.i);return}
   const f=e.target.closest('[data-fix]');if(f&&lastR&&!running){const fx=FIX(f.dataset.fix,lastR);if(fx){fx[1]();sync();pull();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}});
 const moreObs=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)$('moreCue').hidden=true},{threshold:.15});moreObs.observe($('resMore'));
 function showCue(){const m=$('resMore').getBoundingClientRect();$('moreCue').hidden=m.top<innerHeight-120}
