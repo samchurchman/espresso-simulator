@@ -42,7 +42,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <div class="wrap">
-<div class="top"><h1>Dial-in <span>simulator</span></h1><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div>
+<div class="top"><h1>Espresso <span>Coach</span></h1><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div>
 <nav class="tabs" role="tablist" aria-label="Simulator steps">
 <button role="tab" data-tab="setup" aria-selected="true">Practice</button>
 <button role="tab" data-tab="coach" aria-selected="false">Fix my shot</button>
@@ -275,6 +275,14 @@ details p{margin:6px 0 0;color:var(--mute)}
 </div>
 </section>
 
+<footer class="site">
+<div class="wrap">
+<p><b>Espresso Coach</b> is a free dial-in trainer for home baristas: practise on the simulator, then fix your real shots.</p>
+<p><b>Affiliate disclosure:</b> some links on this site are affiliate links. If you buy through them, Espresso Coach may earn a small commission at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.</p>
+<p><b>Privacy:</b> there are no accounts and no tracking cookies. Your settings are saved only on your own device. Fonts load from Google Fonts.</p>
+<p class="fine">The shot model is simplified to teach cause and effect; real machines and beans vary.</p>
+</div>
+</footer>
 <div id="sheet" hidden>
 <style>
 #sheet{position:fixed;inset:0;z-index:50;background:#000a;display:flex;align-items:flex-end;justify-content:center}
@@ -425,6 +433,11 @@ details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 @keyframes nudge{50%{transform:translate(-50%,4px)}}
 @media(max-width:760px){#moreCue{bottom:calc(150px + env(safe-area-inset-bottom))}}
 #resMore{scroll-margin-top:90px}
+
+footer.site{margin-top:30px;padding:22px 0 30px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+footer.site p{margin:0 0 8px;max-width:70ch}
+footer.site b{color:var(--ink)}
+footer.site .fine{font-size:12px}
 </style>
 <script>
 {
