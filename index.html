@@ -66,7 +66,7 @@ nav a.lk:hover{background:var(--card2);color:var(--ink)}
 .small{margin-top:16px;color:var(--mute);font-size:14.5px;display:flex;flex-wrap:wrap;gap:6px 18px}
 .small span::before{content:"✓";color:#4d7a4a;font-weight:700;margin-right:6px}
 .phone{position:relative;width:min(100%,330px);margin:0 auto;border-radius:38px;padding:10px;background:#2b1c12;box-shadow:0 30px 60px #3b24163d,0 8px 18px #3b241626}
-.phone img{border-radius:29px;width:100%;height:auto}
+.phone img,.phone video{display:block;border-radius:29px;width:100%;height:auto;background:#f6efe7}
 .hero .phone{transform:rotate(2deg);animation:float 6s ease-in-out infinite}
 @keyframes float{50%{transform:rotate(2deg) translateY(-8px)}}
 
@@ -129,7 +129,7 @@ footer p{max-width:80ch}
 .btn{white-space:nowrap}
 h1,h2,h3,.lead,.sub,.band p{text-wrap:balance}
 @media(max-width:380px){.brand{font-size:16px}.brand img{width:28px;height:28px}.go.sm{padding:0 14px}.go.sm .lg{display:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.phone video{display:none}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -147,7 +147,7 @@ h1,h2,h3,.lead,.sub,.band p{text-wrap:balance}
       <div class="ctas"><a class="btn go" href="/app/">Start practising, free</a><a class="btn ghost" href="/app/#fix">Fix a real shot</a></div>
       <div class="small"><span>No sign-up</span><span>Works on your phone</span><span>Made for home machines</span></div>
     </div>
-    <div class="phone"><img src="/images/shot-practice.jpg" alt="Espresso Coach on a phone: a shot pouring into a glass on scales, with the time and weight below" width="540" height="1052" fetchpriority="high"></div>
+    <div class="phone"><video src="/images/demo.mp4" poster="/images/shot-practice.jpg" autoplay muted loop playsinline preload="metadata" width="540" height="960" aria-label="Demo: a sour and bitter shot fixed in four shots, one change at a time"></video></div>
   </div>
 </div>
 
