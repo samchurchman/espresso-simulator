@@ -1419,19 +1419,32 @@ function sndInit(){
     const n=c.createBufferSource();n.buffer=buf;n.loop=true;n.start();
     const M=c.createGain();M.gain.value=.55;M.connect(c.destination);SND.M=M;
     const br=(type,f,q,name)=>{const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;n.connect(fl);fl.connect(g);g.connect(M);SND.g[name]=g;return fl};
-    br('bandpass',5200,.7,'hiss');br('bandpass',3000,2.2,'chirp');br('lowpass',220,.8,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');
+    br('bandpass',5200,.7,'hiss');br('bandpass',6200,.9,'chirp');br('bandpass',1500,1.4,'pop');br('lowpass',220,.8,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');
     const o=c.createOscillator();o.type='sine';o.frequency.value=1750;const o2=c.createOscillator();o2.type='sine';o2.frequency.value=3520;const g=c.createGain();g.gain.value=0;o.connect(g);o2.connect(g);g.connect(M);o.start();o2.start();SND.g.scr=g;SND.osc=o;
   }
   if(SND.ctx.state!=='running')SND.ctx.resume();
   }catch(e){}
 }
-function sndSet(v){if(!SND.ctx)return;const t=SND.ctx.currentTime;for(const k in SND.g)SND.g[k].gain.setTargetAtTime(SND.on&&v[k]||0,t,.025)}
+function sndSet(v,skip){if(!SND.ctx)return;const t=SND.ctx.currentTime;
+  if(!skip&&SND.sched){for(const k of ['chirp','pop'])SND.g[k].gain.cancelScheduledValues(t);SND.sched=false;SND.next=0}
+  for(const k in SND.g){if(skip&&(k==='chirp'||k==='pop'))continue;SND.g[k].gain.setTargetAtTime(SND.on&&v[k]||0,t,.025)}}
+// "psssss-p … psssss-p": a rising hiss that ends in a little pop, then a short gap
+function sndPsst(soft){
+  const c=SND.ctx,now=c.currentTime,C=SND.g.chirp.gain,P=SND.g.pop.gain;
+  if(!SND.sched){C.cancelScheduledValues(now);P.cancelScheduledValues(now);C.setValueAtTime(C.value,now);SND.next=now+.03;SND.sched=true}
+  while(SND.next<now+.35){
+    const t=SND.next,d=.38+Math.random()*.28,g=(.55+Math.random()*.2)*(soft?.45:1);
+    C.setValueAtTime(.02,t);C.linearRampToValueAtTime(g*.7,t+.05);C.linearRampToValueAtTime(g,t+d);C.linearRampToValueAtTime(.015,t+d+.03);
+    P.setValueAtTime(0,t+d-.005);P.linearRampToValueAtTime(.9*(soft?.5:1),t+d+.004);P.exponentialRampToValueAtTime(.001,t+d+.05);P.setValueAtTime(0,t+d+.06);
+    SND.next=t+d+.1+Math.random()*.12;
+  }
+}
 function sndFrame(){
   if(!SND.ctx)return;
   if(!mv||mv.stage!=='run'){sndSet({});return}
   const tip=ms.fill==='low'&&mv.tip!=='high'?'high':mv.tip,roll=mv.pos==='off'&&tip!=='high',t=performance.now()/1000;
   const v={hiss:.06};
-  if(tip==='under'){const ph=(t*6.5+Math.sin(t*1.7)*.4)%1;v.chirp=(ph<.35?.9:.08)*(mv.air>45?.45:1);v.hiss=.05}
+  if(tip==='under'){v.hiss=.035+Math.random()*.02;sndSet(v,true);sndPsst(mv.air>45);return}
   else if(tip==='high'){v.spl=Math.random()<.35?.55:.04;v.hiss=.1}
   else if(roll){v.rum=1.6;v.hiss=.04}
   else{v.scr=.035;v.hiss=.05;SND.osc.frequency.setTargetAtTime(1750+Math.sin(t*9)*40,SND.ctx.currentTime,.02)}
