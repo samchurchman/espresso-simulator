@@ -1429,8 +1429,8 @@ function sndInit(){
     const n=c.createBufferSource();n.buffer=buf;n.loop=true;n.start();SND.noise=n;
     const M=c.createGain();M.gain.value=.55;M.connect(c.destination);SND.M=M;
     const br=(type,f,q,name)=>{const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;n.connect(fl);fl.connect(g);g.connect(M);SND.g[name]=g;return fl};
-    br('bandpass',5200,.7,'hiss');br('bandpass',4200,1.6,'chirp');br('bandpass',1500,1.4,'pop');SND.rumF=br('lowpass',170,.9,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');SND.scF=br('bandpass',3300,7,'scrN');
-    {const so=c.createOscillator();so.type='sawtooth';so.frequency.value=2900;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2200;const sg=c.createGain();sg.gain.value=0;so.connect(hp);hp.connect(sg);sg.connect(M);so.start();SND.g.scrO=sg;SND.so=so}
+    br('bandpass',5200,.7,'hiss');br('bandpass',4200,1.6,'chirp');br('bandpass',1500,1.4,'pop');SND.rumF=br('lowpass',170,.9,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');SND.scF=br('bandpass',2050,14,'scrN');
+    {const so=c.createOscillator();so.type='sawtooth';so.frequency.value=2050;const hp=c.createBiquadFilter();hp.type='bandpass';hp.frequency.value=3000;hp.Q.value=.6;const rough=c.createGain();rough.gain.value=.7;const lfo=c.createOscillator();lfo.frequency.value=73;const lg=c.createGain();lg.gain.value=.3;lfo.connect(lg);lg.connect(rough.gain);lfo.start();const sg=c.createGain();sg.gain.value=0;so.connect(hp);hp.connect(rough);rough.connect(sg);sg.connect(M);so.start();SND.g.scrO=sg;SND.so=so}
     const o=c.createOscillator();o.type='sine';o.frequency.value=1750;const o2=c.createOscillator();o2.type='sine';o2.frequency.value=3520;const g=c.createGain();g.gain.value=0;o.connect(g);o2.connect(g);g.connect(M);o.start();o2.start();SND.g.scr=g;SND.osc=o;
   }
   if(SND.ctx.state!=='running')SND.ctx.resume();
@@ -1468,10 +1468,10 @@ function sndFrame(){
     if(w>0){v.scr=Math.min(.045,.004+w*.0035);SND.osc.frequency.setTargetAtTime(620+w*42+Math.sin(t*7)*8,c,.1)}
   }
   else{
-    // screech: a harsh, noisy squeal that wavers irregularly (not a smooth siren)
-    const c=SND.ctx.currentTime,j=Math.random();
-    v.scrN=1.1+j*.6;v.scrO=.012+Math.random()*.01;v.hiss=.05;
-    SND.scF.frequency.setTargetAtTime(3100+Math.random()*500,c,.015);SND.so.frequency.setTargetAtTime(2750+Math.random()*350,c,.01);
+    // shriek: one steady, piercing, rough tone with only a slow drift
+    const c=SND.ctx.currentTime,f=2050+Math.sin(t*.7)*25+Math.sin(t*2.3)*8;
+    v.scrN=1.4;v.scrO=.05;v.hiss=.06;
+    SND.scF.frequency.setTargetAtTime(f,c,.05);SND.so.frequency.setTargetAtTime(f,c,.05);
   }
   sndSet(v);
 }
