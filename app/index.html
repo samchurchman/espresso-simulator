@@ -1419,7 +1419,7 @@ function sndInit(){
     const n=c.createBufferSource();n.buffer=buf;n.loop=true;n.start();
     const M=c.createGain();M.gain.value=.55;M.connect(c.destination);SND.M=M;
     const br=(type,f,q,name)=>{const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;n.connect(fl);fl.connect(g);g.connect(M);SND.g[name]=g;return fl};
-    br('bandpass',5200,.7,'hiss');br('bandpass',6200,.9,'chirp');br('bandpass',1500,1.4,'pop');br('lowpass',220,.8,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');
+    br('bandpass',5200,.7,'hiss');br('bandpass',4200,1.6,'chirp');br('bandpass',1500,1.4,'pop');br('lowpass',220,.8,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');
     const o=c.createOscillator();o.type='sine';o.frequency.value=1750;const o2=c.createOscillator();o2.type='sine';o2.frequency.value=3520;const g=c.createGain();g.gain.value=0;o.connect(g);o2.connect(g);g.connect(M);o.start();o2.start();SND.g.scr=g;SND.osc=o;
   }
   if(SND.ctx.state!=='running')SND.ctx.resume();
@@ -1428,14 +1428,16 @@ function sndInit(){
 function sndSet(v,skip){if(!SND.ctx)return;const t=SND.ctx.currentTime;
   if(!skip&&SND.sched){for(const k of ['chirp','pop'])SND.g[k].gain.cancelScheduledValues(t);SND.sched=false;SND.next=0}
   for(const k in SND.g){if(skip&&(k==='chirp'||k==='pop'))continue;SND.g[k].gain.setTargetAtTime(SND.on&&v[k]||0,t,.025)}}
-// "psssss-p … psssss-p": a rising hiss that ends in a little pop, then a short gap
+// gentle "tsss … tsss" bursts while stretching
 function sndPsst(soft){
   const c=SND.ctx,now=c.currentTime,C=SND.g.chirp.gain,P=SND.g.pop.gain;
   if(!SND.sched){C.cancelScheduledValues(now);P.cancelScheduledValues(now);C.setValueAtTime(C.value,now);SND.next=now+.03;SND.sched=true}
   while(SND.next<now+.35){
-    const t=SND.next,d=.38+Math.random()*.28,g=(.55+Math.random()*.2)*(soft?.45:1);
-    C.setValueAtTime(.02,t);C.linearRampToValueAtTime(g*.7,t+.05);C.linearRampToValueAtTime(g,t+d);C.linearRampToValueAtTime(.015,t+d+.03);
-    P.setValueAtTime(0,t+d-.005);P.linearRampToValueAtTime(.9*(soft?.5:1),t+d+.004);P.exponentialRampToValueAtTime(.001,t+d+.05);P.setValueAtTime(0,t+d+.06);
+    const t=SND.next,d=.32+Math.random()*.22,g=(.22+Math.random()*.08)*(soft?.5:1);
+    C.setValueAtTime(.01,t);
+    // soft swell in and out, with a fine crackle like tearing paper
+    for(let k=0,st=.018;k*st<d;k++){const x=k*st/d,env=Math.sin(Math.PI*Math.min(1,x*1.15))**.8;C.linearRampToValueAtTime(Math.max(.01,g*env*(.75+Math.random()*.5)),t+k*st)}
+    C.linearRampToValueAtTime(.01,t+d+.05);
     SND.next=t+d+.1+Math.random()*.12;
   }
 }
