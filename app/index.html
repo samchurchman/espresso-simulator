@@ -1471,15 +1471,17 @@ function sndFrame(){
 }
 function sndKnock(){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.2);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(SND.M);o.start(t);o.stop(t+.32);
   const o2=c.createOscillator(),g2=c.createGain();o2.type='triangle';o2.frequency.value=2300;g2.gain.setValueAtTime(.12,t);g2.gain.exponentialRampToValueAtTime(.001,t+.18);o2.connect(g2);g2.connect(SND.M);o2.start(t);o2.stop(t+.2)}
-function sndSwirl(dur){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t0=c.currentTime+.02;
-  // wet "slop … slop": a short burst of noise through a resonant filter that sweeps down, like thin paint sloshing
-  for(let t=t0;t<t0+dur-.1;t+=.34+Math.random()*.08){
-    const f=c.createBiquadFilter(),g=c.createGain(),f0=700+Math.random()*250;
-    f.type='bandpass';f.Q.value=5;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f0*.42,t+.17);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.6,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.24);
-    SND.noise.connect(f);f.connect(g);g.connect(SND.M);setTimeout(()=>{try{SND.noise.disconnect(f);g.disconnect()}catch(e){}},(t-c.currentTime+.4)*1000);
+function sndSwirl(dur,ref){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t0=c.currentTime+.02;
+  // a soft "swish … swish" with each turn of the jug; it gets smoother and lighter as the microfoam refines
+  const per=.46,N=Math.floor((dur-.1)/per);
+  for(let i=0;i<N;i++){
+    const t=t0+i*per,k=Math.min(1,(i/N)*.7+(ref||0)*.5),f=c.createBiquadFilter(),g=c.createGain();
+    f.type='bandpass';f.Q.value=.9;const lo=900+k*500,hi=1900+k*900;
+    f.frequency.setValueAtTime(lo,t);f.frequency.linearRampToValueAtTime(hi,t+per*.5);f.frequency.linearRampToValueAtTime(lo,t+per);
+    const amp=.55*(1-k*.45);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+per*.45);g.gain.linearRampToValueAtTime(.0001,t+per*1.05);
+    SND.noise.connect(f);f.connect(g);g.connect(SND.M);setTimeout(()=>{try{SND.noise.disconnect(f);g.disconnect()}catch(e){}},(t-c.currentTime+per+.3)*1000);
   }
-  const G=SND.g.swish.gain;G.cancelScheduledValues(t0);G.setValueAtTime(0,t0);G.linearRampToValueAtTime(.12,t0+.2);G.setValueAtTime(.12,t0+dur-.2);G.linearRampToValueAtTime(0,t0+dur);
 }
 function guide(){
   const G=$('mGuide');if(!mv||ms.guide!=='on'){G.hidden=true;$('mCue').hidden=false;return}
@@ -1594,7 +1596,7 @@ $('p-milk').addEventListener('click',e=>{
   else if(act==='on'){sndInit();mv.stage='run';mBtns();mLoop()}
   else if(act==='off')mOff();
   else if(act==='knock'){if(mv.anim)return;sndInit();sndKnock();mv.knocks++;mBtns();mAnim('knock',650);$('mCue').innerHTML=mv.knocks<=2?(nB(coEff(mv.knocks-1))>nB(coEff(mv.knocks))?'<b>Tap!</b> The big bubbles pop.':'<b>Tap!</b> Hardly any big bubbles to pop: your foam is already fine.'):'Another tap doesn’t help much now. <b>Swirl</b>, then pour.'}
-  else if(act==='swirl'){if(mv.anim)return;sndInit();sndSwirl(2.2);$('mCue').innerHTML='<b>Swirling…</b> foam and milk fold together.';mAnim('swirl',2200,()=>{mv.swirls++;mv.swirled=true;mv.sep=0;mBtns();$('mCue').innerHTML=mv.swirls>1?'Glossy, like wet paint. <b>Pour</b> now, before it separates.':'<b>Glossy</b>, like wet paint. Pour straight away, or swirl once more.'})}
+  else if(act==='swirl'){if(mv.anim)return;sndInit();sndSwirl(2.2,mv.swirls);$('mCue').innerHTML='<b>Swirling…</b> foam and milk fold together.';mAnim('swirl',2200,()=>{mv.swirls++;mv.swirled=true;mv.sep=0;mBtns();$('mCue').innerHTML=mv.swirls>1?'Glossy, like wet paint. <b>Pour</b> now, before it separates.':'<b>Glossy</b>, like wet paint. Pour straight away, or swirl once more.'})}
   else if(act==='pour')mResult();
   else if(act==='again')mStart();
 });
