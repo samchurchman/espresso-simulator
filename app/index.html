@@ -1476,9 +1476,9 @@ function sndSwirl(dur,ref){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t0=c.curr
   const per=.46,N=Math.floor((dur-.1)/per);
   for(let i=0;i<N;i++){
     const t=t0+i*per,k=Math.min(1,(i/N)*.7+(ref||0)*.5),f=c.createBiquadFilter(),g=c.createGain();
-    f.type='bandpass';f.Q.value=.9;const lo=900+k*500,hi=1900+k*900;
+    f.type='bandpass';f.Q.value=.6;const lo=1500+k*400,hi=2000+k*500;
     f.frequency.setValueAtTime(lo,t);f.frequency.linearRampToValueAtTime(hi,t+per*.5);f.frequency.linearRampToValueAtTime(lo,t+per);
-    const amp=.55*(1-k*.45);
+    const amp=.13*(1-k*.4);
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+per*.45);g.gain.linearRampToValueAtTime(.0001,t+per*1.05);
     SND.noise.connect(f);f.connect(g);g.connect(SND.M);setTimeout(()=>{try{SND.noise.disconnect(f);g.disconnect()}catch(e){}},(t-c.currentTime+per+.3)*1000);
   }
