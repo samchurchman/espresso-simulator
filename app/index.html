@@ -1429,7 +1429,8 @@ function sndInit(){
     const n=c.createBufferSource();n.buffer=buf;n.loop=true;n.start();SND.noise=n;
     const M=c.createGain();M.gain.value=.55;M.connect(c.destination);SND.M=M;
     const br=(type,f,q,name)=>{const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;n.connect(fl);fl.connect(g);g.connect(M);SND.g[name]=g;return fl};
-    br('bandpass',5200,.7,'hiss');br('bandpass',4200,1.6,'chirp');br('bandpass',1500,1.4,'pop');SND.rumF=br('lowpass',170,.9,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');
+    br('bandpass',5200,.7,'hiss');br('bandpass',4200,1.6,'chirp');br('bandpass',1500,1.4,'pop');SND.rumF=br('lowpass',170,.9,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');SND.scF=br('bandpass',3300,7,'scrN');
+    {const so=c.createOscillator();so.type='sawtooth';so.frequency.value=2900;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2200;const sg=c.createGain();sg.gain.value=0;so.connect(hp);hp.connect(sg);sg.connect(M);so.start();SND.g.scrO=sg;SND.so=so}
     const o=c.createOscillator();o.type='sine';o.frequency.value=1750;const o2=c.createOscillator();o2.type='sine';o2.frequency.value=3520;const g=c.createGain();g.gain.value=0;o.connect(g);o2.connect(g);g.connect(M);o.start();o2.start();SND.g.scr=g;SND.osc=o;
   }
   if(SND.ctx.state!=='running')SND.ctx.resume();
@@ -1466,7 +1467,12 @@ function sndFrame(){
     const w=T-(TR[0]-8);
     if(w>0){v.scr=Math.min(.045,.004+w*.0035);SND.osc.frequency.setTargetAtTime(620+w*42+Math.sin(t*7)*8,c,.1)}
   }
-  else{v.scr=.035;v.hiss=.05;SND.osc.frequency.setTargetAtTime(1750+Math.sin(t*9)*40,SND.ctx.currentTime,.02)}
+  else{
+    // screech: a harsh, noisy squeal that wavers irregularly (not a smooth siren)
+    const c=SND.ctx.currentTime,j=Math.random();
+    v.scrN=1.1+j*.6;v.scrO=.012+Math.random()*.01;v.hiss=.05;
+    SND.scF.frequency.setTargetAtTime(3100+Math.random()*500,c,.015);SND.so.frequency.setTargetAtTime(2750+Math.random()*350,c,.01);
+  }
   sndSet(v);
 }
 function sndKnock(){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.2);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(SND.M);o.start(t);o.stop(t+.32);
@@ -1476,9 +1482,9 @@ function sndSwirl(dur,ref){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t0=c.curr
   const per=.46,N=Math.floor((dur-.1)/per);
   for(let i=0;i<N;i++){
     const t=t0+i*per,k=Math.min(1,(i/N)*.7+(ref||0)*.5),f=c.createBiquadFilter(),g=c.createGain();
-    f.type='bandpass';f.Q.value=.6;const lo=1500+k*400,hi=2000+k*500;
+    f.type='bandpass';f.Q.value=.5;const lo=650+k*250,hi=1250+k*300;
     f.frequency.setValueAtTime(lo,t);f.frequency.linearRampToValueAtTime(hi,t+per*.5);f.frequency.linearRampToValueAtTime(lo,t+per);
-    const amp=.13*(1-k*.4);
+    const amp=.06*(1-k*.35);
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+per*.45);g.gain.linearRampToValueAtTime(.0001,t+per*1.05);
     SND.noise.connect(f);f.connect(g);g.connect(SND.M);setTimeout(()=>{try{SND.noise.disconnect(f);g.disconnect()}catch(e){}},(t-c.currentTime+per+.3)*1000);
   }
