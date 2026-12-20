@@ -3,21 +3,73 @@
   "short_name": "Espresso Coach",
   "description": "Practise dialling in espresso on a realistic simulator, then fix your real shots at home.",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f6efe7",
   "theme_color": "#f6efe7",
-  "categories": ["food", "education", "lifestyle"],
+  "categories": [
+    "food",
+    "education",
+    "lifestyle"
+  ],
   "icons": [
-    {"src": "/images/mark-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/images/mark-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "/images/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-    {"src": "/images/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "/images/mark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/mark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/images/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    {"name": "Fix my shot", "url": "/#fix", "icons": [{"src": "/images/mark-192.png", "sizes": "192x192"}]},
-    {"name": "Guides", "url": "/guides/", "icons": [{"src": "/images/mark-192.png", "sizes": "192x192"}]}
+    {
+      "name": "Fix my shot",
+      "url": "/app/#fix",
+      "icons": [
+        {
+          "src": "/images/mark-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Steam milk",
+      "url": "/app/#milk",
+      "icons": [
+        {
+          "src": "/images/mark-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Guides",
+      "url": "/guides/",
+      "icons": [
+        {
+          "src": "/images/mark-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

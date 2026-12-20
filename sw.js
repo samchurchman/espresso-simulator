@@ -1,6 +1,6 @@
 // Espresso Coach service worker: works offline after the first visit.
-const CACHE = 'espresso-coach-v15';
-const CORE = ['/', '/index.html', '/guides/', '/images/machine.jpg', '/images/glass-hl.png',
+const CACHE = 'espresso-coach-v16';
+const CORE = ['/', '/app/', '/guides/', '/images/machine.jpg', '/images/glass-hl.png',
   '/images/puck-even.jpg', '/images/puck-channel.jpg', '/images/puck-soupy.jpg',
   '/images/mark-64.png', '/images/mark-192.png', '/manifest.webmanifest'];
 self.addEventListener('install', e => {
@@ -21,6 +21,6 @@ self.addEventListener('fetch', e => {
         caches.open(CACHE).then(c => c.put(req, copy));
       }
       return res;
-    }).catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('/') : Response.error())))
+    }).catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('/app/') : Response.error())))
   );
 });
