@@ -1282,7 +1282,7 @@ const MSH={
   m_milk:['Milk','Proteins and fats decide how milk foams. Full cream gives the silkiest foam. Light milk foams a lot but stiffer. Plant milks foam best in their barista versions and don’t like heat: keep them under about 60°C.'],
   m_fill:['Jug fill','Fill to just below where the spout starts. Too little and the wand can’t stay under the surface, so it splutters. Too full and the foam has nowhere to go.'],
   m_start:['Milk from','Cold milk straight from the fridge gives you more time to add air and get the whirlpool going before it gets hot. Always start with a cold jug too.'],
-  m_tip:['Tip depth','<ul class="shl"><li><b>Just under the surface:</b> sucks in air with a gentle “tss-tss” chirp. This is stretching. Do it only while the jug still feels cool.</li><li><b>Deeper:</b> no air goes in. The milk just spins and heats, breaking big bubbles into silky microfoam.</li><li><b>Too high:</b> splutters and blows big bubbles.</li></ul>'],
+  m_tip:['Tip depth','<ul class="shl"><li><b>Just under the surface:</b> sucks in air with a gentle “tss-tss” chirp. This is stretching. Do it only while the jug still feels cool.</li><li><b>Deeper:</b> no air goes in. The milk just spins and heats, breaking big bubbles into silky microfoam. <b>Listen:</b> the rumble gets louder and higher as it heats, and a whine joins in when it’s nearly hot enough.</li><li><b>Too high:</b> splutters and blows big bubbles.</li></ul>'],
   m_pos:['Wand position','Put the wand off-centre and tilt the jug slightly so the milk spins in a whirlpool. The spin folds the foam into the milk so it stays glossy and pourable. In the centre, the milk just churns and the foam sits on top, stiff and separate.']
 };
 function mSetRender(){
@@ -1320,7 +1320,7 @@ function mTick(dt){
   const tf=mv.T;
   $('mCue').innerHTML=tip==='high'?'<b>Splutter!</b> Big bubbles spraying: the tip is too high.'
     :tip==='under'?(mv.air>45?'<b>Chirp fading:</b> the rising foam is covering the tip. Lower the jug slightly to keep adding air.':tf<38?'<b>tss-tss-tss:</b> a gentle, paper-tearing chirp. Air is going in.':'<b>Still chirping</b>, but the jug is warm: air added now makes big bubbles.')
-    :roll?(mv.T>=mTR()[0]-6?'<b>Rumble rising to a soft whine:</b> nearly at temperature. Get ready to stop.':mv.T>=40?'<b>Rumble getting fuller and higher:</b> the milk is heating up.':'<b>Quiet, low rumble:</b> the milk is spinning and no air is going in.'):'<b>High-pitched scream:</b> tip deep and centred, so there’s no whirlpool.';
+    :roll?(mv.T>=mTR()[0]-6?'<b>Loud rumble with a whine:</b> nearly at temperature. Get ready to stop.':mv.T>=40?'<b>Rumble getting louder and higher:</b> the milk is heating up.':'<b>Quiet, low rumble:</b> the milk is spinning and no air is going in.'):'<b>High-pitched scream:</b> tip deep and centred, so there’s no whirlpool.';
   $('mCue2').textContent=(ms.fill==='low'?'The jug is too empty to keep the tip under. ':'')+(mv.spilled?'Foam is spilling over the top. ':'')+(tf<37?'Jug feels cold.':tf<50?'Jug feels warm: finish adding air now.':tf<60?'Getting hot: nearly there.':tf<66?'Too hot to hold for long: stop now.':'Scalding: the milk is overheating.');
   if(mv.T>=85){mOff()}
 }
@@ -1502,7 +1502,7 @@ function guide(){
     else if(tip==='under'&&cm<aim&&T<40){st='Step 2 of 5 · Stretch';msg=`Hear the <b>tss-tss</b> chirp? Air is going in. Keep going until the foam is in the <b>green band</b>.`}
     else if(tip==='under'){st='Step 3 of 5 · Sink the tip';msg=T>=40&&cm<aim?'The jug is warming up: <b>sink the tip now</b>, or the bubbles turn big and stiff. Tap low in the jug.':'Enough foam! <b>Tap low in the jug</b> to sink the tip and stop adding air.';hl='[data-ml=tip][data-v=deep]'}
     else if(cm<d.lo&&T<40){st='Step 2 of 5 · Stretch';msg='No air is going in with the tip deep. <b>Tap just at the surface</b> to stretch first.';hl='[data-ml=tip][data-v=under]'}
-    else if(T<TR[0]){st='Step 4 of 5 · Spin and heat';msg=T>=TR[0]-6?`<b>Listen:</b> the rumble has risen to a soft whine. Nearly there. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`:`Low rumble: the milk spins and heats. <b>Listen:</b> it rises in pitch as it gets hotter. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`}
+    else if(T<TR[0]){st='Step 4 of 5 · Spin and heat';msg=T>=TR[0]-6?`<b>Listen:</b> it’s loud now, with a whine. Nearly there. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`:`Low rumble: the milk spins and heats. <b>Listen:</b> it gets louder and higher as it gets hotter. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`}
     else{st='Stop now';msg='<b>Press Steam off.</b> In real life: the jug is just too hot to hold.';hl='[data-ma=off]'}
   }else if(mv.stage==='finish'){
     st='Step 5 of 5 · Finish';
