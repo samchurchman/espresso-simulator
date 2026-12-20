@@ -1320,7 +1320,7 @@ function mTick(dt){
   const tf=mv.T;
   $('mCue').innerHTML=tip==='high'?'<b>Splutter!</b> Big bubbles spraying: the tip is too high.'
     :tip==='under'?(mv.air>45?'<b>Chirp fading:</b> the rising foam is covering the tip. Lower the jug slightly to keep adding air.':tf<38?'<b>tss-tss-tss:</b> a gentle, paper-tearing chirp. Air is going in.':'<b>Still chirping</b>, but the jug is warm: air added now makes big bubbles.')
-    :roll?'<b>Quiet rumble:</b> the milk is spinning and no air is going in.':'<b>High-pitched scream:</b> tip deep and centred, so there’s no whirlpool.';
+    :roll?(mv.T>=mTR()[0]-6?'<b>Rumble rising to a soft whine:</b> nearly at temperature. Get ready to stop.':mv.T>=40?'<b>Rumble getting fuller and higher:</b> the milk is heating up.':'<b>Quiet, low rumble:</b> the milk is spinning and no air is going in.'):'<b>High-pitched scream:</b> tip deep and centred, so there’s no whirlpool.';
   $('mCue2').textContent=(ms.fill==='low'?'The jug is too empty to keep the tip under. ':'')+(mv.spilled?'Foam is spilling over the top. ':'')+(tf<37?'Jug feels cold.':tf<50?'Jug feels warm: finish adding air now.':tf<60?'Getting hot: nearly there.':tf<66?'Too hot to hold for long: stop now.':'Scalding: the milk is overheating.');
   if(mv.T>=85){mOff()}
 }
@@ -1419,7 +1419,7 @@ function sndInit(){
     const n=c.createBufferSource();n.buffer=buf;n.loop=true;n.start();
     const M=c.createGain();M.gain.value=.55;M.connect(c.destination);SND.M=M;
     const br=(type,f,q,name)=>{const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;n.connect(fl);fl.connect(g);g.connect(M);SND.g[name]=g;return fl};
-    br('bandpass',5200,.7,'hiss');br('bandpass',4200,1.6,'chirp');br('bandpass',1500,1.4,'pop');br('lowpass',220,.8,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');
+    br('bandpass',5200,.7,'hiss');br('bandpass',4200,1.6,'chirp');br('bandpass',1500,1.4,'pop');SND.rumF=br('lowpass',170,.9,'rum');br('highpass',900,.5,'spl');SND.swf=br('lowpass',700,.7,'swish');
     const o=c.createOscillator();o.type='sine';o.frequency.value=1750;const o2=c.createOscillator();o2.type='sine';o2.frequency.value=3520;const g=c.createGain();g.gain.value=0;o.connect(g);o2.connect(g);g.connect(M);o.start();o2.start();SND.g.scr=g;SND.osc=o;
   }
   if(SND.ctx.state!=='running')SND.ctx.resume();
@@ -1448,7 +1448,14 @@ function sndFrame(){
   const v={hiss:.06};
   if(tip==='under'){v.hiss=.035+Math.random()*.02;sndSet(v,true);sndPsst(mv.air>45);return}
   else if(tip==='high'){v.spl=Math.random()<.35?.55:.04;v.hiss=.1}
-  else if(roll){v.rum=1.6;v.hiss=.04}
+  else if(roll){
+    // as the milk heats, the rumble gets fuller and rises in pitch; near the right temperature a soft whine joins in
+    const T=mv.T,TR=mTR(),k=Math.max(0,Math.min(1,(T-30)/(TR[1]-30))),c=SND.ctx.currentTime;
+    SND.rumF.frequency.setTargetAtTime(170+k*k*420,c,.2);
+    v.rum=1.2+k*.9;v.hiss=.035+k*.03;
+    const w=T-(TR[0]-8);
+    if(w>0){v.scr=Math.min(.045,.004+w*.0035);SND.osc.frequency.setTargetAtTime(620+w*42+Math.sin(t*7)*8,c,.1)}
+  }
   else{v.scr=.035;v.hiss=.05;SND.osc.frequency.setTargetAtTime(1750+Math.sin(t*9)*40,SND.ctx.currentTime,.02)}
   sndSet(v);
 }
@@ -1468,7 +1475,7 @@ function guide(){
     else if(tip==='under'&&cm<aim&&T<40){st='Step 2 of 5 · Stretch';msg=`Hear the <b>tss-tss</b> chirp? Air is going in. Keep going until the foam is in the <b>green band</b>.`}
     else if(tip==='under'){st='Step 3 of 5 · Sink the tip';msg=T>=40&&cm<aim?'The jug is warming up: <b>sink the tip now</b>, or the bubbles turn big and stiff. Tap low in the jug.':'Enough foam! <b>Tap low in the jug</b> to sink the tip and stop adding air.';hl='[data-ml=tip][data-v=deep]'}
     else if(cm<d.lo&&T<40){st='Step 2 of 5 · Stretch';msg='No air is going in with the tip deep. <b>Tap just at the surface</b> to stretch first.';hl='[data-ml=tip][data-v=under]'}
-    else if(T<TR[0]){st='Step 4 of 5 · Spin and heat';msg=`Quiet rumble: the milk spins and heats. Stop when the thermometer reaches the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`}
+    else if(T<TR[0]){st='Step 4 of 5 · Spin and heat';msg=T>=TR[0]-6?`<b>Listen:</b> the rumble has risen to a soft whine. Nearly there. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`:`Low rumble: the milk spins and heats. <b>Listen:</b> it rises in pitch as it gets hotter. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`}
     else{st='Stop now';msg='<b>Press Steam off.</b> In real life: the jug is just too hot to hold.';hl='[data-ma=off]'}
   }else if(mv.stage==='finish'){
     st='Step 5 of 5 · Finish';
