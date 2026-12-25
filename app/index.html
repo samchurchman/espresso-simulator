@@ -68,7 +68,12 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .wiz{max-width:560px;padding-top:18px;padding-bottom:30px}
 #wprog{max-width:560px;padding-top:12px}
 #wprog[hidden]{display:none}
-.cprog{margin:4px 0 18px}.cprog[hidden]{display:none}
+.cprog{margin:4px 0 18px}
+#p-milk .wiz0{max-width:560px;margin:0 auto}
+#p-milk .wopts:not(.one){grid-template-columns:1fr 1fr}
+.mjug{display:flex;justify-content:center;margin:14px 0 4px}
+#mprog2{max-width:560px;margin:4px auto 14px}
+#mLive[hidden]{display:none}.cprog[hidden]{display:none}
 .wstep[hidden]{display:none}
 #wprog ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
 #wprog ol::before{content:"";position:absolute;left:10%;right:10%;top:14px;height:3px;border-radius:3px;background:var(--line)}
@@ -86,6 +91,22 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 #wzDots li.done i{background:var(--crema);border-color:var(--crema);color:#fff}
 #wzDots li.now i{background:#3b2416;border-color:#3b2416;color:#fff8f0;box-shadow:0 0 0 4px #a8652b33}
 #wzDots li.now{color:var(--ink)}
+#mprog ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+#mprog ol::before{content:"";position:absolute;left:10%;right:10%;top:14px;height:3px;border-radius:3px;background:var(--line)}
+#mprog ol::after{content:"";position:absolute;left:10%;top:14px;height:3px;border-radius:3px;background:var(--crema);width:var(--pw,0%);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+#mprog li{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px/1.2 Inter,sans-serif;color:var(--mute);text-align:center}
+#mprog li i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);border:2px solid var(--line);font:600 13px/1 Sora,sans-serif;font-style:normal;color:var(--mute);transition:.3s}
+#mprog li.done i{background:var(--crema);border-color:var(--crema);color:#fff}
+#mprog li.now i{background:#3b2416;border-color:#3b2416;color:#fff8f0;box-shadow:0 0 0 4px #a8652b33}
+#mprog li.now{color:var(--ink)}
+#mprog2 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+#mprog2 ol::before{content:"";position:absolute;left:10%;right:10%;top:14px;height:3px;border-radius:3px;background:var(--line)}
+#mprog2 ol::after{content:"";position:absolute;left:10%;top:14px;height:3px;border-radius:3px;background:var(--crema);width:var(--pw,0%);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+#mprog2 li{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px/1.2 Inter,sans-serif;color:var(--mute);text-align:center}
+#mprog2 li i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);border:2px solid var(--line);font:600 13px/1 Sora,sans-serif;font-style:normal;color:var(--mute);transition:.3s}
+#mprog2 li.done i{background:var(--crema);border-color:var(--crema);color:#fff}
+#mprog2 li.now i{background:#3b2416;border-color:#3b2416;color:#fff8f0;box-shadow:0 0 0 4px #a8652b33}
+#mprog2 li.now{color:var(--ink)}
 #wprogTxt{margin:12px 0 0;text-align:center;font-size:15px;font-weight:600;color:var(--ink)}
 #wprogTxt[hidden]{display:none}
 #wprogTxt .dots{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}
@@ -325,19 +346,49 @@ details p{margin:6px 0 0;color:var(--mute)}
 </style>
 <div class="wrap">
 <div id="mSetup">
-<div class="mhero"><h2>Steam milk</h2><p>Practise silky microfoam for a flat white, latte or cappuccino.</p></div>
-<div class="sec"><h3>Your milk</h3><div class="list" id="mSetList"></div></div>
-<div class="dock"><button class="btn go" id="mGo">Start steaming</button></div>
+<div class="cprog" id="mprog"></div>
+<div id="mw1" class="wiz0">
+  <h2 class="wq">What are you making?</h2>
+  <p class="wsub">Each drink needs a different amount of foam.</p>
+  <div class="wopts one">
+    <button type="button" class="wopt row" data-md="flat"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><path d="M12 18 H52 L48 50 Q32 58 16 50 Z" fill="#fffaf4" stroke="#3b2416" stroke-width="3" stroke-linejoin="round"/><path d="M15 34 H49 L47 48 Q32 55 17 48 Z" fill="#7a4a2a"/><path d="M14.5 22 H49.5 L49.2 34 H14.8 Z" fill="#f6ead8"/><path d="M51 24 q10 2 8 12 q-2 8 -10 8" fill="none" stroke="#3b2416" stroke-width="3"/></svg><div><b>Flat white</b><span>Thin foam, about 1 cm</span></div></button>
+    <button type="button" class="wopt row" data-md="latte"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><path d="M12 18 H52 L48 50 Q32 58 16 50 Z" fill="#fffaf4" stroke="#3b2416" stroke-width="3" stroke-linejoin="round"/><path d="M15 31 H49 L47 48 Q32 55 17 48 Z" fill="#7a4a2a"/><path d="M14.5 22 H49.5 L48.9 31 H15.1 Z" fill="#f6ead8"/><path d="M51 24 q10 2 8 12 q-2 8 -10 8" fill="none" stroke="#3b2416" stroke-width="3"/></svg><div><b>Latte</b><span>Medium foam, about 1.5 cm</span></div></button>
+    <button type="button" class="wopt row" data-md="capp"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><path d="M12 18 H52 L48 50 Q32 58 16 50 Z" fill="#fffaf4" stroke="#3b2416" stroke-width="3" stroke-linejoin="round"/><path d="M15 26 H49 L47 48 Q32 55 17 48 Z" fill="#7a4a2a"/><path d="M14.5 22 H49.5 L48.5 26 H15.5 Z" fill="#f6ead8"/><path d="M51 24 q10 2 8 12 q-2 8 -10 8" fill="none" stroke="#3b2416" stroke-width="3"/></svg><div><b>Cappuccino</b><span>Thick foam, 2 cm or more</span></div></button>
+  </div>
+</div>
+<div id="mw2" class="wiz0" hidden>
+  <button type="button" class="backShot" data-mback="1">‹ Back</button>
+  <h2 class="wq">Which milk?</h2>
+  <p class="wsub">Each one foams a little differently.</p>
+  <div class="wopts">
+    <button type="button" class="wopt" data-mm="full"><b>Full cream</b><span>Easiest to foam</span></button>
+    <button type="button" class="wopt" data-mm="light"><b>Light</b><span>Foams a lot, drier</span></button>
+    <button type="button" class="wopt" data-mm="oat"><b>Oat</b><span>Use a barista version</span></button>
+    <button type="button" class="wopt" data-mm="soy"><b>Soy</b><span>Don’t overheat it</span></button>
+    <button type="button" class="wopt" data-mm="almond"><b>Almond</b><span>Thin, fragile foam</span></button>
+  </div>
+</div>
+<div id="mw3" class="wiz0" hidden>
+  <button type="button" class="backShot" data-mback="2">‹ Back</button>
+  <h2 class="wq">Fill your jug</h2>
+  <p class="wsub">Pour cold milk from the fridge to just below where the spout starts. That leaves room for the foam to grow.</p>
+  <div class="mjug"><svg viewBox="0 0 200 210" width="170" height="180" aria-hidden="true"><path d="M40 200 Q100 212 160 200 L152 40 Q151 32 144 31 L52 28 Q38 26 20 20 Q27 32 34 46 Q44 70 46 98 L40 200 Z" fill="#dfe3e7" stroke="#6d737a" stroke-width="2"/><path d="M52 112 L150 112 L157 196 Q100 206 44 196 L48 112 Z" fill="#fff" stroke="none"/><path d="M152 60 Q190 64 188 100 Q186 136 156 142" fill="none" stroke="#8e959c" stroke-width="9" stroke-linecap="round"/><line x1="30" x2="170" y1="112" y2="112" stroke="#5d9a52" stroke-width="2.5" stroke-dasharray="6 5"/><text x="100" y="105" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#3f7a37">Fill to here</text><path d="M34 46 Q44 70 46 98" fill="none" stroke="#a8652b" stroke-width="2.5"/><text x="8" y="80" font-family="Inter,sans-serif" font-size="10.5" fill="#a8652b" font-weight="600" transform="rotate(-70 18 80)">spout</text></svg></div>
+  <p class="wrec" id="mRec"></p>
+  <button type="button" class="btn go wbig" id="mGo">Start steaming</button>
+  <button type="button" class="wlink" id="mGuideT"></button>
+</div>
 </div>
 <div id="mSteam" hidden>
+<div class="cprog" id="mprog2"></div>
 <div class="mstage">
 <div class="jugw"><button type="button" id="mSnd" aria-label="Sound" aria-pressed="true"></button><svg id="jug" viewBox="0 0 320 330" role="img" aria-label="Cut-away milk jug with the steam wand, milk level, foam and a thermometer"></svg></div>
 <div>
 <div id="mGuide" hidden></div>
+<div class="list mctl" id="mLive"></div>
 <div class="mread"><div id="mTw"><span>Temperature</span><b id="mT">4°C</b></div><div id="mFw"><span>Foam</span><b id="mF">0.0 cm</b></div><div><span>Time</span><b id="mS">0 s</b></div></div>
 <div class="cue" id="mCue">Set the tip just under the surface and the wand off-centre, then turn on the steam.</div>
 <div class="cue2" id="mCue2"></div>
-<div class="list mctl" id="mLive"></div>
+
 <div class="mbig" id="mBtns"></div>
 </div>
 </div>
@@ -1534,13 +1585,21 @@ const MSH={
   m_tip:['Tip depth','<ul class="shl"><li><b>Just under the surface:</b> sucks in air with a gentle “tss-tss” chirp. This is stretching. Do it only while the jug still feels cool.</li><li><b>Deeper:</b> no air goes in. The milk just spins and heats, breaking big bubbles into silky microfoam. <b>Listen:</b> the rumble gets louder as it heats, then suddenly drops deeper when it’s nearly hot enough.</li><li><b>Too high:</b> splutters and blows big bubbles.</li></ul>'],
   m_pos:['Wand position','Put the wand off-centre and tilt the jug slightly so the milk spins in a whirlpool. The spin folds the foam into the milk so it stays glossy and pourable. In the centre, the milk just churns and the foam sits on top, stiff and separate.']
 };
-function mSetRender(){
+function mProg(el,stage){const L=['Drink','Milk','Jug','Steam','Pour'];$(el).innerHTML='<ol>'+L.map((l,i)=>`<li class="${i+1<stage?'done':i+1===stage?'now':''}"><i>${i===4&&stage>5?'✓':i+1}</i><span>${l}</span></li>`).join('')+'</ol>';$(el).style.setProperty('--pw',(Math.min(stage,5)-1)/4*80+'%')}
+let mStep=1;
+function mWiz(n){mStep=n;['mw1','mw2','mw3'].forEach((id,i)=>$(id).hidden=i+1!==n);mProg('mprog',n);
+  document.querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===ms.drink&&n>1));
+  document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===ms.milk&&n>2));
+  $('mRec').textContent=`${DR[ms.drink].n} · ${MK[ms.milk].n} milk`;
+  $('mGuideT').textContent=ms.guide==='on'?'Turn off the step-by-step guide':'Turn on the step-by-step guide';window.scrollTo({top:0})}
+function mSetRender(){ms.fill='ok';ms.start='cold';mWiz(mStep);return;
   $('mSetList').innerHTML=MSET.map(([k,l,o])=>`<div class="item"><div class="head"><div class="lab"><span>${l}</span><button type="button" class="info" data-i="m_${k}" aria-label="About ${l.toLowerCase()}">i</button></div></div><div class="seg wrap">${o.map(([v,t])=>`<button type="button" data-mk="${k}" data-v="${v}" aria-pressed="${ms[k]===v}">${t}</button>`).join('')}</div><p class="tip ${k==='fill'&&ms.fill!=='ok'?'warn':''}"><i></i><span>${MTIP[k]()}</span></p></div>`).join('');
 }
 function mLiveRender(){
   const L=[['tip','Tip depth',[['high','Too high'],['under','Just under'],['deep','Deeper']]],['pos','Wand',[['off','Off-centre'],['centre','Centre']]]];
   setTimeout(guide,0);
-  $('mLive').innerHTML=L.map(([k,l,o])=>`<div class="item"><div class="head"><div class="lab"><span>${l}</span><button type="button" class="info" data-i="m_${k}" aria-label="About ${l.toLowerCase()}">i</button></div><div class="seg inl">${o.map(([v,t])=>`<button type="button" data-ml="${k}" data-v="${v}" aria-pressed="${mv[k]===v}">${t}</button>`).join('')}</div></div></div>`).join('');
+  const Lv=L.filter(([k])=>mv.show[k]);$('mLive').hidden=!Lv.length;
+  $('mLive').innerHTML=Lv.map(([k,l,o])=>`<div class="item"><div class="head"><div class="lab"><span>${l}</span><button type="button" class="info" data-i="m_${k}" aria-label="About ${l.toLowerCase()}">i</button></div><div class="seg inl">${o.map(([v,t])=>`<button type="button" data-ml="${k}" data-v="${v}" aria-pressed="${mv[k]===v}">${t}</button>`).join('')}</div></div></div>`).join('');
 }
 function mBtns(){
   setTimeout(guide,0);
@@ -1550,8 +1609,9 @@ function mBtns(){
    :`<button class="btn" data-ma="knock">Tap on bench${mv.knocks?` (${mv.knocks})`:''}</button><button class="btn" data-ma="swirl">${mv.swirled?'Swirled ✓':'Swirl'}</button><button class="btn go" data-ma="pour">Pour</button>`;
 }
 function mStart(){
-  mv={stage:'ready',T:ms.start==='cold'?4:20,t:0,air:0,coarse:0,sep:0,highT:0,deepT:0,underT:0,lateAir:0,centreT:0,tip:'under',pos:'off',knocks:0,swirls:0,swirled:false,anim:null,spilled:false,peakT:0};
-  $('mSetup').hidden=true;$('mResult').hidden=true;$('mSteam').hidden=false;
+  ms.fill='ok';ms.start='cold';
+  mv={stage:'ready',T:ms.start==='cold'?4:20,t:0,air:0,coarse:0,sep:0,highT:0,deepT:0,underT:0,lateAir:0,centreT:0,tip:ms.guide==='on'?'deep':'under',pos:ms.guide==='on'?'centre':'off',show:{pos:ms.guide!=='on',tip:ms.guide!=='on'},knocks:0,swirls:0,swirled:false,anim:null,spilled:false,peakT:0};
+  $('mSetup').hidden=true;$('mResult').hidden=true;$('mSteam').hidden=false;mProg('mprog2',4);
   mLiveRender();mBtns();mDraw();mRead();
   $('mCue').innerHTML='Set the tip <b>just under the surface</b> and the wand <b>off-centre</b>, then turn the steam on.';$('mCue2').textContent='';
   window.scrollTo({top:0});
@@ -1741,18 +1801,23 @@ function guide(){
   const d=DR[ms.drink],aim=d.lo+.3*(d.hi-d.lo),cm=mv.air/25,TR=mTR(),tip=mv.tip,T=mv.T;
   let st='',msg='',hl=null;
   document.querySelectorAll('#p-milk .hl').forEach(x=>x.classList.remove('hl'));
-  if(mv.stage==='ready'){st='Step 1 of 5';msg='The tip is <b>just under the surface</b> and <b>off-centre</b>. Press <b>Steam on</b> and listen.';hl='[data-ma=on]'}
+  const reveal=k=>{if(!mv.show[k]){mv.show[k]=true;setTimeout(mLiveRender,0)}};
+  if(mv.stage==='ready'){
+    if(mv.pos!=='off'){st='Get ready · 1 of 2';msg='First, move the wand <b>off-centre</b>, near the side of the jug. That makes the milk spin. Tap <b>Off-centre</b> below, or tap the side of the jug.';reveal('pos');hl='[data-ml=pos][data-v=off]'}
+    else if(tip!=='under'){st='Get ready · 2 of 2';msg='Now lift the tip to <b>just under the surface</b> of the milk. Tap <b>Just under</b>, or tap the jug right at the milk line.';reveal('tip');hl='[data-ml=tip][data-v=under]'}
+    else{st='Ready';msg='Nice. Press <b>Steam on</b> and listen for a gentle <b>tss-tss</b>.';hl='[data-ma=on]'}
+  }
   else if(mv.stage==='run'){
     if(ms.fill==='low'){st='Tip';msg='The jug is too empty to keep the tip under. Steam off and fill to the spout.';hl='[data-ma=off]'}
-    else if(tip==='high'){st='Fix this';msg='Spluttering! <b>Tap the jug just at the milk surface</b> to lower the tip.';hl='[data-ml=tip][data-v=under]'}
-    else if(mv.pos==='centre'){st='Fix this';msg='No whirlpool. <b>Tap the side of the jug</b> to move the wand off-centre.';hl='[data-ml=pos][data-v=off]'}
-    else if(tip==='under'&&cm<aim&&T<40){st='Step 2 of 5 · Stretch';msg=`Hear the <b>tss-tss</b> chirp? Air is going in. Keep going until the foam is in the <b>green band</b>.`}
-    else if(tip==='under'){st='Step 3 of 5 · Sink the tip';msg=T>=40&&cm<aim?'The jug is warming up: <b>sink the tip now</b>, or the bubbles turn big and stiff. Tap low in the jug.':'Enough foam! <b>Tap low in the jug</b> to sink the tip and stop adding air.';hl='[data-ml=tip][data-v=deep]'}
-    else if(cm<d.lo&&T<40){st='Step 2 of 5 · Stretch';msg='No air is going in with the tip deep. <b>Tap just at the surface</b> to stretch first.';hl='[data-ml=tip][data-v=under]'}
-    else if(T<TR[0]){st='Step 4 of 5 · Spin and heat';msg=T>=TR[0]-6?`<b>Listen:</b> the sound has dropped deeper. Nearly there. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`:`Low rumble: the milk spins and heats. <b>Listen:</b> it gets louder as it heats, then suddenly drops deeper when it’s nearly ready. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`}
+    else if(tip==='high'){reveal('tip');st='Fix this';msg='Spluttering! <b>Tap the jug just at the milk surface</b> to lower the tip.';hl='[data-ml=tip][data-v=under]'}
+    else if(mv.pos==='centre'){reveal('pos');st='Fix this';msg='No whirlpool. <b>Tap the side of the jug</b> to move the wand off-centre.';hl='[data-ml=pos][data-v=off]'}
+    else if(tip==='under'&&cm<aim&&T<40){st='Stretch';msg=`Hear the <b>tss-tss</b> chirp? Air is going in. Keep going until the foam is in the <b>green band</b>.`}
+    else if(tip==='under'){st='Sink the tip';msg=T>=40&&cm<aim?'The jug is warming up: <b>sink the tip now</b>, or the bubbles turn big and stiff. Tap low in the jug.':'Enough foam! <b>Tap low in the jug</b> to sink the tip and stop adding air.';hl='[data-ml=tip][data-v=deep]'}
+    else if(cm<d.lo&&T<40){st='Stretch';msg='No air is going in with the tip deep. <b>Tap just at the surface</b> to stretch first.';hl='[data-ml=tip][data-v=under]'}
+    else if(T<TR[0]){st='Spin and heat';msg=T>=TR[0]-6?`<b>Listen:</b> the sound has dropped deeper. Nearly there. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`:`Low rumble: the milk spins and heats. <b>Listen:</b> it gets louder as it heats, then suddenly drops deeper when it’s nearly ready. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`}
     else{st='Stop now';msg='<b>Press Steam off.</b> In real life: the jug is just too hot to hold.';hl='[data-ma=off]'}
   }else if(mv.stage==='finish'){
-    st='Step 5 of 5 · Finish';
+    st='Finish';
     if(!mv.knocks){msg='<b>Tap the jug on the bench</b> once or twice to pop any big bubbles.';hl='[data-ma=knock]'}
     else if(!mv.swirls){msg='Now <b>swirl</b> so the foam and milk mix and turn glossy.';hl='[data-ma=swirl]'}
     else{msg='Glossy like wet paint. <b>Pour</b> straight away.';hl='[data-ma=pour]'}
@@ -1782,7 +1847,7 @@ function mLoop(){
   const f=now=>{if(!mv||mv.stage!=='run')return;const dt=Math.min(.05,(now-last)/1000)*(ff?3:1);last=now;mTick(dt);mRead();mDraw();mRaf=requestAnimationFrame(f)};
   mRaf=requestAnimationFrame(f);
 }
-function mOff(){mv.stage='finish';cancelAnimationFrame(mRaf);sndSet({});mBtns();mDraw();mRead();$('mCue').innerHTML='Steam off. Now <b>tap the jug</b> on the bench to pop big bubbles, then <b>swirl</b> until the milk looks glossy, like wet paint.';$('mCue2').textContent=''}
+function mOff(){mv.stage='finish';mProg('mprog2',5);cancelAnimationFrame(mRaf);sndSet({});mBtns();mDraw();mRead();$('mCue').innerHTML='Steam off. Now <b>tap the jug</b> on the bench to pop big bubbles, then <b>swirl</b> until the milk looks glossy, like wet paint.';$('mCue2').textContent=''}
 function mScore(){
   const m=MK[ms.milk],d=DR[ms.drink],cm=mv.air/25,T=mv.peakT,co=mv.coarse*Math.pow(.55,Math.min(2,mv.knocks));
   const C=[],add=(s,t,f,w)=>C.push({s,t,f,w});
@@ -1841,11 +1906,15 @@ function mResult(){
 $('p-milk').addEventListener('click',e=>{
   const t=e.target;
   const i=t.closest('.info');if(i){openSheet(i.dataset.i);return}
+  const md=t.closest('[data-md]');if(md){ms.drink=md.dataset.md;md.setAttribute('aria-pressed',true);setTimeout(()=>mWiz(2),200);return}
+  const mm=t.closest('[data-mm]');if(mm){ms.milk=mm.dataset.mm;mm.setAttribute('aria-pressed',true);setTimeout(()=>mWiz(3),200);return}
+  const mb=t.closest('[data-mback]');if(mb){mWiz(+mb.dataset.mback);return}
+  if(t.closest('#mGuideT')){ms.guide=ms.guide==='on'?'off':'on';LS.set('ec.mguide',ms.guide);mWiz(3);return}
   const k=t.closest('[data-mk]');if(k){ms[k.dataset.mk]=k.dataset.v;if(k.dataset.mk==='guide')LS.set('ec.mguide',k.dataset.v);mSetRender();return}
   const l=t.closest('[data-ml]');if(l&&mv){mv[l.dataset.ml]=l.dataset.v;mLiveRender();if(mv.stage!=='run')mDraw();return}
   const a=t.closest('[data-ma]');if(!a)return;
   const act=a.dataset.ma;
-  if(act==='back'||act==='setup'){if(mv)cancelAnimationFrame(mRaf);sndSet({});$('mSteam').hidden=true;$('mResult').hidden=true;$('mSetup').hidden=false;mSetRender();window.scrollTo({top:0})}
+  if(act==='back'||act==='setup'){if(mv)cancelAnimationFrame(mRaf);sndSet({});$('mSteam').hidden=true;$('mResult').hidden=true;$('mSetup').hidden=false;mStep=act==='setup'?1:3;mSetRender();window.scrollTo({top:0})}
   else if(act==='on'){sndInit();mv.stage='run';mBtns();mLoop()}
   else if(act==='off')mOff();
   else if(act==='knock'){if(mv.anim)return;sndInit();sndKnock();mv.knocks++;mBtns();mAnim('knock',650);$('mCue').innerHTML=mv.knocks<=2?(nB(coEff(mv.knocks-1))>nB(coEff(mv.knocks))?'<b>Tap!</b> The big bubbles pop.':'<b>Tap!</b> Hardly any big bubbles to pop: your foam is already fine.'):'Another tap doesn’t help much now. <b>Swirl</b>, then pour.'}
