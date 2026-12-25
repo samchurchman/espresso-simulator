@@ -647,6 +647,16 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 .plan2 li>span{flex:none;width:26px;height:26px;border-radius:50%;background:#3b2416;color:#fff8f0;display:grid;place-items:center;font:600 13px/1 Sora,sans-serif;margin-top:1px}
 .plan2 li>div{flex:1;min-width:0;font-size:15px;line-height:1.5;color:#44403c}
 .plan2 .pic{margin:10px 0 2px}
+#fxBox{margin-top:12px;display:grid;gap:10px}
+.fxi{background:#fffaf4;border:1.5px solid #e2cdb3;border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
+.fxl{font:600 16px/1.2 Sora,sans-serif;color:var(--ink)}
+.fxi .ctrl{display:flex;align-items:center;gap:8px}
+.fxi .ctrl button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;color:var(--ink)}
+.fxi .val{min-width:64px;text-align:center;font:600 20px/1 Sora,sans-serif}
+.fxseg{grid-column:1/-1}
+.fxn{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;color:var(--mute)}.fxn:empty{display:none}
+.fxn.ok{color:#3f7a37}.fxn.bad{color:var(--warn)}
+#again:disabled{opacity:.55;cursor:not-allowed}
 .fixB{margin-top:12px;width:100%;min-height:48px}
 .nxt h3{margin:0 0 8px}.nxt ul{list-style:none;margin:0;padding:0}.nxt li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nxt li:first-child{border-top:0}.nxt .nl{font-weight:600;white-space:nowrap}.nxt .chg .nl{color:var(--warn)}.nxt .ok .nl{color:#4d7a4a}.nxt .nv{text-align:right;color:var(--mute)}.nxt .nv s{display:block;font-size:12.5px;text-decoration:none}.nxt .nv s:empty{display:none}.nxt .nv b{color:var(--ink);font-weight:600}
 
@@ -953,6 +963,31 @@ function resNote(k){
   return '';
 }
 const HELP={dist:['x_wdt','What’s a WDT tool?'],retention:['x_purge','What’s purging?']};
+// Simple mode: the user makes the change themselves
+let FXS=null;
+function FIXUI(k,R){
+  const i=R.imp[k],m=R.m,d=st.days,T={
+    grind:[['grind',m.sweet]],retention:[['purge',true]],dose:[['dose',R.tD]],tamp:[['tamp','firm']],
+    weather:[['grind',clamp(st.grind+(i>0?2:-2),1,30)]],fresh:[['days',d<5?7:14]],
+    roast:i<0?[['grind',clamp(st.grind-1,1,30)],['temp',95]]:[['grind',clamp(st.grind+1,1,30)],['temp',91]],
+    dist:st.tampMode==='auto'?null:[['dist','even']],ratio:[['yield',R.tY]],temp:[['temp',93]]}[k];
+  return T?T.map(([key,target])=>({key,target,start:st[key]})):null;
+}
+const FXL={grind:'Grind',dose:'Dose',yield:'Stop at',temp:'Water temp',days:'Bean age',dist:'Grounds',tamp:'Tamp',purge:'Purge grinder'};
+const FXSEG={dist:[['uneven','Not stirred'],['even','Stirred (WDT)']],tamp:[['light','Light'],['firm','Firm'],['hard','Hard']],purge:[[false,'Off'],[true,'On']]};
+function fxOk(it){return it.key==='days'?(it.target===7?st.days>=7&&st.days<=21:st.days<=21):st[it.key]===it.target}
+function fxRender(){
+  if(!FXS||!$('fxBox'))return;
+  $('fxBox').innerHTML=FXS.map((it,n)=>{
+    const ok=fxOk(it);let note='';
+    if(FXSEG[it.key]){note=ok?'✓ That’s it':'';
+      return `<div class="fxi"><div class="fxl">${FXL[it.key]}</div><div class="seg fxseg">${FXSEG[it.key].map(([v,l])=>`<button type="button" data-fk="${it.key}" data-fv="${v}" aria-pressed="${st[it.key]===v}">${l}</button>`).join('')}</div><p class="fxn ${ok?'ok':''}">${note}</p></div>`}
+    const R=RANGE[it.key],cur=st[it.key],left=Math.round(Math.abs(it.target-cur)/R[2]),wrong=Math.abs(it.target-cur)>Math.abs(it.target-it.start)+1e-9;
+    if(ok)note='✓ That’s it';else if(wrong)note=it.key==='grind'?'Other way: lower number = finer':'Other way';else note=`${left} more step${left===1?'':'s'}`;
+    if(it.key==='days'&&!ok)note=it.target===7?'Let them rest a few more days':'Use fresher beans';
+    return `<div class="fxi"><div class="fxl">${FXL[it.key]}</div><div class="ctrl"><button type="button" data-fk="${it.key}" data-fd="-1" aria-label="Less">−</button><span class="val">${R[2]>=1?Math.round(cur):fmtG(cur)}${R[3]}</span><button type="button" data-fk="${it.key}" data-fd="1" aria-label="More">+</button></div><p class="fxn ${ok?'ok':wrong?'bad':''}">${note}</p></div>`}).join('');
+  const all=FXS.every(fxOk),A=$('again');A.disabled=!all;A.textContent=all?'Pull again':'Make the change first';
+}
 function FIX(k,R){
   const i=R.imp[k],m=R.m,d=st.days,n=Math.max(1,Math.abs(m.sweet-st.grind));
   const F={
@@ -987,15 +1022,17 @@ function result(R){
   const stats=[['r_first','First drops',fmtG(R.t1)+' s'],['r_total','Total time',fmtG(R.total)+' s'],['r_cup','In cup',fmtG(R.out)+' g'],['r_ratio','Ratio','1:'+(R.out/st.dose).toFixed(1)]];
   const statsH=`<div class="stats">${stats.map(([k,a,b])=>`<div><span class="sl">${a}<button type="button" class="info sm" data-i="${k}" aria-label="About ${a.toLowerCase()}">i</button></span><b>${b}</b></div>`).join('')}</div>`;
   let h='';
-  lastFix=null;
+  lastFix=null;FXS=null;
   pick.forEach(k=>{const [t,f]=info(k,R),fx=FIX(k,R);if(fx)lastFix=k;
     const s1=f.replace(/,? ?then pull again\.?$/i,'.').replace(/ and pull again\.?$/i,'.');
-    h+=`<div class="cause"><span class="kick">Your next step</span><h3>${t}</h3><ol class="plan2"><li><span>1</span><div>${s1}${k==='dist'?`<button type="button" class="pic" data-i="x_wdt">${WDT_SVG}</button>`:''}${HELP[k]?`<div class="whatR"><button type="button" class="whatB" data-i="${HELP[k][0]}">${HELP[k][1]}</button>${k==='dist'?'<button type="button" class="whatB" data-i="x_nowdt">No WDT tool?</button>':''}</div>`:''}</div></li><li><span>2</span><div>${fx?'Tap <b>Do it and pull again</b> below.':'Pull another shot.'} The next result shows if anything else needs fixing.</div></li></ol></div>`});
+    const ui=SIMPLE?FIXUI(k,R):null;if(ui)FXS=ui;
+    h+=`<div class="cause"><span class="kick">Your next step</span><h3>${t}</h3><ol class="plan2"><li><span>1</span><div>${s1}${ui?'<div id="fxBox"></div>':''}${k==='dist'?`<button type="button" class="pic" data-i="x_wdt">${WDT_SVG}</button>`:''}${HELP[k]?`<div class="whatR"><button type="button" class="whatB" data-i="${HELP[k][0]}">${HELP[k][1]}</button>${k==='dist'?'<button type="button" class="whatB" data-i="x_nowdt">No WDT tool?</button>':''}</div>`:''}</div></li><li><span>2</span><div>${ui?'Then tap <b>Pull again</b> and see what changed.':fx?'Tap <b>Do it and pull again</b> below. The next result shows if anything else needs fixing.':'Pull another shot.'}</div></li></ol></div>`});
   if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(k=>`<p>${info(k,R)[2]}</p>`).join('')}</details>`;
   h+=statsH;
   $('out').innerHTML=h;
   const dialled=$('verdict').textContent==='Dialled in';$('again').dataset.mode=lastFix?'fix':dialled?'challenge':'';
-  $('again').textContent=lastFix?'Do it and pull again':dialled?'New challenge':'Pull again';
+  $('again').disabled=false;$('again').textContent=lastFix?(FXS?'Pull again':'Do it and pull again'):dialled?'New challenge':'Pull again';
+  if(FXS)fxRender();
   const kind=uneven?'channel':(R.L<-.35?'soupy':'even');
   $('puckView').innerHTML=`<img class="pk" src="/images/puck-${kind}.jpg" alt="${kind==='channel'?'Channelled':kind==='soupy'?'Soupy':'Even'} espresso puck seen from above">`;
   $('puckTxt').innerHTML=kind==='channel'?'Pinholes, a crack, and a soaked area beside a dry edge: the water took shortcuts. <a href="#" data-go="learn">Learn about channelling</a>':kind==='soupy'?'Wet and sloppy with water on top: not enough resistance, usually a coarse grind or a low dose.':R.choked?'Dense and firm. The grind is so fine the water could barely get through.':'Firm, flat and even. The water passed through the whole puck.';
@@ -1219,8 +1256,14 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 $('hello').hidden=!!LS.get('ec.hello');
 const helloOff=()=>{$('hello').hidden=true;LS.set('ec.hello','1')};
 $('helloX').addEventListener('click',helloOff);$('pull').addEventListener('click',helloOff);
-$('again').addEventListener('click',()=>{if(running)return;if($('again').dataset.mode==='challenge'){fixesDone=0;probLeft=null;$('change').click();tab('setup');if(SIMPLE)wizShow(2);window.scrollTo(0,0);return}if(lastFix&&lastR){const fx=FIX(lastFix,lastR);if(fx){fixesDone++;fx[1]();sync();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}pull()});
-$('p-result').addEventListener('click',e=>{const i=e.target.closest('[data-i]');if(i){openSheet(i.dataset.i);return}
+$('again').addEventListener('click',()=>{if(running)return;if($('again').dataset.mode==='challenge'){fixesDone=0;probLeft=null;$('change').click();tab('setup');if(SIMPLE)wizShow(2);window.scrollTo(0,0);return}if(FXS){if(!FXS.every(fxOk))return;fixesDone++;FXS=null;pull();return}if(lastFix&&lastR){const fx=FIX(lastFix,lastR);if(fx){fixesDone++;fx[1]();sync();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}pull()});
+$('p-result').addEventListener('click',e=>{
+  const fb=e.target.closest('[data-fk]');
+  if(fb&&FXS&&!running){const k=fb.dataset.fk;
+    if(fb.dataset.fd){const [mn,mx,stp]=RANGE[k];st[k]=Math.round(clamp(st[k]+stp*fb.dataset.fd,mn,mx)*10)/10;if(k==='yield')st.yieldAuto=false}
+    else{const v=fb.dataset.fv;st[k]=v==='true'?true:v==='false'?false:v}
+    sync();fxRender();const b=$('fxBox').querySelector(`[data-fk="${k}"]`);return}
+  const i=e.target.closest('[data-i]');if(i){openSheet(i.dataset.i);return}
   const f=e.target.closest('[data-fix]');if(f&&lastR&&!running){const fx=FIX(f.dataset.fix,lastR);if(fx){fx[1]();sync();pull();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}});
 const moreObs=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)$('moreCue').hidden=true},{threshold:.15});moreObs.observe($('resMore'));
 function showCue(){const m=$('resMore').getBoundingClientRect();$('moreCue').hidden=m.top<innerHeight-120}
