@@ -221,13 +221,13 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 #ff[aria-pressed=true]{background:var(--crema);color:#1d120b;border-color:var(--crema)}
 </style>
 <div class="wrap">
+<p id="phase">Set up your shot, then press Pull shot.</p>
 <div class="stagewrap"><canvas id="scene" role="img" aria-label="Photo of a stainless steel espresso machine with a double spout pouring into a glass on a scale"></canvas><button type="button" id="ff" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6l8 6-8 6zM12 6l8 6-8 6z" fill="currentColor"/></svg><span id="ffl">Speed 1×</span></button></div>
 <div class="read">
 <div id="bTime"><span>Time</span><b id="rTime">0.0 s</b><small id="aTime"></small></div>
 <div id="bOut"><span>In cup</span><b id="rOut">0.0 g</b><small id="aOut"></small></div>
 <div id="bDrip"><span>First drops</span><b id="rDrip">–</b><small id="aDrip"></small></div>
 </div>
-<p id="phase">Set up your shot, then press Pull shot.</p>
 <div class="dock seeDock"><button type="button" class="btn go seeRes" id="seeRes" hidden>See your result ›</button></div>
 </div>
 </section>
@@ -626,7 +626,12 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 .recipe .big{justify-content:center}
 
 #shN:empty{display:none}
-.seeDock{margin-top:8px;width:min(100%,calc((100dvh - 300px)*1.5));min-width:min(100%,320px);margin-left:auto;margin-right:auto}.seeDock:has(.seeRes[hidden]){display:none}
+.stagewrap,#p-shot .read{width:min(100%,calc((100dvh - 420px)*1.5))!important;min-width:min(100%,320px)}
+@media(max-width:760px){.stagewrap,#p-shot .read,.seeDock{width:100%!important}}
+#phase{width:min(100%,calc((100dvh - 420px)*1.5))!important;min-width:min(100%,320px)!important;margin:0 auto 10px!important;min-height:2.9em;font-size:16.5px;line-height:1.4;color:#3a2a1e!important;display:flex;align-items:flex-end}
+@media(max-width:760px){#phase{width:100%!important;min-height:2.9em}}
+#phase:empty{display:none}
+.seeDock{margin-top:8px;width:min(100%,calc((100dvh - 420px)*1.5));min-width:min(100%,320px);margin-left:auto;margin-right:auto}.seeDock:has(.seeRes[hidden]){display:none}
 .seeRes{display:flex;justify-content:center;flex:1;min-height:56px;font-size:18px!important}
 .seeRes[hidden]{display:none}
 .backShot[hidden]{display:none}
