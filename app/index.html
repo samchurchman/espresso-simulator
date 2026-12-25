@@ -223,10 +223,12 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 <div><span>First drops</span><b id="rDrip">–</b></div>
 </div>
 <p id="phase">Set up your shot, then press Pull shot.</p>
+<div class="dock seeDock"><button type="button" class="btn go seeRes" id="seeRes" hidden>See your result ›</button></div>
 </div>
 </section>
 
 <section class="panel" id="p-result" hidden>
+<div class="wrap"><button type="button" class="backShot" id="backShot">‹ Back to the shot</button></div>
 <style>
 #p-result{padding:4px 0 30px}
 .res{border-radius:24px;padding:22px;background:radial-gradient(120% 140% at 85% 0%,#5a3722 0%,#24160e 60%,#1e130d 100%);border:1px solid #4a3324}
@@ -619,6 +621,13 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 .recipe .big{justify-content:center}
 
 #shN:empty{display:none}
+.seeDock{margin-top:8px;width:min(100%,calc((100dvh - 300px)*1.5));min-width:min(100%,320px);margin-left:auto;margin-right:auto}.seeDock:has(.seeRes[hidden]){display:none}
+.seeRes{display:flex;justify-content:center;flex:1;min-height:56px;font-size:18px!important}
+.seeRes[hidden]{display:none}
+.backShot{border:0;background:none;color:var(--crema);font:600 15px Inter,sans-serif;padding:10px 0 0;cursor:pointer}
+.slideL{animation:slideL .38s cubic-bezier(.2,.8,.2,1)}.slideR{animation:slideR .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideL{from{transform:translateX(70%);opacity:.2}}@keyframes slideR{from{transform:translateX(-70%);opacity:.2}}
+html,body{overflow-x:clip}
 #change[hidden]{display:none!important}.dock #pull:only-child,.dock #change[hidden]+#pull{flex:1}
 #secs{display:block}
 .wdtPic{display:block;width:100%;max-width:300px;margin:6px auto 4px}
@@ -1166,9 +1175,8 @@ function tick(){
     }
     if(V.t>=R.total){
       V.phase='done';V.doneAt=performance.now()/1000;V.w=R.out;
-      $('phase').textContent=`Done: ${fmtG(R.out)} g in ${fmtG(R.total)} s. Loading your result…`;
-      lastGrind=st.grind;result(R);
-      setTimeout(()=>{running=false;tab('result')},2000);
+      $('phase').textContent=`Done: ${fmtG(R.out)} g in ${fmtG(R.total)} s. Take a look, then see your result.`;
+      lastGrind=st.grind;result(R);running=false;$('seeRes').hidden=false;
     }
   }
 }
@@ -1180,7 +1188,7 @@ function loop(){
     if(running||steam||V.drips.length||V.spurts.length)requestAnimationFrame(f);else loopOn=false};
   requestAnimationFrame(f);
 }
-function pull(){
+function pull(){$('seeRes').hidden=true;
   if(running)return;
   const R=compute();running=true;$('event').textContent='';
   V={phase:'grind',g:0,t:0,w:0,dose:0,R,drips:[],spurts:[],splash:[],dt:0};
@@ -1240,6 +1248,12 @@ const setHH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeig
 const hdrObs=new ResizeObserver(setHH);hdrObs.observe(hdr);setHH();
 addEventListener('scroll',()=>rcard.classList.toggle('stuck',scrollY>40),{passive:true});
 $('pull').addEventListener('click',pull);
+const slide=(name,dir)=>{tab(name);const el=$('p-'+name);el.classList.remove('slideL','slideR');void el.offsetWidth;el.classList.add(dir>0?'slideL':'slideR');window.scrollTo(0,0)};
+$('seeRes').addEventListener('click',()=>slide('result',1));
+$('backShot').addEventListener('click',()=>slide('shot',-1));
+{let x0=null,y0=null;document.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+ document.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6||running)return;
+  if(!$('p-shot').hidden&&!$('seeRes').hidden&&dx<0)slide('result',1);else if(!$('p-result').hidden&&dx>0&&!e.target.closest('.ctrl,.seg,input'))slide('shot',-1)},{passive:true})}
 $('p-wiz').addEventListener('click',e=>{
   const o=e.target.closest('.wopt[data-b]');
   if(o){fixesDone=0;probLeft=null;st.basket=o.dataset.b;const m=M[st.machine];st.dose=m[st.basket];st.yield=st.dose*2;sync();wChosen=true;try{localStorage.setItem('ec.wchosen','1')}catch(x){}
