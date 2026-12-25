@@ -64,6 +64,66 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 <div id="toast" role="status" aria-live="polite"></div>
 
 
+<style>
+.wiz{max-width:560px;padding-top:18px;padding-bottom:30px}
+#wprog{max-width:560px;padding-top:12px}
+#wprog[hidden]{display:none}
+.wstep[hidden]{display:none}
+#wprog ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+#wprog ol::before{content:"";position:absolute;left:12.5%;right:12.5%;top:14px;height:3px;border-radius:3px;background:var(--line)}
+#wprog ol::after{content:"";position:absolute;left:12.5%;top:14px;height:3px;border-radius:3px;background:var(--crema);width:var(--pw,0%);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+#wprog li{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12.5px/1.2 Inter,sans-serif;color:var(--mute);text-align:center}
+#wprog li i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);border:2px solid var(--line);font:600 13px/1 Sora,sans-serif;font-style:normal;color:var(--mute);transition:.3s}
+#wprog li.done i{background:var(--crema);border-color:var(--crema);color:#fff}
+#wprog li.now i{background:#3b2416;border-color:#3b2416;color:#fff8f0;box-shadow:0 0 0 4px #a8652b33}
+#wprog li.now{color:var(--ink)}
+#wprogTxt{margin:12px 0 0;text-align:center;font-size:15px;font-weight:600;color:var(--ink)}
+#wprogTxt[hidden]{display:none}
+#wprogTxt .dots{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}
+#wprogTxt .dots b{width:10px;height:10px;border-radius:50%;background:var(--line)}
+#wprogTxt .dots b.f{background:var(--crema)}
+
+.wstep{margin:0 0 6px;font:600 13px/1 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--crema)}
+.wq{font:700 clamp(30px,8.5vw,40px)/1.12 Sora,sans-serif;letter-spacing:-.02em;margin:0;color:var(--ink)}
+.wsub{font-size:18px;line-height:1.45;color:#5a4636;margin:12px 0 0}
+.wopts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.wopt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px 20px;border-radius:24px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1),border-color .2s,box-shadow .25s}
+.wopt b{font:600 22px/1.2 Sora,sans-serif}.wopt span{font-size:15px;color:var(--mute)}
+.wopt[aria-pressed=true]{border-color:var(--crema);box-shadow:0 0 0 3px #a8652b33}
+.wopt:active{transform:scale(.95)}
+@media(hover:hover){.wopt:hover{border-color:#d8c0a4;transform:translateY(-3px);box-shadow:0 12px 26px #3b24161f}}
+.wlink{display:block;margin:22px auto 0;border:0;background:none;color:var(--crema);font:600 15px Inter,sans-serif;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.wlink.sm{display:inline;margin:0 0 0 10px;min-height:0;font-size:15px}
+.wrec{margin-top:22px;padding:14px 16px;border-radius:18px;background:var(--card2);font-size:16px;font-weight:600;color:var(--ink)}
+.wbig{display:flex;justify-content:center;align-items:center;width:100%;margin-top:18px;min-height:64px;font-size:20px!important}
+#wEvent{margin-top:14px;padding:14px 16px;border-radius:18px;background:#fff7dc;border:1px solid #efd9a0;border-left:4px solid #d9a441;font-size:16px;line-height:1.45;color:#2b1c12}
+#wEvent[hidden]{display:none}
+.simpleBack{display:inline-block;margin:10px 0 0;border:0;background:none;color:var(--crema);font:600 15px Inter,sans-serif;cursor:pointer;padding:6px 0}
+</style>
+<div class="wrap" id="wprog" hidden><ol><li data-s="1"><i>1</i><span>Shot size</span></li><li data-s="2"><i>2</i><span>Pull</span></li><li data-s="3"><i>3</i><span>Fix</span></li><li data-s="4"><i>✓</i><span>Dialled in</span></li></ol><p id="wprogTxt" hidden></p></div>
+<section class="panel" id="p-wiz" hidden>
+<div class="wrap wiz">
+<div id="w1">
+    <h2 class="wq">Single or double shot?</h2>
+  <p class="wsub">Pick the one you usually make.</p>
+  <div class="wopts">
+    <button type="button" class="wopt" data-b="single"><svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true"><path d="M27 40 H53 L49 60 Q40 66 31 60 Z" fill="#fffaf4" stroke="#3b2416" stroke-width="3" stroke-linejoin="round"/><path d="M30 45 H50 L47 58 Q40 63 33 58 Z" fill="#6b3f22"/><path d="M52 46 q9 2 7 10 q-2 7 -9 7" fill="none" stroke="#3b2416" stroke-width="3"/></svg><b>Single</b><span>11 g of coffee</span></button>
+    <button type="button" class="wopt" data-b="double"><svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true"><path d="M21 30 H59 L55 58 Q40 64 25 58 Z" fill="#fffaf4" stroke="#3b2416" stroke-width="3" stroke-linejoin="round"/><path d="M24 35 H56 L53 56 Q40 61 27 56 Z" fill="#6b3f22"/><path d="M58 36 q9 2 7 10 q-2 7 -9 7" fill="none" stroke="#3b2416" stroke-width="3"/></svg><b>Double</b><span>18 g of coffee</span></button>
+  </div>
+  <button type="button" class="wlink" data-wmode="advanced">Show all the settings instead</button>
+</div>
+<div id="w2" hidden>
+  <p class="wstep" id="wStep2">Step 2 of 2</p>
+  <h2 class="wq" id="wQ2">Pull your shot</h2>
+  <div id="wEvent" hidden></div>
+  <p class="wsub" id="wSub2">Watch how the coffee pours. Then we’ll tell you the one thing to change.</p>
+  <div class="wrec"><span id="wRec">Double shot · 18 g coffee in</span><button type="button" class="wlink sm" data-wback>Change</button></div>
+  <button type="button" class="btn go wbig" id="wPull">Pull shot</button>
+  <button type="button" class="wlink" data-wmode="advanced">Show all the settings</button>
+</div>
+</div>
+</section>
+
 <section class="panel" id="p-setup">
 <style>
 #p-setup{padding:4px 0 0}
@@ -107,6 +167,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .dock .btn:not(.go){min-height:56px}
 </style>
 <div class="wrap">
+<button type="button" class="simpleBack" data-wmode="simple">‹ Back to simple mode</button>
 <div class="recipe">
 <div class="rtop"><small id="rMach">Double shot</small><button type="button" class="info" data-i="weigh" aria-label="Why weigh your coffee">i</button></div>
 <div class="big" id="rBig">16 g <i>→</i> 36 g</div>
@@ -686,8 +747,32 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const fmtG=v=>(Math.round(v*10)/10).toFixed(1);
 const fmtV=(k,v)=>(k==='dose'?fmtG(v):v)+(k==='days'&&v===1?' day':RANGE[k][3]);
 
+let SIMPLE=true;try{SIMPLE=localStorage.getItem('ec.mode')!=='advanced'}catch(e){}
+let wChosen=false;try{wChosen=!!localStorage.getItem('ec.wchosen')}catch(e){}
+let fixesDone=0,probLeft=null;
+function prog(stage){
+  const P=$('wprog');P.hidden=!SIMPLE||!stage;if(P.hidden)return;
+  P.querySelectorAll('li').forEach(li=>{const n=+li.dataset.s;li.className=n<stage?'done':n===stage?'now':''});
+  P.style.setProperty('--pw',((stage-1)/3*75)+'%');
+  const T=$('wprogTxt');
+  if(stage===3&&probLeft!=null){const tot=fixesDone+probLeft;T.innerHTML=`${probLeft===1?'1 thing left to fix':probLeft+' things left to fix'}<span class="dots">${Array.from({length:tot},(_,i)=>`<b class="${i<fixesDone?'f':''}"></b>`).join('')}</span>`;T.hidden=false}
+  else if(stage===4){T.textContent=`All fixed${fixesDone?` in ${fixesDone+1} shots`:' first time'}!`;T.hidden=false}
+  else T.hidden=true;
+}
+function wizShow(step){
+  const s2=step===2||(step!==1&&wChosen);
+  $('w1').hidden=s2;$('w2').hidden=!s2;
+  document.querySelectorAll('.wopt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===st.basket&&wChosen));
+  $('wRec').textContent=`${st.basket==='single'?'Single':'Double'} shot · ${fmtG(st.dose)} g coffee in`;
+  const ev=$('event').innerHTML.trim();$('wEvent').innerHTML=ev;$('wEvent').hidden=!ev;
+  $('wStep2').textContent='New challenge';$('wStep2').hidden=!ev;$('wQ2').textContent=ev?'Something has changed':'Pull your shot';
+  $('wSub2').hidden=!!ev;
+  prog(s2?2:1);
+}
 function tab(name){
-  const mode=['setup','shot','result'].includes(name)?'setup':name;
+  if(name==='setup'&&SIMPLE){name='wiz';wizShow()}
+  if(!['wiz','shot','result'].includes(name))prog(0);else if(name==='shot')prog(probLeft?3:2);
+  const mode=['setup','shot','result','wiz'].includes(name)?'setup':name;
   document.querySelectorAll('.tabs button,.bnav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===mode));
   document.querySelector('.learnBtn').setAttribute('aria-pressed',name==='learn');
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+name);
@@ -864,6 +949,7 @@ function result(R){
   const v=R.s<-.3?'sour':R.s>.3?'bitter':'bal';
   const uneven=st.dist==='uneven',foam=st.days<5;
   let keys=Object.keys(R.imp).filter(k=>Math.abs(R.imp[k])>.1);
+  setTimeout(()=>{const dl=$('verdict').textContent==='Dialled in';probLeft=dl?0:Math.max(1,keys.length);prog(dl?4:3)},0);
   keys=v==='sour'?keys.filter(k=>R.imp[k]<0).sort((a,b)=>R.imp[a]-R.imp[b]):v==='bitter'?keys.filter(k=>R.imp[k]>0).sort((a,b)=>R.imp[b]-R.imp[a]):[];
   if(foam){keys=keys.filter(k=>k!=='fresh');keys.unshift('fresh')}
   if(uneven){keys=keys.filter(k=>k!=='dist');keys.unshift('dist')}
@@ -1093,11 +1179,19 @@ const setHH=()=>document.documentElement.style.setProperty('--hh',hdr.offsetHeig
 const hdrObs=new ResizeObserver(setHH);hdrObs.observe(hdr);setHH();
 addEventListener('scroll',()=>rcard.classList.toggle('stuck',scrollY>40),{passive:true});
 $('pull').addEventListener('click',pull);
+$('p-wiz').addEventListener('click',e=>{
+  const o=e.target.closest('.wopt');
+  if(o){fixesDone=0;probLeft=null;st.basket=o.dataset.b;const m=M[st.machine];st.dose=m[st.basket];st.yield=st.dose*2;sync();wChosen=true;try{localStorage.setItem('ec.wchosen','1')}catch(x){}
+    document.querySelectorAll('.wopt').forEach(b=>b.setAttribute('aria-pressed',b===o));setTimeout(()=>{wizShow(2);window.scrollTo(0,0)},220);return}
+  if(e.target.closest('[data-wback]')){wizShow(1);return}
+  if(e.target.closest('#wPull')){helloOff&&helloOff();pull()}
+});
+document.addEventListener('click',e=>{const w=e.target.closest('[data-wmode]');if(!w)return;SIMPLE=w.dataset.wmode==='simple';try{localStorage.setItem('ec.mode',SIMPLE?'simple':'advanced')}catch(x){}tab('setup')});
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 $('hello').hidden=!!LS.get('ec.hello');
 const helloOff=()=>{$('hello').hidden=true;LS.set('ec.hello','1')};
 $('helloX').addEventListener('click',helloOff);$('pull').addEventListener('click',helloOff);
-$('again').addEventListener('click',()=>{if(running)return;if($('again').dataset.mode==='challenge'){tab('setup');$('change').click();window.scrollTo(0,0);return}if(lastFix&&lastR){const fx=FIX(lastFix,lastR);if(fx){fx[1]();sync();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}pull()});
+$('again').addEventListener('click',()=>{if(running)return;if($('again').dataset.mode==='challenge'){fixesDone=0;probLeft=null;$('change').click();tab('setup');if(SIMPLE)wizShow(2);window.scrollTo(0,0);return}if(lastFix&&lastR){const fx=FIX(lastFix,lastR);if(fx){fixesDone++;fx[1]();sync();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}pull()});
 $('p-result').addEventListener('click',e=>{const i=e.target.closest('[data-i]');if(i){openSheet(i.dataset.i);return}
   const f=e.target.closest('[data-fix]');if(f&&lastR&&!running){const fx=FIX(f.dataset.fix,lastR);if(fx){fx[1]();sync();pull();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}});
 const moreObs=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)$('moreCue').hidden=true},{threshold:.15});moreObs.observe($('resMore'));
@@ -1614,7 +1708,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&SND.ctx)SN
 mSetRender();
 
 if('serviceWorker' in navigator&&location.hostname==='espressocoach.app')navigator.serviceWorker.register('/sw.js').catch(()=>{});
-const H={'#fix':'coach','#learn':'learn','#practice':'setup','#milk':'milk'}[location.hash];if(H)tab(H);
+const H={'#fix':'coach','#learn':'learn','#practice':'setup','#milk':'milk'}[location.hash];if(H)tab(H);else tab('setup');
 }
 </script>
 </body>
