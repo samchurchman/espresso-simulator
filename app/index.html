@@ -1793,15 +1793,15 @@ function sndFrame(){
 function sndKnock(){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.2);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(SND.M);o.start(t);o.stop(t+.32);
   const o2=c.createOscillator(),g2=c.createGain();o2.type='triangle';o2.frequency.value=2300;g2.gain.setValueAtTime(.12,t);g2.gain.exponentialRampToValueAtTime(.001,t+.18);o2.connect(g2);g2.connect(SND.M);o2.start(t);o2.stop(t+.2)}
 function sndSwirl(dur,ref){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t0=c.currentTime+.02;
-  // a soft "swish … swish" with each turn of the jug; it gets smoother and lighter as the microfoam refines
-  const per=.46,N=Math.floor((dur-.1)/per);
+  // a crisp "swish … swish", one per turn of the jug
+  const per=.5,N=Math.floor((dur-.1)/per);
   for(let i=0;i<N;i++){
-    const t=t0+i*per,k=Math.min(1,(i/N)*.7+(ref||0)*.5),f=c.createBiquadFilter(),g=c.createGain();
-    f.type='bandpass';f.Q.value=.5;const lo=650+k*250,hi=1250+k*300;
-    f.frequency.setValueAtTime(lo,t);f.frequency.linearRampToValueAtTime(hi,t+per*.5);f.frequency.linearRampToValueAtTime(lo,t+per);
-    const amp=.025*(1-k*.35);
-    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+per*.45);g.gain.linearRampToValueAtTime(.0001,t+per*1.05);
-    SND.noise.connect(f);f.connect(g);g.connect(SND.M);setTimeout(()=>{try{SND.noise.disconnect(f);g.disconnect()}catch(e){}},(t-c.currentTime+per+.3)*1000);
+    const t=t0+i*per+Math.random()*.03,f=c.createBiquadFilter(),g=c.createGain(),lo=1700+Math.random()*200,hi=3900+Math.random()*400;
+    f.type='bandpass';f.Q.value=1.1;
+    f.frequency.setValueAtTime(lo,t);f.frequency.exponentialRampToValueAtTime(hi,t+.12);f.frequency.exponentialRampToValueAtTime(lo*1.1,t+.32);
+    const amp=.07*(1-Math.min(1,(ref||0)*.3));
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.1);g.gain.exponentialRampToValueAtTime(.0001,t+.34);
+    SND.noise.connect(f);f.connect(g);g.connect(SND.M);setTimeout(()=>{try{SND.noise.disconnect(f);g.disconnect()}catch(e){}},(t-c.currentTime+.6)*1000);
   }
 }
 function guide(){
