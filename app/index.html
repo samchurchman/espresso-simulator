@@ -73,7 +73,8 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 #p-milk .wopts:not(.one){grid-template-columns:1fr 1fr}
 .mjug{display:flex;justify-content:center;margin:14px 0 4px}
 #mprog2{max-width:560px;margin:4px auto 14px}
-#mLive[hidden]{display:none}.cprog[hidden]{display:none}
+#mLive[hidden]{display:none}
+@media(max-width:760px){#jug{max-height:25dvh!important;min-height:170px}}.cprog[hidden]{display:none}
 .wstep[hidden]{display:none}
 #wprog ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
 #wprog ol::before{content:"";position:absolute;left:10%;right:10%;top:14px;height:3px;border-radius:3px;background:var(--line)}
@@ -1583,7 +1584,7 @@ const MSH={
   m_fill:['Jug fill','Fill to just below where the spout starts. Too little and the wand can’t stay under the surface, so it splutters. Too full and the foam has nowhere to go.'],
   m_start:['Milk from','Cold milk straight from the fridge gives you more time to add air and get the whirlpool going before it gets hot. Always start with a cold jug too.'],
   m_tip:['Tip depth','<ul class="shl"><li><b>Just under the surface:</b> sucks in air with a gentle “tss-tss” chirp. This is stretching. Do it only while the jug still feels cool.</li><li><b>Deeper:</b> no air goes in. The milk just spins and heats, breaking big bubbles into silky microfoam. <b>Listen:</b> the rumble gets louder as it heats, then suddenly drops deeper when it’s nearly hot enough.</li><li><b>Too high:</b> splutters and blows big bubbles.</li></ul>'],
-  m_pos:['Wand position','Put the wand off-centre and tilt the jug slightly so the milk spins in a whirlpool. The spin folds the foam into the milk so it stays glossy and pourable. In the centre, the milk just churns and the foam sits on top, stiff and separate.']
+  m_pos:['Wand position','<p><b>How:</b> keep the wand still and move the jug. Hold the jug by the handle, slide it so the steam tip sits about halfway between the middle and the side of the jug, and tilt the jug slightly towards you.</p><p><b>Why:</b> the steam then pushes the milk round in a whirlpool. The spin folds the foam into the milk so it stays glossy and pourable. With the tip in the centre, the milk just churns and the foam sits on top, stiff and separate.</p>']
 };
 function mProg(el,stage){const L=['Drink','Milk','Jug','Steam','Pour'];$(el).innerHTML='<ol>'+L.map((l,i)=>`<li class="${i+1<stage?'done':i+1===stage?'now':''}"><i>${i===4&&stage>5?'✓':i+1}</i><span>${l}</span></li>`).join('')+'</ol>';$(el).style.setProperty('--pw',(Math.min(stage,5)-1)/4*80+'%')}
 let mStep=1;
@@ -1596,7 +1597,7 @@ function mSetRender(){ms.fill='ok';ms.start='cold';mWiz(mStep);return;
   $('mSetList').innerHTML=MSET.map(([k,l,o])=>`<div class="item"><div class="head"><div class="lab"><span>${l}</span><button type="button" class="info" data-i="m_${k}" aria-label="About ${l.toLowerCase()}">i</button></div></div><div class="seg wrap">${o.map(([v,t])=>`<button type="button" data-mk="${k}" data-v="${v}" aria-pressed="${ms[k]===v}">${t}</button>`).join('')}</div><p class="tip ${k==='fill'&&ms.fill!=='ok'?'warn':''}"><i></i><span>${MTIP[k]()}</span></p></div>`).join('');
 }
 function mLiveRender(){
-  const L=[['tip','Tip depth',[['high','Too high'],['under','Just under'],['deep','Deeper']]],['pos','Wand',[['off','Off-centre'],['centre','Centre']]]];
+  const L=[['tip','Tip depth',[['high','Too high'],['under','Just under'],['deep','Deeper']]],['pos','Tip position',[['off','Off-centre'],['centre','Centre']]]];
   setTimeout(guide,0);
   const Lv=L.filter(([k])=>mv.show[k]);$('mLive').hidden=!Lv.length;
   $('mLive').innerHTML=Lv.map(([k,l,o])=>`<div class="item"><div class="head"><div class="lab"><span>${l}</span><button type="button" class="info" data-i="m_${k}" aria-label="About ${l.toLowerCase()}">i</button></div><div class="seg inl">${o.map(([v,t])=>`<button type="button" data-ml="${k}" data-v="${v}" aria-pressed="${mv[k]===v}">${t}</button>`).join('')}</div></div></div>`).join('');
@@ -1803,14 +1804,14 @@ function guide(){
   document.querySelectorAll('#p-milk .hl').forEach(x=>x.classList.remove('hl'));
   const reveal=k=>{if(!mv.show[k]){mv.show[k]=true;setTimeout(mLiveRender,0)}};
   if(mv.stage==='ready'){
-    if(mv.pos!=='off'){st='Get ready · 1 of 2';msg='First, move the wand <b>off-centre</b>, near the side of the jug. That makes the milk spin. Tap <b>Off-centre</b> below, or tap the side of the jug.';reveal('pos');hl='[data-ml=pos][data-v=off]'}
+    if(mv.pos!=='off'){st='Get ready · 1 of 2';msg='Get the tip <b>off-centre</b>. Move the <b>jug</b>, not the wand: hold the handle and slide the jug so the tip sits <b>halfway between the middle and the side</b>, tilted slightly. Tap <b>Off-centre</b> below.';reveal('pos');hl='[data-ml=pos][data-v=off]'}
     else if(tip!=='under'){st='Get ready · 2 of 2';msg='Now lift the tip to <b>just under the surface</b> of the milk. Tap <b>Just under</b>, or tap the jug right at the milk line.';reveal('tip');hl='[data-ml=tip][data-v=under]'}
     else{st='Ready';msg='Nice. Press <b>Steam on</b> and listen for a gentle <b>tss-tss</b>.';hl='[data-ma=on]'}
   }
   else if(mv.stage==='run'){
     if(ms.fill==='low'){st='Tip';msg='The jug is too empty to keep the tip under. Steam off and fill to the spout.';hl='[data-ma=off]'}
     else if(tip==='high'){reveal('tip');st='Fix this';msg='Spluttering! <b>Tap the jug just at the milk surface</b> to lower the tip.';hl='[data-ml=tip][data-v=under]'}
-    else if(mv.pos==='centre'){reveal('pos');st='Fix this';msg='No whirlpool. <b>Tap the side of the jug</b> to move the wand off-centre.';hl='[data-ml=pos][data-v=off]'}
+    else if(mv.pos==='centre'){reveal('pos');st='Fix this';msg='No whirlpool. <b>Slide the jug</b> so the steam tip sits halfway between the middle and the side, and tilt it slightly. Tap <b>Off-centre</b>.';hl='[data-ml=pos][data-v=off]'}
     else if(tip==='under'&&cm<aim&&T<40){st='Stretch';msg=`Hear the <b>tss-tss</b> chirp? Air is going in. Keep going until the foam is in the <b>green band</b>.`}
     else if(tip==='under'){st='Sink the tip';msg=T>=40&&cm<aim?'The jug is warming up: <b>sink the tip now</b>, or the bubbles turn big and stiff. Tap low in the jug.':'Enough foam! <b>Tap low in the jug</b> to sink the tip and stop adding air.';hl='[data-ml=tip][data-v=deep]'}
     else if(cm<d.lo&&T<40){st='Stretch';msg='No air is going in with the tip deep. <b>Tap just at the surface</b> to stretch first.';hl='[data-ml=tip][data-v=under]'}
