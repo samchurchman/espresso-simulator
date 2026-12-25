@@ -1824,6 +1824,7 @@ function guide(){
   }
   $('mCue').hidden=!!msg;
   G.hidden=!msg;G.innerHTML=`<small>${st}</small>${msg}`;
+  if(hl&&mv){if(hl.includes('data-ml=tip'))reveal('tip');if(hl.includes('data-ml=pos'))reveal('pos')}
   if(hl){const e=document.querySelector('#p-milk '+hl);if(e)e.classList.add('hl')}
 }
 function mAnim(type,dur,done){
