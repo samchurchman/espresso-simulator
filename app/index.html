@@ -211,6 +211,9 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .read div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
 .read b{display:block;font:600 clamp(22px,5vw,30px)/1.15 Sora,sans-serif;font-variant-numeric:tabular-nums}
 .read span{font-size:13px;color:var(--mute)}
+.read small{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--mute);line-height:1.25}
+.read div.ok{border-color:#b8d3ad;background:#f1f7ee}.read div.ok small{color:#3f7a37}
+.read div.off{border-color:#f0c9a8;background:#fdf3ea}.read div.off small{color:#b4562a}
 #phase{margin:14px 2px 0;font-size:17px;min-height:1.6em;color:#f0dcc6}
 .stagewrap,#p-shot .read,#phase{width:min(100%,calc((100dvh - 300px)*1.5));min-width:min(100%,320px);margin-left:auto;margin-right:auto}
 .stagewrap{position:relative}
@@ -220,9 +223,9 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 <div class="wrap">
 <div class="stagewrap"><canvas id="scene" role="img" aria-label="Photo of a stainless steel espresso machine with a double spout pouring into a glass on a scale"></canvas><button type="button" id="ff" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6l8 6-8 6zM12 6l8 6-8 6z" fill="currentColor"/></svg><span id="ffl">Speed 1×</span></button></div>
 <div class="read">
-<div><span>Time</span><b id="rTime">0.0 s</b></div>
-<div><span>In cup</span><b id="rOut">0.0 g</b></div>
-<div><span>First drops</span><b id="rDrip">–</b></div>
+<div id="bTime"><span>Time</span><b id="rTime">0.0 s</b><small id="aTime"></small></div>
+<div id="bOut"><span>In cup</span><b id="rOut">0.0 g</b><small id="aOut"></small></div>
+<div id="bDrip"><span>First drops</span><b id="rDrip">–</b><small id="aDrip"></small></div>
 </div>
 <p id="phase">Set up your shot, then press Pull shot.</p>
 <div class="dock seeDock"><button type="button" class="btn go seeRes" id="seeRes" hidden>See your result ›</button></div>
@@ -1208,9 +1211,25 @@ function tick(){
     if(V.t>=R.total){
       V.phase='done';V.doneAt=performance.now()/1000;V.w=R.out;
       $('phase').textContent=`Done: ${fmtG(R.out)} g in ${fmtG(R.total)} s. Take a look, then see your result.`;
-      lastGrind=st.grind;result(R);running=false;$('seeRes').hidden=false;
+      lastGrind=st.grind;result(R);running=false;$('seeRes').hidden=false;judge(R);
     }
   }
+}
+// targets under the readouts, so people learn what to look for
+function aims(){
+  ['bTime','bOut','bDrip'].forEach(id=>$(id).classList.remove('ok','off'));
+  const tw=Math.round(st.dose*2);
+  $('aTime').textContent=st.stopMode==='timer'?`Machine stops at ${st.shotTime} s`:'Aim: 25–30 s';
+  $('aOut').textContent=st.stopMode==='timer'?`Aim: about ${tw} g`:`Aim: ${Math.round(st.yield*10)/10} g`;
+  $('aDrip').textContent='Aim: 7–11 s';
+}
+function judge(R){
+  const set=(id,a,ok,txt)=>{$(id).classList.add(ok?'ok':'off');$(a).textContent=txt};
+  const t=R.total,o=R.out,d=R.t1,tw=st.dose*2;
+  if(st.stopMode==='timer'){const ok=Math.abs(o-tw)/tw<=.12;set('bOut','aOut',ok,ok?'✓ On target':o<tw?`Too little (aim ${Math.round(tw)} g)`:`Too much (aim ${Math.round(tw)} g)`);$('aTime').textContent=`Machine stopped at ${st.shotTime} s`}
+  else{const ok=t>=24&&t<=31;set('bTime','aTime',ok,ok?'✓ On target':t<24?'Too fast (aim 25–30 s)':'Too slow (aim 25–30 s)');set('bOut','aOut',true,'✓ Stopped on target')}
+  if(R.choked)set('bDrip','aDrip',false,'Barely dripped');
+  else{const ok=d>=6.5&&d<=11.5;set('bDrip','aDrip',ok,ok?'✓ On target':d<6.5?'Too early (aim 7–11 s)':'Too late (aim 7–11 s)')}
 }
 let loopOn=false;
 function loop(){
@@ -1224,7 +1243,7 @@ function pull(){$('seeRes').hidden=true;
   if(running)return;
   const R=compute();running=true;$('event').textContent='';
   V={phase:'grind',g:0,t:0,w:0,dose:0,R,drips:[],spurts:[],splash:[],dt:0};
-  $('rTime').textContent='0.0 s';$('rOut').textContent='0.0 g';$('rDrip').textContent='–';
+  $('rTime').textContent='0.0 s';$('rOut').textContent='0.0 g';$('rDrip').textContent='–';aims();
   $('phase').textContent=R.retG?`Grinding ${fmtG(st.dose)} g. Some old grounds from the last setting are mixed in (the dark layer).`:`Grinding ${fmtG(st.dose)} g…`;
   tab('shot');fit();loop();
 }
