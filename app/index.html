@@ -513,7 +513,7 @@ header{padding-top:env(safe-area-inset-top)}
   .dock{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px}
   #toast{bottom:calc(140px + env(safe-area-inset-bottom))}
   .stagewrap,#p-shot .read,#phase{width:100%}
-  #scene{aspect-ratio:4/5;max-height:calc(100dvh - 260px);width:auto;max-width:100%;margin:0 auto}
+  #scene{aspect-ratio:4/5;max-height:max(280px,calc(100dvh - 450px));width:auto;max-width:100%;margin:0 auto}
 }
 
 /* clean light theme */
@@ -685,7 +685,8 @@ html,body{overflow-x:clip}
 .fxi .val{min-width:64px;text-align:center;font:600 20px/1 Sora,sans-serif}
 .fxseg{grid-column:1/-1}
 .fxn{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;color:var(--mute)}.fxn:empty{display:none}
-.fxn.ok{color:#3f7a37}.fxn.bad{color:var(--warn)}
+.fxn.ok{color:#3f7a37}
+.fxn.past{color:#b4562a}.fxn.bad{color:var(--warn)}
 #again:disabled{opacity:.55;cursor:not-allowed}
 .fixB{margin-top:12px;width:100%;min-height:48px}
 .nxt h3{margin:0 0 8px}.nxt ul{list-style:none;margin:0;padding:0}.nxt li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nxt li:first-child{border-top:0}.nxt .nl{font-weight:600;white-space:nowrap}.nxt .chg .nl{color:var(--warn)}.nxt .ok .nl{color:#4d7a4a}.nxt .nv{text-align:right;color:var(--mute)}.nxt .nv s{display:block;font-size:12.5px;text-decoration:none}.nxt .nv s:empty{display:none}.nxt .nv b{color:var(--ink);font-weight:600}
@@ -951,7 +952,7 @@ function compute(){
   const t1=clamp(9*r**1.3,2,30),timer=st.stopMode==='timer';
   let ratio,tMain,total,out,choked=false;
   if(timer){total=st.shotTime;const tt1=Math.min(t1,total-.5);out=Math.max(.5,tY*(total-tt1)/(19*r));tMain=total-tt1;ratio=out/tY;choked=r>1.6&&ratio<.45}
-  else{ratio=st.yield/tY;tMain=19*r*ratio;total=t1+tMain;out=st.yield;if(total>60){choked=true;out=st.yield*Math.max(0,(60-t1)/tMain)**1.15;total=60}}
+  else{ratio=st.yield/tY;tMain=19*r*ratio;total=t1+tMain;out=st.yield;if(total>46){choked=true;const cap=Math.min(total,55);out=st.yield*Math.max(0,(cap-t1)/tMain)**1.6;total=cap}}
   const sRatio=(timer?.4:1.2)*Math.log(Math.max(ratio,.05)),sTemp=(st.temp-93)*.12,sRoast={light:-.5,medium:0,dark:.5}[st.roast];
   const s=1.6*L+sRatio+sTemp+sRoast;
   const imp={grind:1.6*c.grind,retention:1.6*c.retention,dose:1.6*c.dose,tamp:1.6*c.tamp,weather:1.6*c.weather,fresh:1.6*c.fresh,roast:1.6*c.roast+sRoast,dist:1.6*c.dist,ratio:timer?0:sRatio,temp:sTemp};
@@ -1016,10 +1017,11 @@ function fxRender(){
     if(FXSEG[it.key]){note=ok?'✓ That’s it':'';
       return `<div class="fxi"><div class="fxl">${FXL[it.key]}</div><div class="seg fxseg">${FXSEG[it.key].map(([v,l])=>`<button type="button" data-fk="${it.key}" data-fv="${v}" aria-pressed="${st[it.key]===v}">${l}</button>`).join('')}</div><p class="fxn ${ok?'ok':''}">${note}</p></div>`}
     const R=RANGE[it.key],cur=st[it.key],left=Math.round(Math.abs(it.target-cur)/R[2]),wrong=Math.abs(it.target-cur)>Math.abs(it.target-it.start)+1e-9;
-    if(ok)note='✓ That’s it';else if(wrong)note=it.key==='grind'?'Other way: lower number = finer':'Other way';else note=`${left} more step${left===1?'':'s'}`;
+    const past=!ok&&Math.sign(it.target-it.start)!==0&&Math.sign(cur-it.target)===Math.sign(it.target-it.start);
+    if(ok)note='✓ That’s it';else if(cur===it.start)note=`${left} step${left===1?'':'s'} to go`;else if(past)note=`That’s ${left} step${left===1?'':'s'} too far. Try it and see what happens!`;else if(wrong)note=it.key==='grind'?'Other way: lower number = finer. Or try it and see!':'Other way. Or try it and see!';else note=`${left} more step${left===1?'':'s'}`;
     if(it.key==='days'&&!ok)note=it.target===7?'Let them rest a few more days':'Use fresher beans';
     return `<div class="fxi"><div class="fxl">${FXL[it.key]}</div><div class="ctrl"><button type="button" data-fk="${it.key}" data-fd="-1" aria-label="Less">−</button><span class="val">${R[2]>=1?Math.round(cur):fmtG(cur)}${R[3]}</span><button type="button" data-fk="${it.key}" data-fd="1" aria-label="More">+</button></div><p class="fxn ${ok?'ok':wrong?'bad':''}">${note}</p></div>`}).join('');
-  const all=FXS.every(fxOk),A=$('wPull');A.disabled=!all;A.textContent=all?'Pull shot':'Make the change first';
+  const all=FXS.every(fxOk),changed=FXS.some(it=>st[it.key]!==it.start),A=$('wPull');A.disabled=!changed;A.textContent=changed?'Pull shot':'Make the change first';
 }
 function FIX(k,R){
   const i=R.imp[k],m=R.m,d=st.days,n=Math.max(1,Math.abs(m.sweet-st.grind));
@@ -1231,10 +1233,10 @@ function aims(){
 function judge(R){
   const set=(id,a,ok,txt)=>{$(id).classList.add(ok?'ok':'off');$(a).textContent=txt};
   const t=R.total,o=R.out,d=R.t1,tw=st.dose*2;
-  if(st.stopMode==='timer'){const ok=Math.abs(o-tw)/tw<=.12;set('bOut','aOut',ok,ok?'✓ On target':o<tw?`Too little (aim ${Math.round(tw)} g)`:`Too much (aim ${Math.round(tw)} g)`);$('aTime').textContent=`Machine stopped at ${st.shotTime} s`}
-  else{const ok=t>=24&&t<=31;set('bTime','aTime',ok,ok?'✓ On target':t<24?'Too fast (aim 25–30 s)':'Too slow (aim 25–30 s)');set('bOut','aOut',true,'✓ Stopped on target')}
+  if(st.stopMode==='timer'){const ok=Math.abs(o-tw)/tw<=.12;set('bOut','aOut',ok,ok?'✓ On target':o<tw?'Too little':'Too much');$('aTime').textContent=`Machine stopped at ${st.shotTime} s`}
+  else{const ok=t>=24&&t<=31;set('bTime','aTime',ok,ok?'✓ On target':t<24?'Too fast':'Too slow');set('bOut','aOut',true,'✓ On target')}
   if(R.choked)set('bDrip','aDrip',false,'Barely dripped');
-  else{const ok=d>=6.5&&d<=11.5;set('bDrip','aDrip',ok,ok?'✓ On target':d<6.5?'Too early (aim 7–11 s)':'Too late (aim 7–11 s)')}
+  else{const ok=d>=6.5&&d<=11.5;set('bDrip','aDrip',ok,ok?'✓ On target':d<6.5?'Too early':'Too late')}
 }
 let loopOn=false;
 function loop(){
@@ -1260,12 +1262,13 @@ const EVENTS=[
   ['New bag of beans, roasted just 3 days ago. Very fresh beans are still releasing gas, so the shot will be foamy and uneven.',()=>{st.days=3},0],
   ['Your beans are now 6 weeks old. Stale beans give less resistance, so shots run faster.',()=>{st.days=42},-1],
   ['New bag: a light roast this time. Light roasts are harder to extract and lean sour.',()=>{st.roast='light';st.days=10},-1],
-  ['New bag: a dark roast this time. Dark roasts extract easily and lean bitter.',()=>{st.roast='dark';st.days=12},1]
+  ['New bag: a dark roast this time. Dark roasts extract easily and lean bitter.',()=>{st.roast='dark';st.days=12},1],
+  ['Someone turned your grinder much finer. Watch what happens when the grind is too fine.',()=>{st.grind=clamp(st.grind-8,1,30);st.purge=true},2]
 ];
 let lastEv=-1;
 $('change').addEventListener('click',()=>{
   if(running)return;
-  const off=dir=>{const R=compute();return dir===0?st.days<5:!R.choked&&R.s*dir>.35&&st.dist!=='uneven'};
+  const off=dir=>{const R=compute();return dir===2?R.choked:dir===0?st.days<5:!R.choked&&R.s*dir>.35&&st.dist!=='uneven'};
   const save=JSON.stringify(st),order=EVENTS.map((_,j)=>j).filter(j=>j!==lastEv).sort(()=>Math.random()-.5);
   let i=order[0];
   for(const j of order){Object.assign(st,JSON.parse(save));st.weather='normal';EVENTS[j][1]();if(JSON.stringify(st)!==save&&off(EVENTS[j][2])){i=j;break}}
@@ -1320,7 +1323,7 @@ $('p-wiz').addEventListener('click',e=>{
     document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b===t));setTimeout(()=>{wizShow(1);window.scrollTo(0,0)},220);return}
   if(e.target.closest('[data-wback0]')){wizShow(0);return}
   if(e.target.closest('[data-wback]')){wizShow(0);return}
-  if(e.target.closest('#wPull')){if($('wPull').disabled)return;if(FXS){if(!FXS.every(fxOk))return;fixesDone++;FXS=null}helloOff&&helloOff();pull()}
+  if(e.target.closest('#wPull')){if($('wPull').disabled)return;if(FXS){if(FXS.every(fxOk))fixesDone++;FXS=null}helloOff&&helloOff();pull()}
 });
 document.addEventListener('click',e=>{const w=e.target.closest('[data-wmode]');if(!w)return;SIMPLE=w.dataset.wmode==='simple';try{localStorage.setItem('ec.mode',SIMPLE?'simple':'advanced')}catch(x){}tab('setup')});
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
