@@ -115,7 +115,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 <div id="hello" hidden><p><b>New here?</b> Just press <b>Pull shot</b> and watch. The result tells you the one thing to change next.</p><button type="button" class="btn" id="helloX">Got it</button></div>
 <div id="event"></div>
 <div id="secs"></div>
-<div class="dock"><button class="btn" id="change">Something changed</button><button class="btn go" id="pull">Pull shot</button></div>
+<div class="dock"><button class="btn" id="change" hidden>Something changed</button><button class="btn go" id="pull">Pull shot</button></div>
 </div>
 </section>
 
@@ -537,6 +537,7 @@ header{background:linear-gradient(#f6efe7 75%,#f6efe7e6)}
 .recipe .big{justify-content:center}
 
 #shN:empty{display:none}
+#change[hidden]{display:none!important}.dock #pull:only-child,.dock #change[hidden]+#pull{flex:1}
 #secs{display:block}
 .wdtPic{display:block;width:100%;max-width:300px;margin:6px auto 4px}
 .pic{display:block;width:100%;border:0;background:#fffaf4;border-radius:14px;padding:6px;margin-top:10px;cursor:pointer}
@@ -678,7 +679,7 @@ const WHAT={
   purge:'Grinders keep a little old coffee inside. After changing the setting, the next shot is a mix of old and new unless you grind and throw away 1–2 g first.',
   weather:'Ground coffee soaks up moisture from the air, so the same grind setting behaves differently on humid and dry days. That is why baristas adjust the grind as the weather changes.'
 };
-const st={machine:'home',basket:'double',grind:18,dose:16,yield:36,temp:93,roast:'medium',days:14,dist:'uneven',tamp:'firm',tampMode:'manual',stopMode:'weight',shotTime:28,weather:'normal',purge:false};
+const st={machine:'home',basket:'double',grind:18,dose:16,yield:32,yieldAuto:true,temp:93,roast:'medium',days:14,dist:'uneven',tamp:'firm',tampMode:'manual',stopMode:'weight',shotTime:28,weather:'normal',purge:false};
 let lastGrind=null,running=false,ff=false,sheetKey=null;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -700,8 +701,8 @@ const itemH=k=>{const l=LAB[k];{
   const head=`<div class="head"><div class="lab"><span id="lab-${k}">${l}</span><button type="button" class="info" data-i="${k}" aria-label="About ${l.toLowerCase()}">i</button></div>${RANGE[k]?`<div class="ctrl"><button type="button" data-k="${k}" data-d="-1" aria-label="Less ${l.toLowerCase()}">−</button><span class="val" id="v-${k}"></span><button type="button" data-k="${k}" data-d="1" aria-label="More ${l.toLowerCase()}">+</button></div>`:''}${SEGS[k]?`<div class="seg inl" id="seg-${k}"></div>`:''}${k==='purge'?`<label class="sw"><input type="checkbox" id="purge" aria-label="Purge grinder"><span></span></label>`:''}</div>`;
   const ctl='';
   return `<div class="item" id="it-${k}">${head}${ctl}<p class="tip" id="c-${k}"><i></i><span></span></p></div>`}};
-const SETUP=[['Machine',['stopMode','temp']],['Beans',['roast','days']],['Technique',['tampMode','dist','tamp','purge']],['Conditions',['weather']]];
-$('secs').innerHTML=`<div class="sec"><h3>Your shot</h3><div class="list">${['basket','grind','dose','yield','shotTime'].map(itemH).join('')}</div></div>
+const SETUP=[['Machine',['stopMode','yield','temp']],['Beans',['roast','days']],['Technique',['tampMode','dist','tamp','purge']],['Conditions',['weather']]];
+$('secs').innerHTML=`<div class="sec"><h3>Your shot</h3><div class="list">${['basket','grind','dose','shotTime'].map(itemH).join('')}</div></div>
 <details class="setup" id="setupBox"><summary><span class="stx"><b>Your setup</b><span id="setupSum"></span></span><span class="chgB">Change</span></summary><div class="setupIn">${SETUP.map(([t,ks])=>`<div class="sec"><h3>${t}</h3><div class="list">${ks.map(itemH).join('')}</div></div>`).join('')}</div></details>`;
 
 function notes(){
@@ -742,7 +743,7 @@ function notes(){
   return {L,S};
 }
 
-function sync(){
+function sync(){if(st.yieldAuto&&st.stopMode!=='timer')st.yield=Math.round(st.dose*2);
   for(const k in SEGS){$('seg-'+k).innerHTML=SEGS[k].map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${st[k]===v}">${l}</button>`).join('')}
   for(const k in RANGE)$('v-'+k).textContent=fmtV(k,st[k]);
   $('purge').checked=st.purge;
@@ -870,7 +871,7 @@ function result(R){
   if(flat&&!keys.includes('fresh'))keys.unshift('fresh');
   const pick=keys.slice(0,1);
   $('verdict').textContent=foam&&!R.choked&&!uneven?'Foamy and uneven':R.timer&&R.ratio>1.35&&v!=='bitter'?'Fast and watery':R.timer&&R.ratio<.7&&!R.choked?'Slow and too short':R.choked?'Choked and bitter':v==='sour'?(uneven?'Sour and bitter at once':'Sour and thin'):v==='bitter'?'Bitter and harsh':flat?'Balanced, but flat':'Dialled in';
-  $('vsub').textContent=foam&&!R.choked&&!uneven?'Very fresh beans are still releasing gas, so the shot sprays foam and tastes sharp and harsh.':flat?`The timing is right, but at ${st.days} days old the beans have lost much of their aroma and sweetness.`:R.choked?'The water could barely get through the puck.':v==='bal'&&!pick.length?'Sweet, balanced and rich. Next challenge: tap Adjust, then Something changed.':v==='bal'?'Close. One small change will help.':'Fix one thing at a time. Start here.';
+  $('vsub').textContent=foam&&!R.choked&&!uneven?'Very fresh beans are still releasing gas, so the shot sprays foam and tastes sharp and harsh.':flat?`The timing is right, but at ${st.days} days old the beans have lost much of their aroma and sweetness.`:R.choked?'The water could barely get through the puck.':v==='bal'&&!pick.length?'Sweet, balanced and rich. Ready for a harder one? Tap New challenge.':v==='bal'?'Close. One small change will help.':'Fix one thing at a time. Start here.';
   $('mark').style.left=clamp((R.s+1.5)/3,0,1)*100+'%';
   lastR=R;
   const stats=[['r_first','First drops',fmtG(R.t1)+' s'],['r_total','Total time',fmtG(R.total)+' s'],['r_cup','In cup',fmtG(R.out)+' g'],['r_ratio','Ratio','1:'+(R.out/st.dose).toFixed(1)]];
@@ -883,7 +884,8 @@ function result(R){
   if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(k=>`<p>${info(k,R)[2]}</p>`).join('')}</details>`;
   h+=statsH;
   $('out').innerHTML=h;
-  $('again').textContent=lastFix?'Do it and pull again':'Pull again';
+  const dialled=$('verdict').textContent==='Dialled in';$('again').dataset.mode=lastFix?'fix':dialled?'challenge':'';
+  $('again').textContent=lastFix?'Do it and pull again':dialled?'New challenge':'Pull again';
   const kind=uneven?'channel':(R.L<-.35?'soupy':'even');
   $('puckView').innerHTML=`<img class="pk" src="/images/puck-${kind}.jpg" alt="${kind==='channel'?'Channelled':kind==='soupy'?'Soupy':'Even'} espresso puck seen from above">`;
   $('puckTxt').innerHTML=kind==='channel'?'Pinholes, a crack, and a soaked area beside a dry edge: the water took shortcuts. <a href="#" data-go="learn">Learn about channelling</a>':kind==='soupy'?'Wet and sloppy with water on top: not enough resistance, usually a coarse grind or a low dose.':R.choked?'Dense and firm. The grind is so fine the water could barely get through.':'Firm, flat and even. The water passed through the whole puck.';
@@ -1058,14 +1060,14 @@ $('change').addEventListener('click',()=>{
   for(const j of order){Object.assign(st,JSON.parse(save));st.weather='normal';EVENTS[j][1]();if(JSON.stringify(st)!==save&&off(EVENTS[j][2])){i=j;break}}
   Object.assign(st,JSON.parse(save));lastEv=i;
   st.weather='normal';EVENTS[i][1]();sync();
-  $('event').textContent=EVENTS[i][0]+' Pull a shot to see the change, then adjust.';
+  $('event').innerHTML='<b>New challenge:</b> '+EVENTS[i][0]+' Pull a shot to see what happens, then follow the fix.';
   $('event').scrollIntoView({block:'nearest',behavior:'smooth'});
 });
 $('p-setup').addEventListener('click',e=>{
   if(running)return;
   const i=e.target.closest('.info');if(i){openSheet(i.dataset.i);return}
   const s=e.target.closest('.ctrl button[data-k]');
-  if(s){const k=s.dataset.k,[mn,mx,stp]=RANGE[k];st[k]=Math.round(clamp(st[k]+stp*s.dataset.d,mn,mx)*10)/10;sync();effect(k,+s.dataset.d);const v=$('v-'+k);v.classList.remove('bump');void v.offsetWidth;v.classList.add('bump');return}
+  if(s){const k=s.dataset.k,[mn,mx,stp]=RANGE[k];st[k]=Math.round(clamp(st[k]+stp*s.dataset.d,mn,mx)*10)/10;if(k==='yield')st.yieldAuto=false;sync();effect(k,+s.dataset.d);const v=$('v-'+k);v.classList.remove('bump');void v.offsetWidth;v.classList.add('bump');return}
   const b=e.target.closest('.seg button');if(!b)return;
   const k=b.dataset.k;
   if(k==='tampMode'&&b.dataset.v!==st.tampMode){if(b.dataset.v==='auto'){st._d=st.dist;st.dist='even'}else{st.dist=st._d||'uneven'}}
@@ -1095,7 +1097,7 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 $('hello').hidden=!!LS.get('ec.hello');
 const helloOff=()=>{$('hello').hidden=true;LS.set('ec.hello','1')};
 $('helloX').addEventListener('click',helloOff);$('pull').addEventListener('click',helloOff);
-$('again').addEventListener('click',()=>{if(running)return;if(lastFix&&lastR){const fx=FIX(lastFix,lastR);if(fx){fx[1]();sync();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}pull()});
+$('again').addEventListener('click',()=>{if(running)return;if($('again').dataset.mode==='challenge'){tab('setup');$('change').click();window.scrollTo(0,0);return}if(lastFix&&lastR){const fx=FIX(lastFix,lastR);if(fx){fx[1]();sync();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}pull()});
 $('p-result').addEventListener('click',e=>{const i=e.target.closest('[data-i]');if(i){openSheet(i.dataset.i);return}
   const f=e.target.closest('[data-fix]');if(f&&lastR&&!running){const fx=FIX(f.dataset.fix,lastR);if(fx){fx[1]();sync();pull();toast('Changed: <b>'+fx[0].replace(/ and pull again|, pull again|, then pull/,'')+'</b>')}}});
 const moreObs=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting)$('moreCue').hidden=true},{threshold:.15});moreObs.observe($('resMore'));
