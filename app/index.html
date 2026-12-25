@@ -656,6 +656,12 @@ html,body{overflow-x:clip}
 .plan2 li>span{flex:none;width:26px;height:26px;border-radius:50%;background:#3b2416;color:#fff8f0;display:grid;place-items:center;font:600 13px/1 Sora,sans-serif;margin-top:1px}
 .plan2 li>div{flex:1;min-width:0;font-size:15px;line-height:1.5;color:#44403c}
 .plan2 .pic{margin:10px 0 2px}
+.s3{padding:6px 16px!important}
+.s3b{padding:14px 0;border-top:1px solid var(--line)}.s3b:first-child{border-top:0}
+.s3b .kick{margin-bottom:6px}
+.s3b p{margin:0;font-size:16px;line-height:1.5;color:#3a2a1e}
+.s3b p b{color:var(--ink)}
+.s3then{margin-top:10px!important;font-weight:600}
 #fxBox{margin-top:12px;display:grid;gap:10px}
 .fxi{background:#fffaf4;border:1.5px solid #e2cdb3;border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}
 .fxl{font:600 16px/1.2 Sora,sans-serif;color:var(--ink)}
@@ -1032,11 +1038,27 @@ function result(R){
   const statsH=`<div class="stats">${stats.map(([k,a,b])=>`<div><span class="sl">${a}<button type="button" class="info sm" data-i="${k}" aria-label="About ${a.toLowerCase()}">i</button></span><b>${b}</b></div>`).join('')}</div>`;
   let h='';
   lastFix=null;FXS=null;
+  if(SIMPLE){
+    // three clear parts: what happened, why, what to do next
+    const t1=fmtG(R.total),speed=R.choked?'It barely dripped out':R.total<22?`It ran fast (${t1} s)`:R.total>35?`It ran slow (${t1} s)`:`It ran at a good speed (${t1} s)`;
+    const extra=uneven?' and spurted unevenly':foam?' and came out pale and foamy':'';
+    const taste=R.choked?'It will taste harsh and bitter.':v==='sour'?(uneven?'It will taste sour and bitter at the same time.':'It will taste sour and thin.'):v==='bitter'?'It will taste bitter and harsh.':flat?'It tastes flat, with little sweetness.':'It tastes sweet and balanced.';
+    const k=pick[0];
+    $('vsub').textContent='';
+    if(!k){h+=`<div class="cause s3"><div class="s3b"><span class="kick">What happened</span><p>${speed}${extra}. ${taste}</p></div><div class="s3b"><span class="kick">Why</span><p>Your grind, dose and beans are all in the right range, so the water pulled out just the right amount of flavour.</p></div><div class="s3b"><span class="kick">What to do next</span><p>Remember these settings. Then tap <b>New challenge</b> to practise something harder.</p></div></div>`}
+    else{const [t,f,why]=info(k,R),fx=FIX(k,R);if(fx)lastFix=k;const ui=FIXUI(k,R);if(ui)FXS=ui;
+      const s1=f.replace(/,? ?then pull again\.?$/i,'.').replace(/ and pull again\.?$/i,'.');
+      h+=`<div class="cause s3">
+        <div class="s3b"><span class="kick">What happened</span><p>${speed}${extra}. ${taste}</p></div>
+        <div class="s3b"><span class="kick">Why</span><p><b>${t}.</b> ${why}</p></div>
+        <div class="s3b"><span class="kick">What to do next</span><p>${s1}</p>${ui?'<div id="fxBox"></div>':''}${k==='dist'?`<button type="button" class="pic" data-i="x_wdt">${WDT_SVG}</button>`:''}${HELP[k]?`<div class="whatR"><button type="button" class="whatB" data-i="${HELP[k][0]}">${HELP[k][1]}</button>${k==='dist'?'<button type="button" class="whatB" data-i="x_nowdt">No WDT tool?</button>':''}</div>`:''}<p class="s3then">${ui?'Then tap <b>Pull again</b> and see what changed.':'Then pull another shot.'}</p></div>
+      </div>`}
+  }else
   pick.forEach(k=>{const [t,f]=info(k,R),fx=FIX(k,R);if(fx)lastFix=k;
     const s1=f.replace(/,? ?then pull again\.?$/i,'.').replace(/ and pull again\.?$/i,'.');
     const ui=SIMPLE?FIXUI(k,R):null;if(ui)FXS=ui;
     h+=`<div class="cause"><span class="kick">Your next step</span><h3>${t}</h3><ol class="plan2"><li><span>1</span><div>${s1}${ui?'<div id="fxBox"></div>':''}${k==='dist'?`<button type="button" class="pic" data-i="x_wdt">${WDT_SVG}</button>`:''}${HELP[k]?`<div class="whatR"><button type="button" class="whatB" data-i="${HELP[k][0]}">${HELP[k][1]}</button>${k==='dist'?'<button type="button" class="whatB" data-i="x_nowdt">No WDT tool?</button>':''}</div>`:''}</div></li><li><span>2</span><div>${ui?'Then tap <b>Pull again</b> and see what changed.':fx?'Tap <b>Do it and pull again</b> below. The next result shows if anything else needs fixing.':'Pull another shot.'}</div></li></ol></div>`});
-  if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(k=>`<p>${info(k,R)[2]}</p>`).join('')}</details>`;
+  if(pick.length&&!SIMPLE)h+=`<details><summary>Why?</summary>${pick.map(k=>`<p>${info(k,R)[2]}</p>`).join('')}</details>`;
   h+=statsH;
   $('out').innerHTML=h;
   const dialled=$('verdict').textContent==='Dialled in';$('again').dataset.mode=lastFix?'fix':dialled?'challenge':'';
