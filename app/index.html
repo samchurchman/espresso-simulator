@@ -1045,7 +1045,7 @@ function result(R){
   const pick=keys.slice(0,1);
   $('verdict').textContent=foam&&!R.choked&&!uneven?'Foamy and uneven':R.timer&&R.ratio>1.35&&v!=='bitter'?'Fast and watery':R.timer&&R.ratio<.7&&!R.choked?'Slow and too short':R.choked?'Choked and bitter':v==='sour'?(uneven?'Sour and bitter at once':'Sour and thin'):v==='bitter'?'Bitter and harsh':flat?'Balanced, but flat':'Dialled in';
   $('vsub').textContent=foam&&!R.choked&&!uneven?'Very fresh beans are still releasing gas, so the shot sprays foam and tastes sharp and harsh.':flat?`The timing is right, but at ${st.days} days old the beans have lost much of their aroma and sweetness.`:R.choked?'The water could barely get through the puck.':v==='bal'&&!pick.length?'Sweet, balanced and rich. Ready for a harder one? Tap New challenge.':v==='bal'?'Close. One small change will help.':'Fix one thing at a time. Start here.';
-  $('mark').style.left=clamp((R.s+1.5)/3,0,1)*100+'%';
+  $('mark').style.left=clamp(((foam&&!uneven&&!R.choked&&Math.abs(R.s)<.6?-.7:R.s)+1.5)/3,0,1)*100+'%';
   lastR=R;
   const stats=[['r_first','First drops',fmtG(R.t1)+' s'],['r_total','Total time',fmtG(R.total)+' s'],['r_cup','In cup',fmtG(R.out)+' g'],['r_ratio','Ratio','1:'+(R.out/st.dose).toFixed(1)]];
   const statsH=`<div class="stats">${stats.map(([k,a,b])=>`<div><span class="sl">${a}<button type="button" class="info sm" data-i="${k}" aria-label="About ${a.toLowerCase()}">i</button></span><b>${b}</b></div>`).join('')}</div>`;
@@ -1053,9 +1053,9 @@ function result(R){
   lastFix=null;FXS=null;
   if(SIMPLE){
     // three clear parts: what happened, why, what to do next
-    const t1=fmtG(R.total),speed=R.choked?'It barely dripped out':R.total<22?`It ran fast (${t1} s)`:R.total>35?`It ran slow (${t1} s)`:`It ran at a good speed (${t1} s)`;
+    const t1=fmtG(R.total),speed=R.choked?'It barely dripped out':R.timer?`It ran for ${t1} s`:R.total<24?`It ran fast (${t1} s)`:R.total>31?`It ran slow (${t1} s)`:`It ran at a good speed (${t1} s)`;
     const extra=uneven?' and spurted unevenly':foam?' and came out pale and foamy':'';
-    const taste=R.choked?'It will taste harsh and bitter.':v==='sour'?(uneven?'It will taste sour and bitter at the same time.':'It will taste sour and thin.'):v==='bitter'?'It will taste bitter and harsh.':flat?'It tastes flat, with little sweetness.':'It tastes sweet and balanced.';
+    const taste=R.choked?'It will taste harsh and bitter.':foam&&!uneven?'It will taste sharp and a bit harsh, with a thin, frothy body.':v==='sour'?(uneven?'It will taste sour and bitter at the same time.':'It will taste sour and thin.'):v==='bitter'?'It will taste bitter and harsh.':flat?'It tastes flat, with little sweetness.':'It tastes sweet and balanced.';
     const k=pick[0];
     $('vsub').textContent='';
     if(!k){h+=`<div class="cause s3"><div class="s3b"><span class="kick">What happened</span><p>${speed}${extra}. ${taste}</p></div><div class="s3b"><span class="kick">Why</span><p>Your grind, dose and beans are all in the right range, so the water pulled out just the right amount of flavour.</p></div><div class="s3b"><span class="kick">What to do next</span><p>Remember these settings. Then tap <b>New challenge</b> to practise something harder.</p></div></div>`}
