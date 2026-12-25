@@ -382,7 +382,7 @@ details p{margin:6px 0 0;color:var(--mute)}
 <div id="mSteam" hidden>
 <div class="cprog" id="mprog2"></div>
 <div class="mstage">
-<div class="jugw"><button type="button" id="mSnd" aria-label="Sound" aria-pressed="true"></button><svg id="jug" viewBox="0 0 320 330" role="img" aria-label="Cut-away milk jug with the steam wand, milk level, foam and a thermometer"></svg></div>
+<div class="jugw"><button type="button" id="mSnd" aria-label="Sound" aria-pressed="true"></button><svg id="jug" viewBox="0 -38 320 368" role="img" aria-label="Cut-away milk jug with the steam wand, milk level, foam and a thermometer"></svg></div>
 <div>
 <div id="mGuide" hidden></div>
 <div class="list mctl" id="mLive"></div>
@@ -1717,11 +1717,11 @@ ${showAim?`<text x="160" y="${fy0-4}" font-size="9.5" font-weight="600" fill="#3
 ${fin?'':(()=>{const [rx,ry]=rotP(tx,ty);return wandSvg(rx+mv.jdx,ry+mv.jdy,run,tip)})()}
 <rect x="300" y="100" width="10" height="200" rx="5" fill="#e8dbcc"/><rect x="296" y="${ty0}" width="18" height="${ty1-ty0}" rx="4" fill="#5d9a52" opacity=".45"/><rect x="300" y="${300-tH}" width="10" height="${tH}" rx="5" fill="${tCol}"/>
 <text x="319" y="92" font-size="9.5" fill="#3f7a37" font-weight="600" font-family="Inter,sans-serif" text-anchor="end">${TR[0]}–${TR[1]}°</text>
-${mv.stage==='ready'||run?`<text x="12" y="322" font-size="10.5" fill="#7a6656" font-family="Inter,sans-serif">Tap the jug to move it</text>`:fin?`<text x="12" y="322" font-size="10.5" fill="#7a6656" font-family="Inter,sans-serif">${A?'':mv.swirls?'Glossy: ready to pour':'Tap the jug on the bench, then swirl'}</text>`:''}`;
+${mv.stage==='ready'||run?``:fin?`<text x="12" y="322" font-size="10.5" fill="#7a6656" font-family="Inter,sans-serif">${A?'':mv.swirls?'Glossy: ready to pour':'Tap the jug on the bench, then swirl'}</text>`:''}`;
   mv.geo={surf,milkTop,foamTop};
 }
 function wandSvg(tx,ty,run,tip){
-  const x0=284,y0=-6,a=Math.atan2(ty-y0,tx-x0),ux=Math.cos(a),uy=Math.sin(a),nx=-uy,ny=ux,L=Math.hypot(tx-x0,ty-y0);
+  const x0=214,y0=-62,a=Math.atan2(ty-y0,tx-x0),ux=Math.cos(a),uy=Math.sin(a),nx=-uy,ny=ux,L=Math.hypot(tx-x0,ty-y0);
   const P=(d,o=0)=>[(x0+ux*d+nx*o).toFixed(1),(y0+uy*d+ny*o).toFixed(1)];
   const g=(id,w,c)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${P(0,w)[0]}" y1="${P(0,w)[1]}" x2="${P(0,-w)[0]}" y2="${P(0,-w)[1]}">${c.map(([o,k])=>`<stop offset="${o}" stop-color="${k}"/>`).join('')}</linearGradient>`;
   const chrome=[[0,'#4e545a'],[.22,'#c9ced3'],[.38,'#ffffff'],[.55,'#9aa1a8'],[.85,'#5d636a'],[1,'#3f444a']];
@@ -1873,15 +1873,16 @@ function mScore(){
   if(ms.milk==='almond'&&co>3)add(1.5,'Almond milk foam is fragile','Pour straight after steaming, and try a barista almond or switch to oat.','Almond milk’s foam breaks down quickly.');
   C.sort((a,b)=>b.s-a.s);
   const bad=C.filter(c=>c.s>=2.5);
-  const tex=co>6?'Bubbly':mv.sep>mv.t*.5||!mv.swirled?'Stiff':cm<.4?'Flat':'Silky';
-  const art=cm<.5?'none':co>6?'bubbly':(tex==='Stiff'||cm>d.hi+.5)?'blob':ms.drink==='capp'?'dome':'heart';
+  // texture and pour must agree with how much foam there is
+  const tex=co>6?'Bubbly':cm>d.hi?'Thick and airy':mv.sep>mv.t*.5||!mv.swirled?'Stiff':cm<.4?'Flat':cm<d.lo?'Thin':'Silky';
+  const art=cm<.5?'none':co>6?'bubbly':cm>d.hi?(ms.drink==='capp'&&cm<d.hi+.6?'dome':'blob'):tex==='Stiff'?'blob':cm<d.lo?'faint':ms.drink==='capp'?'dome':'heart';
   return {C,bad,tex,art,cm,T};
 }
 function artSVG(a){
-  const w={none:'<circle cx="100" cy="100" r="10" fill="#fff8ee" opacity=".7"/>',bubbly:'<path d="M100 150 C60 120 52 88 72 74 C88 63 100 78 100 88 C100 78 112 63 128 74 C148 88 140 120 100 150Z" fill="#fff8ee" opacity=".8"/>'+[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${74+(i*17)%56}" cy="${82+(i*13)%52}" r="${2+i%3}" fill="#b07a46"/>`).join(''),blob:'<ellipse cx="100" cy="104" rx="46" ry="38" fill="#fff8ee"/><ellipse cx="88" cy="94" rx="14" ry="9" fill="#fff" opacity=".7"/>',heart:'<path d="M100 152 C58 122 48 86 70 70 C88 58 100 74 100 86 C100 74 112 58 130 70 C152 86 142 122 100 152Z" fill="#fff8ee"/>',dome:'<circle cx="100" cy="100" r="52" fill="#fff8ee"/><circle cx="100" cy="100" r="52" fill="none" stroke="#c98a4b" stroke-width="6" opacity=".5"/>'}[a];
+  const w={faint:'<g opacity=".45" transform="translate(100 100) scale(.75) translate(-100 -100)"><path d="M100 152 C58 122 48 86 70 70 C88 58 100 74 100 86 C100 74 112 58 130 70 C152 86 142 122 100 152Z" fill="#fff8ee"/></g>',none:'<circle cx="100" cy="100" r="10" fill="#fff8ee" opacity=".7"/>',bubbly:'<path d="M100 150 C60 120 52 88 72 74 C88 63 100 78 100 88 C100 78 112 63 128 74 C148 88 140 120 100 150Z" fill="#fff8ee" opacity=".8"/>'+[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${74+(i*17)%56}" cy="${82+(i*13)%52}" r="${2+i%3}" fill="#b07a46"/>`).join(''),blob:'<ellipse cx="100" cy="104" rx="46" ry="38" fill="#fff8ee"/><ellipse cx="88" cy="94" rx="14" ry="9" fill="#fff" opacity=".7"/>',heart:'<path d="M100 152 C58 122 48 86 70 70 C88 58 100 74 100 86 C100 74 112 58 130 70 C152 86 142 122 100 152Z" fill="#fff8ee"/>',dome:'<circle cx="100" cy="100" r="52" fill="#fff8ee"/><circle cx="100" cy="100" r="52" fill="none" stroke="#c98a4b" stroke-width="6" opacity=".5"/>'}[a];
   return `<svg class="art" viewBox="0 0 200 200" role="img" aria-label="Top view of the poured drink"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#e8dbcc" stroke-width="4"/><circle cx="100" cy="100" r="82" fill="#a8652b"/><circle cx="100" cy="100" r="82" fill="#7a4520" opacity=".35"/>${w}</svg>`;
 }
-const ART_T={none:'No pattern: not enough foam to show on top.',bubbly:'Broken, bubbly pattern: big bubbles in the foam.',blob:'A white blob: the foam was too stiff to flow.',heart:'A clean heart: silky microfoam that flowed into a pattern.',dome:'A smooth white dome: thick, airy cappuccino foam.'};
+const ART_T={faint:'A faint, thin pattern: not enough foam to hold its shape.',none:'No pattern: not enough foam to show on top.',bubbly:'Broken, bubbly pattern: big bubbles in the foam.',blob:'A thick white blob: too much stiff foam to flow into a pattern.',heart:'A clean heart: silky microfoam that flowed into a pattern.',dome:'A smooth white dome: thick, airy cappuccino foam.'};
 function mNext(){
   const m=MK[ms.milk],d=DR[ms.drink],T=mv.peakT,cm=mv.air/25;
   const st={flat:[2,3],latte:[3,5],capp:[6,8]}[ms.drink],tr=m.maxT===60?[55,60]:[60,65];
