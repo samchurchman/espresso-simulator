@@ -62,7 +62,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 <div class="top"><h1 class="logo"><a href="/app/" data-home="home" aria-label="Espresso Coach home" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img class="mark" src="/images/mark-192.png" alt="" width="34" height="34"><span class="wm">Espresso <span>Coach</span></span></a></h1><div class="topR"><button type="button" class="homeBtn" data-home="home" hidden>‹ Home</button><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div></div>
 <nav class="tabs" role="tablist" aria-label="Simulator steps">
 <button role="tab" data-tab="setup" aria-selected="true">Practice</button>
-<button role="tab" data-tab="coach" aria-selected="false">Fix my shot</button>
+<button role="tab" data-tab="coach" aria-selected="false">Fix my coffee</button>
 <button role="tab" data-tab="milk" aria-selected="false">Milk</button>
 <a class="tabl" href="https://espressocoach.app/tools/">Tools</a>
 </nav>
@@ -70,7 +70,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 </header>
 <nav class="bnav" aria-label="Sections">
 <button type="button" data-tab="setup" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 9h1.5a2.5 2.5 0 0 1 0 5H16M4 21h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Practice</span></button>
-<button type="button" data-tab="coach" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fix my shot</span></button>
+<button type="button" data-tab="coach" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fix coffee</span></button>
 <button type="button" data-tab="milk" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h11l-1.5 14h-8zM6 6l-2-2M17 9h1.5a2 2 0 0 1 0 4H16.5M9 2c0 1 1 1.4 1 2.4M13 2c0 1 1 1.4 1 2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Milk</span></button>
 <button type="button" data-tab="learn" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Learn</span></button>
 <a class="bnl" href="https://espressocoach.app/tools/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0-5.2 5.2L4 16a1.9 1.9 0 0 0 2.7 2.7l5.3-5.3a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.3-.4-.4-2.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Tools</span></a>
@@ -110,17 +110,17 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 #wzDots li.done i{background:var(--crema);border-color:var(--crema);color:#fff}
 #wzDots li.now i{background:#3b2416;border-color:#3b2416;color:#fff8f0;box-shadow:0 0 0 4px #a8652b33}
 #wzDots li.now{color:var(--ink)}
-#mprog ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
-#mprog ol::before{content:"";position:absolute;left:10%;right:10%;top:14px;height:3px;border-radius:3px;background:var(--line)}
-#mprog ol::after{content:"";position:absolute;left:10%;top:14px;height:3px;border-radius:3px;background:var(--crema);width:var(--pw,0%);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+#mprog ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+#mprog ol::before{content:"";position:absolute;left:12.5%;right:12.5%;top:14px;height:3px;border-radius:3px;background:var(--line)}
+#mprog ol::after{content:"";position:absolute;left:12.5%;top:14px;height:3px;border-radius:3px;background:var(--crema);width:var(--pw,0%);transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #mprog li{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px/1.2 Inter,sans-serif;color:var(--mute);text-align:center}
 #mprog li i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);border:2px solid var(--line);font:600 13px/1 Sora,sans-serif;font-style:normal;color:var(--mute);transition:.3s}
 #mprog li.done i{background:var(--crema);border-color:var(--crema);color:#fff}
 #mprog li.now i{background:#3b2416;border-color:#3b2416;color:#fff8f0;box-shadow:0 0 0 4px #a8652b33}
 #mprog li.now{color:var(--ink)}
-#mprog2 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
-#mprog2 ol::before{content:"";position:absolute;left:10%;right:10%;top:14px;height:3px;border-radius:3px;background:var(--line)}
-#mprog2 ol::after{content:"";position:absolute;left:10%;top:14px;height:3px;border-radius:3px;background:var(--crema);width:var(--pw,0%);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+#mprog2 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+#mprog2 ol::before{content:"";position:absolute;left:12.5%;right:12.5%;top:14px;height:3px;border-radius:3px;background:var(--line)}
+#mprog2 ol::after{content:"";position:absolute;left:12.5%;top:14px;height:3px;border-radius:3px;background:var(--crema);width:var(--pw,0%);transition:width .5s cubic-bezier(.2,.8,.2,1)}
 #mprog2 li{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px/1.2 Inter,sans-serif;color:var(--mute);text-align:center}
 #mprog2 li i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);border:2px solid var(--line);font:600 13px/1 Sora,sans-serif;font-style:normal;color:var(--mute);transition:.3s}
 #mprog2 li.done i{background:var(--crema);border-color:var(--crema);color:#fff}
@@ -317,6 +317,13 @@ details p{margin:6px 0 0;color:var(--mute)}
 .gc p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:13px;margin-top:8px}
 .mtip{margin:12px 0 0;font-size:15px;color:var(--mute)}
+#mw2 .wopt{padding:12px 10px;min-height:0}#mw2 .wopt b{font-size:19px}
+footer.site{padding:10px 0 14px!important}.fdet summary{justify-content:center;font-size:14px;color:var(--mute);min-height:40px}.fdet summary::after{display:none}
+.bigfix{font:600 21px/1.35 Sora,sans-serif!important;color:var(--ink)!important}
+.remind{background:#fff3c4;border-radius:18px;padding:16px 18px;margin-top:6px}.remind p{margin:4px 0 0;font-size:16px;line-height:1.45}.remind .btn{margin-top:12px;width:100%}
+#wz .norow{position:static!important;box-shadow:none!important}
+details.opt{margin-top:14px}details.opt>summary{font-weight:600;color:var(--crema);min-height:44px}
+#wz .btn[disabled]{opacity:.55}
 .sumh{margin:20px 0 6px;font-weight:600;color:var(--mute);font-size:15px}
 .hm{padding-top:22px}
 .hm .wq{margin-bottom:18px}
@@ -432,7 +439,7 @@ a.gcl:active{transform:scale(.98)}
 <div id="mw2" class="wiz0" hidden>
   <button type="button" class="backShot" data-mback="1">‹ Back</button>
   <h2 class="wq">Which milk?</h2>
-  <p class="wsub">Each one foams a little differently. <button type="button" class="whatB" data-i="m_milkvar">Why the milk matters</button></p>
+  <p class="wsub">Then fill your jug with it, cold from the fridge, to just below the spout. <button type="button" class="whatB" data-i="m_milkvar">Why the milk matters</button></p>
   <div class="wopts">
     <button type="button" class="wopt" data-mm="full"><b>Full cream</b><span>Easiest to foam</span></button>
     <button type="button" class="wopt" data-mm="light"><b>Light</b><span>Foams a lot, drier</span></button>
@@ -440,13 +447,7 @@ a.gcl:active{transform:scale(.98)}
     <button type="button" class="wopt" data-mm="soy"><b>Soy</b><span>Don’t overheat it</span></button>
     <button type="button" class="wopt" data-mm="almond"><b>Almond</b><span>Thin, fragile foam</span></button>
   </div>
-</div>
-<div id="mw3" class="wiz0" hidden>
-  <button type="button" class="backShot" data-mback="2">‹ Back</button>
-  <h2 class="wq">Fill your jug</h2>
-  <p class="wsub">Pour cold milk from the fridge to just below where the spout starts. That leaves room for the foam to grow.</p>
-  <div class="mjug"><svg viewBox="0 0 200 210" width="170" height="180" aria-hidden="true"><path d="M40 200 Q100 212 160 200 L152 40 Q151 32 144 31 L52 28 Q38 26 20 20 Q27 32 34 46 Q44 70 46 98 L40 200 Z" fill="#dfe3e7" stroke="#6d737a" stroke-width="2"/><path d="M52 112 L150 112 L157 196 Q100 206 44 196 L48 112 Z" fill="#fff" stroke="none"/><path d="M152 60 Q190 64 188 100 Q186 136 156 142" fill="none" stroke="#8e959c" stroke-width="9" stroke-linecap="round"/><line x1="30" x2="170" y1="112" y2="112" stroke="#5d9a52" stroke-width="2.5" stroke-dasharray="6 5"/><text x="100" y="105" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#3f7a37">Fill to here</text><path d="M34 46 Q44 70 46 98" fill="none" stroke="#a8652b" stroke-width="2.5"/><text x="8" y="80" font-family="Inter,sans-serif" font-size="10.5" fill="#a8652b" font-weight="600" transform="rotate(-70 18 80)">spout</text></svg></div>
-  <p class="wrec" id="mRec"></p>
+  <p class="wrec" id="mRec" hidden></p>
   <button type="button" class="btn go wbig" id="mGo">Start steaming</button>
   <button type="button" class="wlink" id="mGuideT"></button>
 </div>
@@ -604,10 +605,12 @@ a.gcl:active{transform:scale(.98)}
 
 <footer class="site">
 <div class="wrap">
+<details class="fdet"><summary>About · Privacy · Affiliate disclosure</summary>
 <p><b>Espresso Coach</b> is a free dial-in trainer for home baristas: practise on the simulator, then fix your real shots. <a href="/guides/">Read the espresso guides</a>.</p>
 <p><b>Affiliate disclosure:</b> some links on this site are affiliate links. If you buy through them, Espresso Coach may earn a small commission at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.</p>
 <p><b>Privacy:</b> there are no accounts and no tracking cookies. Your settings are saved only on your own device. Fonts load from Google Fonts.</p>
 <p class="fine">The shot model is simplified to teach cause and effect; real machines and beans vary.</p>
+</details>
 </div>
 </footer>
 <div id="sheet" hidden>
@@ -1579,19 +1582,28 @@ let cMach=null;try{cMach=localStorage.getItem('ec.wmach')}catch(e){}
 if(cMach&&!hasSaved)cs.tampMode=cMach;
 function render(){
   const needMach=step===0&&!cMach&&!hasSaved;
-  const stage=needMach?1:step===0?2:step===1?3:step<4?4:5;
-  $('wzDots').innerHTML='<ol>'+['Machine','Recipe','Time','Taste','Fix'].map((l,i)=>`<li class="${i+1<stage?'done':i+1===stage?'now':''}"><i>${i===4?'✓':i+1}</i><span>${l}</span></li>`).join('')+'</ol>';
+  const stage=needMach?1:step===0?2:step===1?3:step===2?4:5;
+  $('wzDots').innerHTML='<ol>'+['Machine','Shot','Time','Taste','Fix'].map((l,i)=>`<li class="${i+1<stage?'done':i+1===stage?'now':''}"><i>${i===4?'✓':i+1}</i><span>${l}</span></li>`).join('')+'</ol>';
   $('wzDots').style.setProperty('--pw',((stage-1)/4*80)+'%');
   $('wzDots').hidden=false;
   if(needMach){$('wz').innerHTML=`<h2>What kind of machine do you have?</h2><p class="sub">So the questions match your machine.</p><div class="wopts one">${['manual','auto'].map(v=>`<button type="button" class="wopt row" data-ctm="${v}">${document.querySelector('[data-tm="'+v+'"] svg').outerHTML}<div><b>${v==='auto'?'My machine tamps for me':'I tamp by hand'}</b><span>${v==='auto'?'For example, Breville "Impress" models':'You press the coffee down with a tamper'}</span></div></button>`).join('')}</div>`;return}
-  const back=step>0&&step<4?`<button type="button" class="back" data-act="back">← Back</button>`:'';
+  const back=step>0&&step<3?`<button type="button" class="back" data-act="back">← Back</button>`:'';
   let h='';
   if(step===0){
     const ed=editing||!hasSaved;
-    h=`<h2>${hasSaved?'Same recipe as last time?':'Your recipe'}</h2><p class="sub">${hasSaved?'Your beans have aged since then, so the days are updated.':'Set this once. It’s remembered for next time.'}</p>
-    ${ed?'':`<div class="sum"><div class="big">${fmtG(cs.dose).replace('.0','')} g <i>in</i></div><p>${cs.basket==='single'?'Single':'Double'} basket · ${cs.tampMode==='auto'?'auto-tamp':'manual tamp'} · ${cs.stopMode==='timer'?'machine timer':'stop by weight'} · beans ${cs.days} day${cs.days===1?'':'s'} old</p></div>`}
-    ${ed?`<div class="ed"><div class="list"><div class="item"><div class="head"><div class="lab"><span>Basket</span></div></div>${segH('basket',[['single','Single'],['double','Double']])}</div><div class="item"><div class="head"><div class="lab"><span>Tamping</span></div></div>${segH('tampMode',[['manual','Manual'],['auto','Auto-tamp']])}</div><div class="item"><div class="head"><div class="lab"><span>Shot stops</span></div></div>${segH('stopMode',[['weight','By weight'],['timer','Machine timer']])}</div>${stepper('dose','Dose',fmtG(cs.dose),' g')}${stepper('days','Days since roast',cs.days,'')}</div></div><p class="sumh">Your recipe</p><div class="sum"><div class="big">${fmtG(cs.dose).replace('.0','')} g <i>in</i></div><p>${cs.basket==='single'?'Single':'Double'} basket · ${cs.tampMode==='auto'?'auto-tamp':'manual tamp'} · ${cs.stopMode==='timer'?'machine timer':'stop by weight'} · beans ${cs.days} day${cs.days===1?'':'s'} old</p></div><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`
-    :`<div class="row2"><button type="button" class="btn" data-act="edit">Change</button><button type="button" class="btn go" data-act="next">Yes, same</button></div>`}`;
+    const sum=`<div class="sum"><div class="big">${cs.basket==='single'?'Single':'Double'} shot</div><p>${fmtG(cs.dose).replace('.0','')} g of coffee · ${cs.stopMode==='timer'?'machine stops the shot':'you stop the shot'} · beans ${cs.days} day${cs.days===1?'':'s'} old</p></div>`;
+    if(ed){
+      h=`<h2>Your usual shot</h2><p class="sub">Two quick questions. We’ll remember them.</p>
+      <div class="list"><div class="item"><div class="head"><div class="lab"><span>Shot size</span></div></div>${segH('basket',[['single','Single'],['double','Double']])}</div>
+      <div class="item"><div class="head"><div class="lab"><span>Who stops the shot?</span></div></div>${segH('stopMode',[['weight','I do'],['timer','The machine']])}</div></div>
+      <details class="opt"><summary>More details (optional)</summary><div class="list">${stepper('dose','Coffee in the basket',fmtG(cs.dose),' g')}${stepper('days','Days since the roast date',cs.days,'')}</div><p class="sub" style="font-size:14px">Not sure? Leave these as they are.</p></details>
+      <div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`;
+    }else{
+      let lf=null;try{lf=JSON.parse(LS.get('ec.lastfix')||'null')}catch(e){}
+      const remind=lf&&!lf.good&&lf.fix&&Date.now()-lf.at<7*864e5;
+      if(remind){h=`<div class="remind"><span class="kick">Last time</span><p>We suggested: <b>${lf.fix}</b></p><p>Did you make the change? Time your next shot to see if it worked.</p><button type="button" class="btn go" data-act="next">Time my next shot</button></div><p class="sub" style="margin-top:18px">Or check your usual shot first:</p>${sum}<div class="row2 norow"><button type="button" class="btn" data-act="edit">Change my usual shot</button></div>`;}else
+      h=`<h2>Same as last time?</h2><p class="sub">Your beans are a few days older now. We’ve allowed for that.</p>${sum}<div class="row2"><button type="button" class="btn" data-act="edit">Change</button><button type="button" class="btn go" data-act="next">Yes, same</button></div>`;
+    }
   }else if(step===1){
     h=`${back}<h2>Time your shot</h2><p class="sub">Three taps: start, first drops, stop.</p>`;
     if(manual){
@@ -1602,20 +1614,19 @@ function render(){
     }
     if(manual||tState==='done')h+=`<p class="wtip"><b>Now weigh the coffee in your cup.</b> Put the cup on kitchen scales (zeroed first). Aim for about ${tD()*2} g. No scales? Leave it as it is.</p><div class="list" style="margin-top:8px">${stepper('yield','In the cup',cs.yield,' g')}</div><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`;
   }else if(step===2){
-    h=`${back}<h2>How did it taste?</h2><p class="sub">Pick the closest one.</p><div class="tastes">${TASTES.map(([v,t,d])=>`<button type="button" data-taste="${v}" aria-pressed="${cs.taste===v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
-  }else if(step===3){
-    h=`${back}<h2>Anything odd?</h2><p class="sub">Tap anything you noticed, or skip straight on.</p>
+    h=`${back}<h2>How did it taste?</h2><p class="sub">Pick the closest one.</p><div class="tastes">${TASTES.map(([v,t,d])=>`<button type="button" data-taste="${v}" aria-pressed="${cs.taste===v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+    <details class="opt"${Object.values(cs.signs).some(Boolean)||cs.puck!=='unsure'?' open':''}><summary>Noticed anything else? (optional)</summary>
     <div class="blk"><h3>During the shot</h3>${chipsH('signs',SIGNS)}</div>
     <div class="blk"><h3>The puck afterwards</h3>${segH('puck',PUCK)}</div>
-    <details><summary>More details (optional)</summary>${chipsH('habits',cs.tampMode==='auto'?HAB.filter(h=>h[0]!=='wdt'):HAB)}</details>
-    <div class="row2"><button type="button" class="btn go" data-act="diag">Diagnose my shot</button></div>`;
+    <div class="blk"><h3>Before the shot</h3>${chipsH('habits',cs.tampMode==='auto'?HAB.filter(h=>h[0]!=='wdt'):HAB)}</div></details>
+    <div class="row2"><button type="button" class="btn go" data-act="diag" ${cs.taste?'':'disabled'}>${cs.taste?'Show me the fix':'Pick a taste first'}</button></div>`;
   }
   $('wz').innerHTML=h;
 }
 function nextShot(){
   Object.assign(cs,{taste:null,puck:'unsure',signs:{},time:0,firstSec:null,first:'unsure'});
   for(const k of ['changed','purged','flushed'])delete cs.habits[k];
-  tState='ready';TD=null;manual=false;editing=false;step=0;$('cOut').innerHTML='';render();window.scrollTo({top:0,behavior:'smooth'});
+  tState='ready';TD=null;manual=false;editing=false;step=hasSaved?1:0;$('cOut').innerHTML='';render();window.scrollTo({top:0,behavior:'smooth'});
 }
 function gauge(label,val,unit,min,max,lo,hi,show){
   const pc=v=>clamp((v-min)/(max-min),0,1)*100;
@@ -1652,16 +1663,27 @@ function diagnose(){
   if(hb.changed&&!hb.purged)add(1.8,'Old grounds in the grinder','After changing the grind, grind and throw away 1–2 g before the next shot.','Grinders keep some coffee inside, so the first shot after a change is a mix of old and new settings.','lowret');
   C.sort((a,b)=>b.score-a.score);
   const good=cs.taste==='great'&&!C.some(c=>c.score>=3);
-  const tl={sour:'sour',bitter:'bitter',both:'sour and bitter',watery:'watery',flat:'flat',dirty:'dirty',great:'tasty'}[cs.taste];
+  const tl={sour:'sour',bitter:'bitter',both:'sour and bitter',watery:'watery',flat:'flat',dirty:'dirty',great:'great'}[cs.taste];
   const tm=fast&&!slow?'Too fast':slow?'Too slow':'';
   const verdict=drip?'Choked: it only drips':good?'You nailed it':cs.taste==='great'?'Tastes great, but check this':tm?`${tm} and ${tl}`:`Good timing, but ${tl}`;
   const pick=good?[]:C.slice(0,2);
   const wobNote=sg.wobble&&!C.some(c=>/Channelling/.test(c.title)&&c.score>=3)?`<p style="margin:10px 0 0;color:#44403c"><b>About the wobble:</b> a gentle wobble is normal on many home machines, because their pumps vibrate. It only matters if the shot also tastes sour or thin, spurts, or one spout runs faster.</p>`:'';
-  let h=`<div class="res" style="margin-top:26px"><h2>${verdict}</h2><p id="vsub2" style="color:#44403c;margin:8px 0 0">${good?'Write these settings down. This is your recipe for this bag of beans.':'Change one thing at a time, starting with the first.'}</p>${wobNote}`;
-  h+=gauge('Total time',T,' s',0,60,25,30)+gauge('Ratio',ratio,'',1,3.2,1.8,2.2,'1:'+ratio.toFixed(1));
-  pick.forEach((c,i)=>{h+=`<div class="cause${i?' also':''}"><span class="kick">${i?'Also check':'Change this next'}</span><h3>${c.title}</h3><p>${c.fix}</p></div>`});
-  if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(c=>`<p>${c.why}</p>`).join('')}</details>`;
-  h+=`<div class="plan"><h3>Your next shot</h3><ul><li>${tD} g in → about ${tD*2} g out</li>${pick[0]?`<li>${pick[0].fix}</li>`:''}<li>Aim for first drops around 9 s and a total of 25–30 s</li></ul></div><div class="acts"><button type="button" class="btn go" id="nextShot">Start next shot</button></div></div>`;
+  // compare with the last shot, if it was recent
+  let prev=null;try{prev=JSON.parse(LS.get('ec.lastfix')||'null')}catch(e){}
+  if(prev&&Date.now()-prev.at>3*864e5)prev=null;
+  const off=(tt,rr)=>tmr?Math.max(0,1.8-rr,rr-2.2)*10:Math.max(0,25-tt,tt-30);
+  let cmp='';
+  if(prev&&!drip){const a=off(prev.T,prev.ratio),b=off(T,ratio);const was=tmr?'1:'+prev.ratio.toFixed(1):prev.T+' s',now=tmr?'1:'+ratio.toFixed(1):T+' s';
+    const crossed=!tmr&&((prev.T<25&&T>30)||(prev.T>30&&T<25));
+    cmp=b===0&&a>0?`<b>Spot on!</b> ${was} → ${now}. `:crossed?`<b>Went a bit too far</b> (${was} → ${now}). Go back about halfway. `:b<a?`<b>Better than last time</b> (${was} → ${now}). `:b>a?`<b>Further off than last time</b> (${was} → ${now}). `:''}
+  const happened=`${cmp}${drip?'It only dripped out':tmr?`Ratio 1:${ratio.toFixed(1)} (aim 1:2)`:`${T} s, ${y} g in the cup (aim 25–30 s, about ${tD*2} g)`}. It tasted ${tl}.`;
+  const top=pick[0];
+  let h=`<div class="res" style="margin-top:22px"><h2>${verdict}</h2>${wobNote}`;
+  h+=`<div class="cause s3"><div class="s3b"><span class="kick">What happened</span><p>${happened}</p></div>`;
+  h+=top?`<div class="s3b"><span class="kick">Why</span><p>${top.why}</p></div><div class="s3b"><span class="kick">Do this next</span><p class="bigfix">${top.fix}</p></div></div>`:`<div class="s3b"><span class="kick">Do this next</span><p class="bigfix">Keep these settings. This is your recipe for this bag of beans.</p></div></div>`;
+  h+=`<div class="acts"><button type="button" class="btn go" id="nextShot">${top?'I’ve made the change. Time my next shot':'Time another shot'}</button></div>`;
+  h+=`<details class="opt"><summary>See more</summary>${gauge('Total time',T,' s',0,60,25,30)+gauge('Ratio',ratio,'',1,3.2,1.8,2.2,'1:'+ratio.toFixed(1))}${pick[1]?`<div class="cause also"><span class="kick">Also check</span><h3>${pick[1].title}</h3><p>${pick[1].fix}</p></div>`:''}<div class="plan"><h3>Aim for</h3><ul><li>${tD} g in → about ${tD*2} g out</li><li>First drops around 9 s, a total of 25–30 s</li></ul></div></details></div>`;
+  try{LS.set('ec.lastfix',JSON.stringify({at:Date.now(),T,ratio,taste:cs.taste,fix:top?top.fix:'',good:!top}))}catch(e){}
   const g=[...new Set(pick.map(c=>c.gear))];for(const x of cs.tampMode==='auto'?['scale','beans']:['scale','wdt'])if(g.length<2&&!g.includes(x))g.push(x);
   if(!good)h+=`<div class="card" style="margin-top:14px"><h3>Tools that would help</h3><div class="gl">${gearCards(g.slice(0,3))}</div><p class="note">${AMZNOTE}</p></div>`;
   saveCoach();step=4;render();$('cOut').innerHTML=h;window.scrollTo({top:0,behavior:'smooth'});
@@ -1683,10 +1705,10 @@ $('p-coach').addEventListener('click',e=>{
     else if(k==='drip'){clearInterval(tmr);tState='ready';cs.signs.drip=true;cs.time=45;cs.first='late';cs.yield=Math.max(5,Math.round(cs.dose*.6));step=2}
     else if(k==='diag'){diagnose();return}
     render();window.scrollTo({top:0});return}
-  const ts=t.closest('[data-taste]');if(ts){cs.taste=ts.dataset.taste;step=3;render();window.scrollTo({top:0});return}
-  const s=t.closest('[data-cs]');if(s){cs[s.dataset.cs]=s.dataset.v;if(s.dataset.cs==='basket'){cs.dose=tD();cs.yield=tD()*2}render();return}
+  const ts=t.closest('[data-taste]');if(ts){cs.taste=ts.dataset.taste;document.querySelectorAll('#wz [data-taste]').forEach(b=>b.setAttribute('aria-pressed',b===ts));const d=document.querySelector('#wz [data-act=diag]');if(d){d.disabled=false;d.textContent='Show me the fix'}return}
+  const s=t.closest('[data-cs]');if(s){cs[s.dataset.cs]=s.dataset.v;if(s.dataset.cs==='basket'){cs.dose=tD();cs.yield=tD()*2}const op=document.querySelector('#wz details.opt')?.open;render();if(op)document.querySelector('#wz details.opt').open=true;return}
   const c=t.closest('[data-cc]');if(c){const o=cs[c.dataset.cc];o[c.dataset.v]=!o[c.dataset.v];c.setAttribute('aria-pressed',!!o[c.dataset.v]);return}
-  const b=t.closest('[data-ck]');if(b){const k=b.dataset.ck,[mn,mx,stp]=CR[k];cs[k]=Math.round(clamp((cs[k]||(k==='time'?25:0))+stp*b.dataset.d,mn,mx)*10)/10;if(k==='dose')cs.yield=Math.round(cs.dose*2);render()}
+  const b=t.closest('[data-ck]');if(b){const k=b.dataset.ck,[mn,mx,stp]=CR[k];cs[k]=Math.round(clamp((cs[k]||(k==='time'?25:0))+stp*b.dataset.d,mn,mx)*10)/10;if(k==='dose')cs.yield=Math.round(cs.dose*2);const op=document.querySelector('#wz details.opt')?.open;render();if(op){const d=document.querySelector('#wz details.opt');if(d)d.open=true}}
 });
 render();
 sync();
@@ -1714,15 +1736,15 @@ const MSH={
   m_tip:['Tip depth','<ul class="shl"><li><b>Just under the surface:</b> sucks in air with a gentle “tss-tss” chirp. This is stretching. Do it only while the jug still feels cool.</li><li><b>Deeper:</b> no air goes in. The milk just spins and heats, breaking big bubbles into silky microfoam. <b>Listen:</b> the rumble gets louder as it heats, then suddenly drops deeper when it’s nearly hot enough.</li><li><b>Too high:</b> splutters and blows big bubbles.</li></ul>'],
   m_pos:['Wand position','<p><b>How:</b> keep the wand still and move the jug. Hold the jug by the handle, slide it so the steam tip sits about halfway between the middle and the side of the jug, and tilt the jug slightly towards you.</p><p><b>Why:</b> the steam then pushes the milk round in a whirlpool. The spin folds the foam into the milk so it stays glossy and pourable. With the tip in the centre, the milk just churns and the foam sits on top, stiff and separate.</p>']
 };
-function mProg(el,stage){const L=['Drink','Milk','Jug','Steam','Pour'];$(el).innerHTML='<ol>'+L.map((l,i)=>`<li class="${i+1<stage?'done':i+1===stage?'now':''}"><i>${i===4&&stage>5?'✓':i+1}</i><span>${l}</span></li>`).join('')+'</ol>';$(el).style.setProperty('--pw',(Math.min(stage,5)-1)/4*80+'%')}
+function mProg(el,stage){const L=['Drink','Milk','Steam','Pour'];stage=stage>=4?stage-1:stage;$(el).innerHTML='<ol>'+L.map((l,i)=>`<li class="${i+1<stage?'done':i+1===stage?'now':''}"><i>${i===3&&stage>4?'✓':i+1}</i><span>${l}</span></li>`).join('')+'</ol>';$(el).style.setProperty('--pw',(Math.min(stage,4)-1)/3*75+'%')}
 let atI=0;function atShow(n){const c=document.querySelectorAll('.atc');atI=Math.max(0,Math.min(c.length-1,n));c.forEach((x,k)=>x.hidden=k!==atI);document.querySelectorAll('.atdots i').forEach((x,k)=>x.classList.toggle('on',k===atI));const b=document.querySelector('[data-atgo="-1"]'),f=document.querySelector('[data-atgo="1"]');b.style.visibility=atI?'visible':'hidden';f.textContent=atI===c.length-1?'Start again':'Next tip ›';}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-atgo]');if(!g)return;const c=document.querySelectorAll('.atc').length;let n=atI+(+g.dataset.atgo);if(+g.dataset.atgo>0&&atI===c-1)n=0;atShow(n)});
 let mStep=1;
 function mWiz(n){if(n===1&&!LS.get('ec.mmach'))n=0;if(n===1&&LS.get('ec.mmach')==='auto')n=-1;mStep=n;
   $('mw0').hidden=n!==0;$('mAuto').hidden=n!==-1;if(n===-1)atShow(0);$('mprog').hidden=n<1;
-  ['mw1','mw2','mw3'].forEach((id,i)=>$(id).hidden=i+1!==n);if(n<1){window.scrollTo({top:0});return}mProg('mprog',n);
+  ['mw1','mw2'].forEach((id,i)=>$(id).hidden=i+1!==n);if(n<1){window.scrollTo({top:0});return}mProg('mprog',n);
   document.querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===ms.drink&&n>1));
-  document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===ms.milk&&n>2));
+  document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===ms.milk));
   $('mRec').textContent=`${DR[ms.drink].n} · ${MK[ms.milk].n} milk`;
   $('mGuideT').textContent=ms.guide==='on'?'Turn off the step-by-step guide':'Turn on the step-by-step guide';window.scrollTo({top:0})}
 function mSetRender(){ms.fill='ok';ms.start='cold';mWiz(mStep);return;
@@ -2065,10 +2087,10 @@ $('p-milk').addEventListener('click',e=>{
   const t=e.target;
   const i=t.closest('.info,[data-i]');if(i){openSheet(i.dataset.i);return}
   const md=t.closest('[data-md]');if(md){ms.drink=md.dataset.md;md.setAttribute('aria-pressed',true);setTimeout(()=>mWiz(2),200);return}
-  const mm=t.closest('[data-mm]');if(mm){ms.milk=mm.dataset.mm;mm.setAttribute('aria-pressed',true);setTimeout(()=>mWiz(3),200);return}
+  const mm=t.closest('[data-mm]');if(mm){ms.milk=mm.dataset.mm;document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b===mm));return}
   const mb=t.closest('[data-mback]');if(mb){mWiz(+mb.dataset.mback);return}
   const mm0=t.closest('[data-mmach]');if(mm0){const v=mm0.dataset.mmach;if(v==='ask'){LS.set('ec.mmach','');mWiz(0)}else{LS.set('ec.mmach',v);mWiz(v==='auto'?-1:1)}return}
-  if(t.closest('#mGuideT')){ms.guide=ms.guide==='on'?'off':'on';LS.set('ec.mguide',ms.guide);mWiz(3);return}
+  if(t.closest('#mGuideT')){ms.guide=ms.guide==='on'?'off':'on';LS.set('ec.mguide',ms.guide);mWiz(2);return}
   const k=t.closest('[data-mk]');if(k){ms[k.dataset.mk]=k.dataset.v;if(k.dataset.mk==='guide')LS.set('ec.mguide',k.dataset.v);mSetRender();return}
   const l=t.closest('[data-ml]');if(l&&mv){mv[l.dataset.ml]=l.dataset.v;mLiveRender();if(mv.stage!=='run')mDraw();return}
   const a=t.closest('[data-ma]');if(!a)return;
