@@ -495,6 +495,11 @@ a.gcl:active{transform:scale(.98)}
 .tpulse{animation:tpulse .5s}
 @keyframes tpulse{0%,100%{transform:scale(1)}40%{transform:scale(1.06)}}
 #tinfo{min-height:48px}
+.tbtn.tdone{width:min(150px,40vw)}.tbtn.tdone b{font-size:34px}.tbtn.tdone span{font-size:13px}
+.timer:has(.tdone){margin:6px 0 0}
+.timer:has(.tdone)+#tinfo{min-height:0;margin:8px 0 0}
+.timer:has(.tdone)~div .link{margin:2px 0 0;padding:6px}
+.wtip{margin:14px 0 0;font-size:16px;line-height:1.45;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .tinfo{text-align:center;color:var(--mute);min-height:1.5em}
 .tinfo b{color:var(--ink)}
 .link{background:none;border:0;color:var(--crema);font-weight:600;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px}
@@ -1557,8 +1562,8 @@ const chipsH=(k,opts)=>`<div class="chips">${opts.map(([v,l])=>`<button type="bu
 let T0=0,TD=null,tState='ready',tmr=null;
 function timerHTML(){
   const now=tState==='run'?(performance.now()-T0)/1000:cs.time;
-  const lab=tState==='ready'?'Tap as you start the shot':tState==='run'?(TD===null?'Tap when coffee starts dripping':'Tap when the coffee stops'):'Shot timed';
-  return `<button type="button" class="tbtn ${tState==='run'?'run':''} ${TD!==null&&tState==='run'?'drops':''}" id="tbtn"><b id="tsec">${tState==='ready'?'Start':fmtG(now)+' s'}</b><span>${lab}</span></button>`;
+  const lab0=0;const lab=tState==='ready'?'Tap as you start the shot':tState==='run'?(TD===null?'Tap when coffee starts dripping':'Tap when the coffee stops'):'Shot timed';
+  return `<button type="button" class="tbtn ${tState==='done'?'tdone':''} ${tState==='run'?'run':''} ${TD!==null&&tState==='run'?'drops':''}" id="tbtn"><b id="tsec">${tState==='ready'?'Start':fmtG(now)+' s'}</b><span>${lab}</span></button>`;
 }
 let tWarn=false;
 function tinfo(){return tState==='done'?`First drops at <b>${cs.firstSec===null?'not marked':fmtG(cs.firstSec)+' s'}</b> · total <b>${fmtG(cs.time)} s</b>`:TD!==null?(tWarn?`<span class="twarn"><b>It’s meant to keep counting.</b><br>Wait until the coffee stops pouring, then tap.</span>`:`Coffee started at <b>${fmtG(TD)} s</b>. Let it keep counting until the coffee stops.`):tState==='run'?'Counting. Tap again when coffee starts dripping.':''}
@@ -1595,7 +1600,7 @@ function render(){
       h+=`<div class="timer">${timerHTML()}</div><p class="tinfo" id="tinfo">${tinfo()}</p>`;
       h+=tState==='done'?`<div style="text-align:center"><button type="button" class="link" data-act="redo">Redo timer</button></div>`:`<div style="text-align:center"><button type="button" class="link" data-act="manual">I already know my time</button></div>`;
     }
-    if(manual||tState==='done')h+=`<div class="list" style="margin-top:16px">${stepper('yield','In the cup',cs.yield,' g')}</div><p class="sub" style="font-size:14px">Weigh it if you can. Target is about ${tD()*2} g.</p><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`;
+    if(manual||tState==='done')h+=`<p class="wtip"><b>Now weigh the coffee in your cup.</b> Put the cup on kitchen scales (zeroed first). Aim for about ${tD()*2} g. No scales? Leave it as it is.</p><div class="list" style="margin-top:8px">${stepper('yield','In the cup',cs.yield,' g')}</div><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`;
   }else if(step===2){
     h=`${back}<h2>How did it taste?</h2><p class="sub">Pick the closest one.</p><div class="tastes">${TASTES.map(([v,t,d])=>`<button type="button" data-taste="${v}" aria-pressed="${cs.taste===v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
   }else if(step===3){
