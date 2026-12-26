@@ -57,6 +57,47 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
   .wsub{margin-bottom:10px}
   .wopt.row{padding:14px 16px}
 }
+
+/* compact layout on phones: key info on one screen */
+@media(max-width:760px){
+  .top{padding:6px 0 4px!important}
+  .top h1{font-size:19px}.top h1 img,.top .mark{width:34px;height:34px}
+  .homeBtn,.learnBtn{min-height:34px;padding:0 13px;font-size:14px}
+  #wprog,#wzDots,#mprog,#mprog2{margin:4px 0 6px!important}
+  #wprog li i,#wzDots li i,#mprog li i,#mprog2 li i{width:24px;height:24px;font-size:11px}
+  #wprog li,#wzDots li,#mprog li,#mprog2 li{gap:3px;font-size:10.5px}
+  #wprog ol::before,#wprog ol::after,#wzDots ol::before,#wzDots ol::after,#mprog ol::before,#mprog ol::after,#mprog2 ol::before,#mprog2 ol::after{top:11px}
+  .wq,#wz h2{font-size:clamp(24px,7vw,30px)!important;line-height:1.15;margin:4px 0 4px}
+  .wsub,#wz .sub{font-size:15.5px;margin:0 0 10px}
+  .back,.backShot{min-height:32px;margin:0}
+  .tastes{grid-template-columns:1fr 1fr!important;gap:8px}
+  .tastes button{padding:10px 12px;min-height:0}
+  .tastes button b{font-size:16px}.tastes button span{font-size:13.5px}
+  .tastes button[data-taste=great]{grid-column:1/-1}
+  #verdict,.res h2{font-size:26px!important;line-height:1.15}
+  .meter{margin:12px 0 6px}
+  .s3b{padding:10px 0}.s3b p{font-size:15px}
+  .bigfix{font-size:19px!important}
+  #scene{max-height:max(240px,calc(100dvh - 500px))!important}
+  #mw2 .wopts{grid-template-columns:repeat(3,1fr)}
+  #mw2 .wopt{padding:10px 6px}#mw2 .wopt b{font-size:16px}#mw2 .wopt span{font-size:12.5px}
+  .wopt.row{padding:12px 14px}
+  .wopt.row svg{width:44px;height:44px}
+  .timer:has(.tdone) .tbtn{width:min(150px,40vw)}.tbtn.tdone b{font-size:30px;white-space:nowrap}
+  #moreCue{display:none!important}
+  #p-result .res,#mResult .res,#p-coach .res{padding:14px 16px!important}
+  #verdict,.res h2{font-size:24px!important}
+  #p-result .meter,#p-result .ml{display:none}
+  #p-result .wfull{display:none}
+  #p-result .back,#p-result #backShot{min-height:28px}
+  .s3b{padding:8px 0}.s3b .kick{margin-bottom:3px}
+  #wprog .wleft,#wleft{margin:0}
+  .timer:has(.tdone) .tbtn{width:min(132px,36vw)!important}.tbtn.tdone b{font-size:27px!important}
+  .timer:has(.tdone)~div .link{padding:2px 6px!important}
+  .wtip{padding:9px 12px;font-size:15px;margin-top:8px}
+  .link.inl{display:inline;padding:0;margin:0;min-height:0}
+}
+@media(max-width:760px){.jugw svg#jug{max-height:34vh;width:auto;max-width:100%;display:block;margin:0 auto}}
 </style>
 <div class="wrap">
 <div class="top"><h1 class="logo"><a href="/app/" data-home="home" aria-label="Espresso Coach home" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img class="mark" src="/images/mark-192.png" alt="" width="34" height="34"><span class="wm">Espresso <span>Coach</span></span></a></h1><div class="topR"><button type="button" class="homeBtn" data-home="home" hidden>‹ Home</button><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div></div>
@@ -439,7 +480,7 @@ a.gcl:active{transform:scale(.98)}
 <div id="mw2" class="wiz0" hidden>
   <button type="button" class="backShot" data-mback="1">‹ Back</button>
   <h2 class="wq">Which milk?</h2>
-  <p class="wsub">Then fill your jug with it, cold from the fridge, to just below the spout. <button type="button" class="whatB" data-i="m_milkvar">Why the milk matters</button></p>
+  <p class="wsub">Fill the jug with it, cold, to just below the spout. <button type="button" class="whatB" data-i="m_milkvar">Why it matters</button></p>
   <div class="wopts">
     <button type="button" class="wopt" data-mm="full"><b>Full cream</b><span>Easiest to foam</span></button>
     <button type="button" class="wopt" data-mm="light"><b>Light</b><span>Foams a lot, drier</span></button>
@@ -1249,7 +1290,7 @@ function result(R){
       const s1=f.replace(/,? ?then pull again\.?$/i,'.').replace(/ and pull again\.?$/i,'.');
       h+=`<div class="cause s3">
         <div class="s3b"><span class="kick">What happened</span><p>${speed}${extra}. ${taste}</p></div>
-        <div class="s3b"><span class="kick">Why</span><p><b>${t}.</b> ${why}</p></div>
+        <div class="s3b"><span class="kick">Why</span><p><b>${t}.</b> <span class="wfull">${why.split(/(?<=\.)\s/)[0]}</span></p></div>
         <div class="s3b"><span class="kick">What to do next</span><p>${s1}</p>${k==='dist'?`<button type="button" class="pic" data-i="x_wdt">${WDT_SVG}</button>`:''}${HELP[k]?`<div class="whatR"><button type="button" class="whatB" data-i="${HELP[k][0]}">${HELP[k][1]}</button>${k==='dist'?'<button type="button" class="whatB" data-i="x_nowdt">No WDT tool?</button>':''}</div>`:''}<p class="s3then">${ui?'Tap <b>Next shot</b> to make the change.':'Then pull another shot.'}</p></div>
       </div>`}
   }else
@@ -1552,7 +1593,7 @@ let step=0,editing=false,manual=false,hasSaved=false;
 const KEY='dialin.coach.v1';
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){hasSaved=true;Object.assign(cs,{basket:v.basket,dose:v.dose,yield:v.dose*2,tampMode:v.tampMode||'manual',stopMode:v.stopMode||'weight'});cs.days=Math.min(90,v.days+Math.max(0,Math.floor((Date.now()-v.at)/864e5)));cs.habits={wdt:!!v.wdt,cleaned:!!v.cleaned}}}catch(e){}
 function saveCoach(){try{localStorage.setItem(KEY,JSON.stringify({basket:cs.basket,dose:cs.dose,tampMode:cs.tampMode,stopMode:cs.stopMode,days:cs.days,at:Date.now(),wdt:!!cs.habits.wdt,cleaned:!!cs.habits.cleaned}));hasSaved=true}catch(e){}}
-const TASTES=[['sour','Sour','Sharp and tangy, like lemon. Makes your mouth pucker.'],['bitter','Bitter','Harsh and burnt, like very dark chocolate. Leaves your mouth dry.'],['both','Sour and bitter','Sharp at first, then harsh and drying.'],['watery','Thin, watery','Weak and light, like it’s missing body.'],['flat','Flat, dull','Not much flavour or aroma at all.'],['dirty','Dirty, muddy','Ashy, stale or muddy, like old coffee.'],['great','Great','Sweet, smooth and rich. You’d happily drink it again.']];
+const TASTES=[['sour','Sour','Sharp, like lemon'],['bitter','Bitter','Harsh and dry'],['both','Sour and bitter','Sharp, then harsh'],['watery','Watery','Weak, thin'],['flat','Flat','Little flavour'],['dirty','Muddy','Ashy or stale'],['great','Great','Sweet and smooth']];
 const SIGNS=[['drip','Only drips out'],['spurt','Spurting or spraying'],['pale','Turned pale early'],['bubbles','Big foamy bubbles'],['uneven','One spout faster'],['wobble','Stream wobbled a lot']];
 const PUCK=[['firm','Firm, flat'],['soupy','Wet, soupy'],['holes','Holes or cracks'],['unsure','Didn’t check']];
 const HAB=[['wdt','I used a WDT tool'],['changed','I changed the grind since last shot'],['purged','I purged the grinder'],['flushed','I flushed the group head first'],['cleaned','Machine cleaned this week']];
@@ -1569,7 +1610,7 @@ function timerHTML(){
   return `<button type="button" class="tbtn ${tState==='done'?'tdone':''} ${tState==='run'?'run':''} ${TD!==null&&tState==='run'?'drops':''}" id="tbtn"><b id="tsec">${tState==='ready'?'Start':fmtG(now)+' s'}</b><span>${lab}</span></button>`;
 }
 let tWarn=false;
-function tinfo(){return tState==='done'?`First drops at <b>${cs.firstSec===null?'not marked':fmtG(cs.firstSec)+' s'}</b> · total <b>${fmtG(cs.time)} s</b>`:TD!==null?(tWarn?`<span class="twarn"><b>It’s meant to keep counting.</b><br>Wait until the coffee stops pouring, then tap.</span>`:`Coffee started at <b>${fmtG(TD)} s</b>. Let it keep counting until the coffee stops.`):tState==='run'?'Counting. Tap again when coffee starts dripping.':''}
+function tinfo(){return tState==='done'?`First drops <b>${cs.firstSec===null?'not marked':fmtG(cs.firstSec)+' s'}</b> · total <b>${fmtG(cs.time)} s</b> · <button type="button" class="link inl" data-act="redo">Redo</button>`:TD!==null?(tWarn?`<span class="twarn"><b>It’s meant to keep counting.</b><br>Wait until the coffee stops pouring, then tap.</span>`:`Coffee started at <b>${fmtG(TD)} s</b>. Let it keep counting until the coffee stops.`):tState==='run'?'Counting. Tap again when coffee starts dripping.':''}
 function tap(){
   const t=(performance.now()-T0)/1000;
   if(tState==='ready'){T0=performance.now();TD=null;tState='run';tmr=setInterval(()=>{const e=$('tsec');if(e)e.textContent=fmtG((performance.now()-T0)/1000)+' s'},100)}
@@ -1605,14 +1646,14 @@ function render(){
       h=`<h2>Same as last time?</h2><p class="sub">Your beans are a few days older now. We’ve allowed for that.</p>${sum}<div class="row2"><button type="button" class="btn" data-act="edit">Change</button><button type="button" class="btn go" data-act="next">Yes, same</button></div>`;
     }
   }else if(step===1){
-    h=`${back}<h2>Time your shot</h2><p class="sub">Three taps: start, first drops, stop.</p>`;
+    h=`${back}<h2>Time your shot</h2>${tState==='done'&&!manual?'':'<p class="sub">Three taps: start, first drops, stop.</p>'}`;
     if(manual){
       h+=`<div class="list" style="margin-top:16px">${stepper('time','Total time',cs.time||25,' s')}<div class="item"><div class="head"><div class="lab"><span>First drops appeared</span></div></div>${segH('first',FIRST)}</div></div><button type="button" class="link" data-act="usetimer">Use the timer instead</button>`;
     }else{
       h+=`<div class="timer">${timerHTML()}</div><p class="tinfo" id="tinfo">${tinfo()}</p>`;
-      h+=tState==='done'?`<div style="text-align:center"><button type="button" class="link" data-act="redo">Redo timer</button></div>`:`<div style="text-align:center"><button type="button" class="link" data-act="manual">I already know my time</button></div>`;
+      h+=tState==='done'?'':`<div style="text-align:center"><button type="button" class="link" data-act="manual">I already know my time</button></div>`;
     }
-    if(manual||tState==='done')h+=`<p class="wtip"><b>Now weigh the coffee in your cup.</b> Put the cup on kitchen scales (zeroed first). Aim for about ${tD()*2} g. No scales? Leave it as it is.</p><div class="list" style="margin-top:8px">${stepper('yield','In the cup',cs.yield,' g')}</div><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`;
+    if(manual||tState==='done')h+=`<p class="wtip"><b>Weigh the coffee in your cup</b> on kitchen scales. Aim for about ${tD()*2} g. No scales? Skip it.</p><div class="list" style="margin-top:8px">${stepper('yield','In the cup',cs.yield,' g')}</div><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`;
   }else if(step===2){
     h=`${back}<h2>How did it taste?</h2><p class="sub">Pick the closest one.</p><div class="tastes">${TASTES.map(([v,t,d])=>`<button type="button" data-taste="${v}" aria-pressed="${cs.taste===v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
     <details class="opt"${Object.values(cs.signs).some(Boolean)||cs.puck!=='unsure'?' open':''}><summary>Noticed anything else? (optional)</summary>
@@ -1680,7 +1721,7 @@ function diagnose(){
   const top=pick[0];
   let h=`<div class="res" style="margin-top:22px"><h2>${verdict}</h2>${wobNote}`;
   h+=`<div class="cause s3"><div class="s3b"><span class="kick">What happened</span><p>${happened}</p></div>`;
-  h+=top?`<div class="s3b"><span class="kick">Why</span><p>${top.why}</p></div><div class="s3b"><span class="kick">Do this next</span><p class="bigfix">${top.fix}</p></div></div>`:`<div class="s3b"><span class="kick">Do this next</span><p class="bigfix">Keep these settings. This is your recipe for this bag of beans.</p></div></div>`;
+  h+=top?`<div class="s3b"><span class="kick">Why</span><p>${top.why.split(/(?<=\.)\s/)[0]}</p></div><div class="s3b"><span class="kick">Do this next</span><p class="bigfix">${top.fix}</p></div></div>`:`<div class="s3b"><span class="kick">Do this next</span><p class="bigfix">Keep these settings. This is your recipe for this bag of beans.</p></div></div>`;
   h+=`<div class="acts"><button type="button" class="btn go" id="nextShot">${top?'I’ve made the change. Time my next shot':'Time another shot'}</button></div>`;
   h+=`<details class="opt"><summary>See more</summary>${gauge('Total time',T,' s',0,60,25,30)+gauge('Ratio',ratio,'',1,3.2,1.8,2.2,'1:'+ratio.toFixed(1))}${pick[1]?`<div class="cause also"><span class="kick">Also check</span><h3>${pick[1].title}</h3><p>${pick[1].fix}</p></div>`:''}<div class="plan"><h3>Aim for</h3><ul><li>${tD} g in → about ${tD*2} g out</li><li>First drops around 9 s, a total of 25–30 s</li></ul></div></details></div>`;
   try{LS.set('ec.lastfix',JSON.stringify({at:Date.now(),T,ratio,taste:cs.taste,fix:top?top.fix:'',good:!top}))}catch(e){}
