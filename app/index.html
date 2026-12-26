@@ -45,6 +45,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .tabs{display:flex;gap:6px;padding:12px 0;overflow-x:auto}
 .tabs button{flex:1 1 0;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:600;font-size:15px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabl{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font-weight:600;font-size:15px;text-decoration:none}
 </style>
 <div class="wrap">
 <div class="top"><h1 class="logo"><a href="/?home=1" aria-label="Espresso Coach home" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img class="mark" src="/images/mark-192.png" alt="" width="34" height="34"><span class="wm">Espresso <span>Coach</span></span></a></h1><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div>
@@ -52,6 +53,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 <button role="tab" data-tab="setup" aria-selected="true">Practice</button>
 <button role="tab" data-tab="coach" aria-selected="false">Fix my shot</button>
 <button role="tab" data-tab="milk" aria-selected="false">Milk</button>
+<a class="tabl" href="https://espressocoach.app/tools/">Tools</a>
 </nav>
 </div>
 </header>
@@ -60,6 +62,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 <button type="button" data-tab="coach" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fix my shot</span></button>
 <button type="button" data-tab="milk" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h11l-1.5 14h-8zM6 6l-2-2M17 9h1.5a2 2 0 0 1 0 4H16.5M9 2c0 1 1 1.4 1 2.4M13 2c0 1 1 1.4 1 2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Milk</span></button>
 <button type="button" data-tab="learn" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Learn</span></button>
+<a class="bnl" href="https://espressocoach.app/tools/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0-5.2 5.2L4 16a1.9 1.9 0 0 0 2.7 2.7l5.3-5.3a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.3-.4-.4-2.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Tools</span></a>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -609,7 +612,9 @@ header{padding-top:env(safe-area-inset-top)}
   .top h1{font-size:18px}
   .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#1a100bf2;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
   .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;background:none;border:0;color:var(--mute);font-size:12px;font-weight:600}
+  .bnav button,.bnav .bnl{white-space:nowrap;font-size:11.5px;justify-content:center;min-width:0}
   .bnav svg{width:24px;height:24px}
+  .bnav .bnl{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--mute);font-size:12px;font-weight:600;text-decoration:none}
   .bnav button[aria-selected=true]{color:var(--crema)}
   body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   .dock{bottom:calc(66px + env(safe-area-inset-bottom));padding-bottom:10px}
