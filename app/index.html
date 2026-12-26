@@ -482,9 +482,18 @@ a.gcl:active{transform:scale(.98)}
 .pucks h3{font-size:18px}
 #p-learn h2{margin-top:32px}
 #p-learn h2:first-child{margin-top:8px}
+.ltopic>h2:nth-child(2){margin-top:12px}
+.ltops{display:grid;gap:10px;margin-top:16px}
+.ltb{display:block;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 44px 16px 18px;color:inherit;text-decoration:none;cursor:pointer;position:relative;font:inherit;transition:transform .15s,box-shadow .15s}
+.ltb::after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--crema)}
+.ltb:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(60,35,20,.1)}
+.ltb:active{transform:scale(.98)}
+.ltb b{display:block;font:600 18px/1.3 Sora,sans-serif}
+.ltb span{display:block;color:var(--mute);font-size:15px;margin-top:3px}
 </style>
 <div class="wrap">
-<p class="gl3"><a href="/guides/">More espresso guides: sour, bitter, bean freshness, ratios and more →</a></p>
+<div id="lMenu"><h2>Learn</h2><p class="lead">Pick a topic.</p><div class="ltops"><button type="button" class="ltb" data-lt="chan"><b>Sour and bitter at once</b><span>Channelling: why it happens and how to stop it</span></button><button type="button" class="ltb" data-lt="milk"><b>Choosing your milk</b><span>Why brands differ, and non-homogenised milk</span></button><button type="button" class="ltb" data-lt="clean"><b>Keep your machine clean</b><span>Simple habits for better-tasting coffee</span></button><a class="ltb" href="/guides/"><b>More guides</b><span>Sour, bitter, bean freshness, ratios and more</span></a></div></div>
+<div class="ltopic" id="lt-chan" hidden><button type="button" class="backShot" data-lt="">‹ All topics</button>
 <h2>What is channelling?</h2>
 <p class="lead">Water is lazy. If the coffee has a loose spot, a crack or a thin edge, the water rushes through that one path instead of soaking through the whole puck.</p>
 <p class="lead">Coffee along the channel is over-extracted (bitter) and the rest is barely touched (sour), so the shot tastes both at once.</p>
@@ -496,14 +505,19 @@ a.gcl:active{transform:scale(.98)}
 <h2>How to stop it</h2>
 <div class="steps" id="fixes"></div>
 <div class="acts"><button class="btn go" data-go="setup">Try it in the simulator</button></div>
+</div>
+<div class="ltopic" id="lt-milk" hidden><button type="button" class="backShot" data-lt="">‹ All topics</button>
 <h2>Milk makes a big difference</h2>
 <p class="lead">Milk varies a lot between brands. If yours won’t go silky, try another before blaming your technique.</p>
 <div class="steps"><div><b>Try non-homogenised</b><p>Cream-on-top milk tastes creamier and sweeter, and many specialty cafés use it for its glossy foam. Shake the bottle well first.</p></div><div><b>Full cream is easiest</b><p>The fat and protein make stable, silky foam. Light milk foams a lot but tastes thin.</p></div><div><b>Plant milks: buy barista</b><p>Barista oat and soy are made to foam. Regular versions often go thin or bubbly.</p></div><div><b>Fresh and cold</b><p>Use milk straight from the fridge, well before its date. Old milk foams poorly.</p></div></div>
 <div class="acts"><button class="btn go" data-go="milk">Practise steaming</button></div>
+</div>
+<div class="ltopic" id="lt-clean" hidden><button type="button" class="backShot" data-lt="">‹ All topics</button>
 <h2>Keep your machine clean</h2>
 <p class="lead">Old coffee oils and scale make espresso taste ashy and dull, however well you dial in.</p>
 <div class="steps lnk"><div><b>Backflush weekly</b><p>Run a cleaning tablet through the group head with a blind basket. <a href="https://www.amazon.com.au/s?k=espresso+machine+backflush+cleaning+tablets&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">Cleaning tablets ›</a></p></div><div><b>Wipe and purge the wand</b><p>After every jug. Soak it in wand cleaner now and then. <a href="https://www.amazon.com.au/s?k=steam+wand+milk+cleaner&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">Wand cleaner ›</a></p></div><div><b>Brush the shower screen</b><p>After each session, so old grounds don’t build up. <a href="https://www.amazon.com.au/s?k=espresso+group+head+brush&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">Group head brush ›</a></p></div><div><b>Descale every few months</b><p>Sooner if your water is hard. <a href="https://www.amazon.com.au/s?k=espresso+machine+descaler&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">Descaler ›</a> · <a href="https://www.amazon.com.au/s?k=water+filter+jug&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">Water filter ›</a></p></div></div>
 <p class="note">Links go to Amazon. As an Amazon Associate I earn from qualifying purchases.</p>
+</div>
 </div>
 </section>
 
@@ -855,7 +869,7 @@ const RANGE={shotTime:[15,45,1,' s'],grind:[1,30,1,''],dose:[7,22,.5,' g'],yield
 const SECS=[['Recipe',[['basket','Shot size'],['stopMode','Shot stops'],['grind','Grind'],['dose','Dose (in)'],['yield','Stop at (yield)'],['shotTime','Shot time'],['temp','Temperature']]],['Beans',[['roast','Roast'],['days','Days since roast']]],['Technique',[['tampMode','Tamping'],['dist','Distribution'],['tamp','Tamp'],['purge','Purge grinder']]],['Conditions',[['weather','Weather']]]];
 const WDT_SVG=`<svg class="wdtPic" viewBox="0 0 260 150" role="img" aria-label="A WDT tool: a small handle with thin needles, stirring ground coffee in the basket"><defs><linearGradient id="wh" x1="0" x2="1"><stop offset="0" stop-color="#6b4226"/><stop offset=".5" stop-color="#9a6a42"/><stop offset="1" stop-color="#5a361e"/></linearGradient><linearGradient id="wb" x1="0" x2="1"><stop offset="0" stop-color="#8e959c"/><stop offset=".4" stop-color="#e9ecef"/><stop offset="1" stop-color="#6d737a"/></linearGradient></defs><rect x="50" y="10" width="34" height="56" rx="14" fill="url(#wh)"/><rect x="48" y="62" width="38" height="8" rx="3" fill="#c3c8cd"/>${[55,60,65,69,74,79].map(x=>`<line x1="${x}" y1="70" x2="${x+(x-67)*.25}" y2="128" stroke="#9aa1a8" stroke-width="1.2"/>`).join('')}<path d="M14 112 H124 L118 140 Q69 146 20 140 Z" fill="url(#wb)"/><path d="M20 112 H118 L116 122 Q69 126 22 122 Z" fill="#4a2c18"/>${[[34,116],[48,119],[88,115],[103,118],[62,121],[94,121]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#2d1a0e"/>`).join('')}<path d="M40 104 C 52 96, 86 96, 98 104" fill="none" stroke="#a8652b" stroke-width="2.4" stroke-linecap="round"/><path d="M98 104 l-8 -1 m8 1 l-3 -7" stroke="#a8652b" stroke-width="2.4" stroke-linecap="round"/><text x="150" y="40" font-family="Inter,sans-serif" font-size="12.5" fill="#2b1c12" font-weight="600">Handle</text><line x1="146" y1="36" x2="90" y2="36" stroke="#b9a283" stroke-width="1"/><text x="150" y="98" font-family="Inter,sans-serif" font-size="12.5" fill="#2b1c12" font-weight="600">Very thin needles</text><line x1="146" y1="94" x2="84" y2="94" stroke="#b9a283" stroke-width="1"/><text x="150" y="132" font-family="Inter,sans-serif" font-size="12.5" fill="#2b1c12" font-weight="600">Stir in circles</text><line x1="146" y1="128" x2="124" y2="124" stroke="#b9a283" stroke-width="1"/></svg>`;
 const XPL={
-  x_wdt:['What’s a WDT tool?',WDT_SVG+'<p>A small handle with 5–8 very thin needles (about 0.3 mm). Ground coffee comes out of the grinder in clumps. Before tamping, you stir the needles through the grounds in small circles for about 10 seconds, right to the bottom of the basket.</p><ul class="shl"><li><b>Why:</b> it breaks up clumps and evens out the coffee, so the water can’t find shortcuts.</li><li><b>Cost:</b> about $10–$30. <a href="https://www.amazon.com.au/s?k=WDT+espresso+distribution+tool&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">See WDT tools on Amazon ›</a> <b>No tool yet?</b> A straightened paperclip works for now.</li><li><b>Auto-tamp machine?</b> There’s no chance to stir, so set <b>Tamping</b> to <b>Auto-tamp</b> in Your setup.</li></ul><p><a href="#" data-go="learn">See what channelling looks like</a></p>'],
+  x_wdt:['What’s a WDT tool?',WDT_SVG+'<p>A small handle with 5–8 very thin needles (about 0.3 mm). Ground coffee comes out of the grinder in clumps. Before tamping, you stir the needles through the grounds in small circles for about 10 seconds, right to the bottom of the basket.</p><ul class="shl"><li><b>Why:</b> it breaks up clumps and evens out the coffee, so the water can’t find shortcuts.</li><li><b>Cost:</b> about $10–$30. <a href="https://www.amazon.com.au/s?k=WDT+espresso+distribution+tool&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">See WDT tools on Amazon ›</a> <b>No tool yet?</b> A straightened paperclip works for now.</li><li><b>Auto-tamp machine?</b> There’s no chance to stir, so set <b>Tamping</b> to <b>Auto-tamp</b> in Your setup.</li></ul><p><a href="#" data-go="learn" data-lt="chan">See what channelling looks like</a></p>'],
   x_nowdt:['No WDT tool? Try these','<ul class="shl"><li><b>A straightened paperclip:</b> the most common stand-in. Thin enough to break up clumps without leaving channels.</li><li><b>A cork with needles:</b> push 5–6 sewing needles through a wine cork. Costs nothing and works almost as well as a bought tool.</li><li><b>A toothpick or bamboo skewer:</b> better than nothing, but too thick. It can leave holes that the water then follows.</li></ul><p><b>How:</b> stir gently in small circles, right to the bottom of the basket, for about 10 seconds. Tap the basket to level the grounds, then tamp.</p>'],
   x_purge:['What’s purging the grinder?','<p>Your grinder keeps 1–2 g of old coffee inside. After changing the grind setting, run the grinder for a second and throw away what comes out. Now your next shot is all ground at the new setting.</p>']
 };
@@ -910,7 +924,7 @@ function wizShow(step){
   if(fixing){$('wStep2').hidden=false;$('wStep2').textContent='Shot '+(fixesDone+2);$('wQ2').textContent='Make your change';$('wSub2').hidden=true;$('wFixT').innerHTML=FXT;fxRender()}
   prog(fixing?4:step+1);
 }
-function tab(name){
+function tab(name){if(name==='learn'&&document.getElementById('lMenu')){$('lMenu').hidden=false;document.querySelectorAll('.ltopic').forEach(x=>x.hidden=true)}
   if(name==='setup'&&SIMPLE){name='wiz';wizShow()}
   if(!['wiz','shot','result'].includes(name))prog(0);else if(name==='shot')prog(probLeft?4:3);
   const mode=['setup','shot','result','wiz'].includes(name)?'setup':name;
@@ -941,7 +955,7 @@ function notes(){
     temp:st.temp>94?'<b>Hot.</b> More extraction, useful for light roasts, but can turn bitter.':st.temp<92?'<b>Cool.</b> Less extraction, useful for dark roasts, but can taste sour.':'<b>Standard.</b> Suits most medium roasts.',
     roast:{light:'<b>Light:</b> dense beans, harder to extract, lean sour. Usually need a finer grind and hotter water.',medium:'<b>Medium:</b> the easiest to dial in.',dark:'<b>Dark:</b> extract easily and turn bitter fast. Usually need a coarser grind or cooler water.'}[st.roast],
     days:d<5?'<b>Too fresh.</b> Still releasing gas, which shows as big foamy bubbles and an uneven shot.':d<7?'<b>Nearly ready.</b> Still a little gassy.':d<=21?'<b>The sweet spot</b> for espresso (about 7–21 days).':d<=35?'<b>Still good</b>, but starting to fade. You may need to grind a touch finer.':'<b>Going stale.</b> Shots run faster with thin, pale crema.',
-    dist:(st.dist==='even'?'<b>Even</b> means you stirred the grounds with a multi-needle WDT tool before tamping, so water soaks through all the coffee at the same rate.':'<b>Uneven</b> is what most people have without a WDT tool: clumps and loose spots give the water shortcuts. This is called channelling.')+' <a href="#" data-go="learn">See how on the Learn tab</a>',
+    dist:(st.dist==='even'?'<b>Even</b> means you stirred the grounds with a multi-needle WDT tool before tamping, so water soaks through all the coffee at the same rate.':'<b>Uneven</b> is what most people have without a WDT tool: clumps and loose spots give the water shortcuts. This is called channelling.')+' <a href="#" data-go="learn" data-lt="chan">See how on the Learn tab</a>',
     tamp:{light:'<b>Light:</b> a loose puck lets water find easy paths, so the shot runs fast.',firm:'<b>Firm and level:</b> just right. The grind does the rest.',hard:'<b>Hard:</b> packs the puck tighter and slows the shot a little. It doesn’t fix a coarse grind.'}[st.tamp],
     weather:{normal:'<b>Typical day.</b> No adjustment needed.',humid:'<b>Humid:</b> grounds soak up moisture and clump, so the shot runs <b>slower</b> and more bitter. Fix: grind 1–2 steps <b>coarser</b>.',dry:'<b>Dry:</b> grounds go fluffy and full of static, so the shot runs <b>faster</b> and more sour. Fix: grind 1–2 steps <b>finer</b>.'}[st.weather],
     stopMode:st.stopMode==='timer'?'<b>Machine timer:</b> the shot always runs for the set time, so how much lands in the cup tells you if the grind is right. Too much means too coarse; too little means too fine.':'<b>By weight:</b> you stop the shot when the cup reaches your target weight. The time it takes tells you if the grind is right.',
@@ -1164,7 +1178,7 @@ function result(R){
   document.querySelector('.rdock [data-go=setup]').hidden=SIMPLE;
   const kind=uneven?'channel':(R.L<-.35?'soupy':'even');
   $('puckView').innerHTML=`<img class="pk" src="/images/puck-${kind}.jpg" alt="${kind==='channel'?'Channelled':kind==='soupy'?'Soupy':'Even'} espresso puck seen from above">`;
-  $('puckTxt').innerHTML=kind==='channel'?'Pinholes, a crack, and a soaked area beside a dry edge: the water took shortcuts. <a href="#" data-go="learn">Learn about channelling</a>':kind==='soupy'?'Wet and sloppy with water on top: not enough resistance, usually a coarse grind or a low dose.':R.choked?'Dense and firm. The grind is so fine the water could barely get through.':'Firm, flat and even. The water passed through the whole puck.';
+  $('puckTxt').innerHTML=kind==='channel'?'Pinholes, a crack, and a soaked area beside a dry edge: the water took shortcuts. <a href="#" data-go="learn" data-lt="chan">Learn about channelling</a>':kind==='soupy'?'Wet and sloppy with water on top: not enough resistance, usually a coarse grind or a low dose.':R.choked?'Dense and firm. The grind is so fine the water could barely get through.':'Firm, flat and even. The water passed through the whole puck.';
   let g=[...new Set(pick.map(k=>GEAR[k]))];if(pick.includes('dist'))g.splice(g.indexOf('wdt')+1,0,'bottomless');
   for(const x of st.tampMode==='auto'?['scale','beans']:['scale','wdt'])if(g.length<3&&!g.includes(x))g.push(x);
   $('gearList').innerHTML=gearCards(g.slice(0,3));
@@ -1425,6 +1439,7 @@ $('moreCue').addEventListener('click',()=>{$('resMore').scrollIntoView({behavior
 $('ff').addEventListener('click',()=>{ff=!ff;$('ff').setAttribute('aria-pressed',ff);$('ffl').textContent=ff?'Speed 4×':'Speed 1×'});
 for(const n of document.querySelectorAll('.tabs,.bnav'))n.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!running)tab(b.dataset.tab)});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();if(!$('sheet').hidden){$('sheet').hidden=true;sheetKey=null}if(!running)tab(a.dataset.go)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(!b)return;const t=b.dataset.lt;$('lMenu').hidden=!!t;document.querySelectorAll('.ltopic').forEach(x=>x.hidden=x.id!=='lt-'+t);window.scrollTo({top:0});});
 $('signs').innerHTML=[
   ['Coffee arrives early','First drops at 3–5 seconds instead of about 9.'],
   ['Spurts and sprays','Jets of coffee shoot sideways out of the spouts or the basket.'],
