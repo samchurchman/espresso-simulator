@@ -42,13 +42,15 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .learnBtn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--crema);font-weight:600}
 .learnBtn[aria-pressed=true]{background:var(--crema);color:#1d120b;border-color:var(--crema)}
 .top h1 span{color:var(--crema)}
+.topR{display:flex;gap:8px}
+.homeBtn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--crema);background:none;color:var(--crema);font-weight:600;font-size:15px}
 .tabs{display:flex;gap:6px;padding:12px 0;overflow-x:auto}
 .tabs button{flex:1 1 0;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:600;font-size:15px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabl{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font-weight:600;font-size:15px;text-decoration:none}
 </style>
 <div class="wrap">
-<div class="top"><h1 class="logo"><a href="/?home=1" aria-label="Espresso Coach home" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img class="mark" src="/images/mark-192.png" alt="" width="34" height="34"><span class="wm">Espresso <span>Coach</span></span></a></h1><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div>
+<div class="top"><h1 class="logo"><a href="/app/" data-home="home" aria-label="Espresso Coach home" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none"><img class="mark" src="/images/mark-192.png" alt="" width="34" height="34"><span class="wm">Espresso <span>Coach</span></span></a></h1><div class="topR"><button type="button" class="homeBtn" data-home="home" hidden>‹ Home</button><button type="button" class="learnBtn" data-go="learn" aria-pressed="false">Learn</button></div></div>
 <nav class="tabs" role="tablist" aria-label="Simulator steps">
 <button role="tab" data-tab="setup" aria-selected="true">Practice</button>
 <button role="tab" data-tab="coach" aria-selected="false">Fix my shot</button>
@@ -142,6 +144,17 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .simpleBack{display:inline-block;margin:10px 0 0;border:0;background:none;color:var(--crema);font:600 15px Inter,sans-serif;cursor:pointer;padding:6px 0}
 </style>
 <div class="wrap" id="wprog" hidden><ol><li data-s="1"><i>1</i><span>Machine</span></li><li data-s="2"><i>2</i><span>Shot size</span></li><li data-s="3"><i>3</i><span>Pull</span></li><li data-s="4"><i>4</i><span>Fix</span></li><li data-s="5"><i>✓</i><span>Dialled in</span></li></ol><p id="wprogTxt" hidden></p></div>
+<section class="panel" id="p-home" hidden>
+<div class="wrap hm">
+  <h2 class="wq">What would you like to do?</h2>
+  <div class="wopts one">
+    <button type="button" class="wopt row" data-home="coach"><svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><path d="M14 26h32v10a16 16 0 0 1-32 0z" fill="#fffaf4" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 30h4a6 6 0 0 1 0 12h-6" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 12c-2 4 2 6 0 10M34 12c-2 4 2 6 0 10" stroke="#c98a4b" stroke-width="3" stroke-linecap="round" fill="none"/></svg><div><b>Fix my coffee</b><span>It doesn’t taste right. Find out why.</span></div></button>
+    <button type="button" class="wopt row" data-home="setup"><svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="12" y="8" width="40" height="18" rx="4" fill="#fffaf4" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 26h28v6H18z" fill="#c98a4b" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 32v8" stroke="#a8652b" stroke-width="3" stroke-linecap="round"/><path d="M22 44h20l-2 12H24z" fill="#fffaf4" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Learn to make espresso</b><span>Practise on a pretend machine. No beans wasted.</span></div></button>
+    <button type="button" class="wopt row" data-home="milk"><svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><path d="M44 4v20l-5 7" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 26h26l-3 30H21z" fill="#fffaf4" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 26l-6-5" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 38h22" stroke="#c98a4b" stroke-width="3"/></svg><div><b>Learn to steam milk</b><span>Practise silky milk for lattes and flat whites.</span></div></button>
+  </div>
+  <p class="hmg"><button type="button" class="linkb" data-home="learn">Or read the simple guides ›</button></p>
+</div>
+</section>
 <section class="panel" id="p-wiz" hidden>
 <div class="wrap wiz">
 <div id="w0">
@@ -295,7 +308,19 @@ details p{margin:6px 0 0;color:var(--mute)}
 .gc p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:13px;margin-top:8px}
 .mtip{margin:12px 0 0;font-size:15px;color:var(--mute)}
+.hm{padding-top:22px}
+.hm .wq{margin-bottom:18px}
+.hmg{text-align:center;margin-top:22px}
+.linkb{background:none;border:0;font:inherit;font-size:17px;font-weight:600;color:var(--crema);text-decoration:underline;cursor:pointer;padding:10px}
 .atips{grid-template-columns:1fr!important}
+.atbox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;text-align:center;min-height:270px;display:flex;align-items:center;justify-content:center}
+.atc h3{font:600 24px/1.25 Sora,sans-serif;margin:12px 0 8px}
+.atc p{font-size:19px;line-height:1.45;margin:0}
+.atc p b{font-weight:700}
+.atdots{display:flex;justify-content:center;gap:8px;margin:16px 0 4px}
+.atdots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.atdots i.on{background:var(--crema);width:22px;border-radius:5px}
+.atnav{display:flex;gap:10px}.atnav .btn{flex:1}
 .atips p b{display:inline;font:inherit;font-weight:600}
 #mAuto .acts{margin-top:16px}
 .lnk a{color:var(--crema);font-weight:600}
@@ -378,10 +403,11 @@ a.gcl:active{transform:scale(.98)}
 </div>
 <div id="mAuto" class="wiz0" hidden>
   <button type="button" class="backShot" data-mmach="ask">‹ Back</button>
-  <h2 class="wq">Better milk from an automatic frother</h2>
-  <p class="wsub">You can’t steer the milk yourself, but these still make a big difference.</p>
-  <div class="steps atips"><div><b>Set the foam level</b><p>Many machines let you choose how much foam, from latte up to cappuccino. Pick <b>latte</b> for silkier milk with less foam, or <b>cappuccino</b> for a thicker, airier top. Try one step at a time.</p></div><div><b>Set the temperature</b><p>If you can, choose about 60–65°C. Hotter milk loses its sweetness and the foam turns stiff.</p></div><div><b>Use the right milk</b><p>Full cream foams most reliably. Non-homogenised milk can taste creamier and sweeter. For plant milk, buy a barista version. <button type="button" class="whatB" data-i="m_milkvar">Why the milk matters</button></p></div><div><b>Cold and fresh</b><p>Use milk straight from the fridge, and start with a cold jug.</p></div><div><b>Fill to the line</b><p>Too much or too little milk stops the frother working properly. Stick to the marks on the jug.</p></div><div><b>Clean it every day</b><p>Dried milk in the frother blocks it and spoils the taste. Rinse after each use and run the cleaning cycle.</p></div></div>
-  <div class="acts"><button type="button" class="btn" data-mmach="wand">Try the steam wand trainer anyway</button></div>
+  <h2 class="wq">5 tips for better milk</h2>
+  <div class="atbox"><div class="atc" data-at="0"><svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><path d="M14 24h36l-4 32H18z" fill="#fffaf4" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 32h34" stroke="#c98a4b" stroke-width="10"/><path d="M14 24h36l-4 32H18z" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Choose the foam level</h3><p>Pick <b>latte</b> for silky milk, or <b>cappuccino</b> for more froth.</p></div><div class="atc" data-at="1" hidden><svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><circle cx="32" cy="28" r="18" fill="#fffaf4" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 28l8-8" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 46v12" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Not too hot</h3><p>Set about <b>60–65°C</b> if you can. Hotter milk tastes less sweet.</p></div><div class="atc" data-at="2" hidden><svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><path d="M24 6h16v8l6 10v34H18V24l6-10z" fill="#fffaf4" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 30h28" stroke="#c98a4b" stroke-width="3"/></svg><h3>Use good milk</h3><p>Full cream, cold from the fridge. <button type="button" class="whatB" data-i="m_milkvar">Which milk?</button></p></div><div class="atc" data-at="3" hidden><svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><path d="M16 12h32l-3 44H19z" fill="#fffaf4" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 34h28" stroke="#c98a4b" stroke-width="3" stroke-dasharray="4 4"/></svg><h3>Fill to the line</h3><p>Too much or too little milk stops the frother working well.</p></div><div class="atc" data-at="4" hidden><svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><path d="M20 30h24v26H20z" fill="#fffaf4" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="14" r="4" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="10" r="3" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="22" r="3" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Clean it every day</h3><p>Rinse after each use, so dried milk doesn’t block it.</p></div></div>
+  <div class="atdots"><i data-ad="0"></i><i data-ad="1"></i><i data-ad="2"></i><i data-ad="3"></i><i data-ad="4"></i></div>
+  <div class="acts atnav"><button type="button" class="btn" data-atgo="-1">‹ Previous</button><button type="button" class="btn go" data-atgo="1">Next tip ›</button></div>
+  <p class="hmg"><button type="button" class="linkb" data-mmach="wand">I have a steam wand after all</button></p>
 </div>
 <div id="mw1" class="wiz0">
   <button type="button" class="backShot" data-mmach="ask">‹ Back</button>
@@ -969,6 +995,7 @@ function tab(name){if(name==='learn'&&document.getElementById('lMenu')){$('lMenu
   document.querySelectorAll('.tabs button,.bnav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===mode));
   document.querySelector('.learnBtn').setAttribute('aria-pressed',name==='learn');
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+name);
+  document.querySelectorAll('.homeBtn').forEach(b=>b.hidden=name==='home');
   window.scrollTo({top:0});
   if(name==='shot'){fit();draw()}
   if(name==='result'&&lastR)requestAnimationFrame(showCue);else if($('moreCue'))$('moreCue').hidden=true;
@@ -1667,9 +1694,11 @@ const MSH={
   m_pos:['Wand position','<p><b>How:</b> keep the wand still and move the jug. Hold the jug by the handle, slide it so the steam tip sits about halfway between the middle and the side of the jug, and tilt the jug slightly towards you.</p><p><b>Why:</b> the steam then pushes the milk round in a whirlpool. The spin folds the foam into the milk so it stays glossy and pourable. With the tip in the centre, the milk just churns and the foam sits on top, stiff and separate.</p>']
 };
 function mProg(el,stage){const L=['Drink','Milk','Jug','Steam','Pour'];$(el).innerHTML='<ol>'+L.map((l,i)=>`<li class="${i+1<stage?'done':i+1===stage?'now':''}"><i>${i===4&&stage>5?'✓':i+1}</i><span>${l}</span></li>`).join('')+'</ol>';$(el).style.setProperty('--pw',(Math.min(stage,5)-1)/4*80+'%')}
+let atI=0;function atShow(n){const c=document.querySelectorAll('.atc');atI=Math.max(0,Math.min(c.length-1,n));c.forEach((x,k)=>x.hidden=k!==atI);document.querySelectorAll('.atdots i').forEach((x,k)=>x.classList.toggle('on',k===atI));const b=document.querySelector('[data-atgo="-1"]'),f=document.querySelector('[data-atgo="1"]');b.style.visibility=atI?'visible':'hidden';f.textContent=atI===c.length-1?'Start again':'Next tip ›';}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-atgo]');if(!g)return;const c=document.querySelectorAll('.atc').length;let n=atI+(+g.dataset.atgo);if(+g.dataset.atgo>0&&atI===c-1)n=0;atShow(n)});
 let mStep=1;
 function mWiz(n){if(n===1&&!LS.get('ec.mmach'))n=0;if(n===1&&LS.get('ec.mmach')==='auto')n=-1;mStep=n;
-  $('mw0').hidden=n!==0;$('mAuto').hidden=n!==-1;$('mprog').hidden=n<1;
+  $('mw0').hidden=n!==0;$('mAuto').hidden=n!==-1;if(n===-1)atShow(0);$('mprog').hidden=n<1;
   ['mw1','mw2','mw3'].forEach((id,i)=>$(id).hidden=i+1!==n);if(n<1){window.scrollTo({top:0});return}mProg('mprog',n);
   document.querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===ms.drink&&n>1));
   document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===ms.milk&&n>2));
@@ -2052,7 +2081,8 @@ J.addEventListener('keydown',e=>{if(!ok())return;const k=e.key;let ch=true;
 mSetRender();
 
 if('serviceWorker' in navigator&&location.hostname==='espressocoach.app')navigator.serviceWorker.register('/sw.js').catch(()=>{});
-const H={'#fix':'coach','#learn':'learn','#practice':'setup','#milk':'milk'}[location.hash];if(H)tab(H);else tab('setup');
+const H={'#fix':'coach','#learn':'learn','#practice':'setup','#milk':'milk'}[location.hash];if(H)tab(H);else tab('home');
+document.addEventListener('click',e=>{const h=e.target.closest('[data-home]');if(h){if(h.tagName==='A')e.preventDefault();tab(h.dataset.home)}});
 }
 </script>
 </body>
