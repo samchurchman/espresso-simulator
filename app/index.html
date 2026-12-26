@@ -482,6 +482,10 @@ a.gcl:active{transform:scale(.98)}
 .tbtn span{font-size:15px;color:#e8d8c8;padding:0 18px}
 .tbtn.run{border-color:var(--crema);box-shadow:0 0 0 6px #e2b77a22,0 10px 40px #0008}
 .tbtn.drops{background:radial-gradient(circle at 50% 35%,#6b3f20,#2a170c)}
+.twarn{display:inline-block;background:#fff3c4;color:#3b2416;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.4}
+.tpulse{animation:tpulse .5s}
+@keyframes tpulse{0%,100%{transform:scale(1)}40%{transform:scale(1.06)}}
+#tinfo{min-height:48px}
 .tinfo{text-align:center;color:var(--mute);min-height:1.5em}
 .tinfo b{color:var(--ink)}
 .link{background:none;border:0;color:var(--crema);font-weight:600;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px}
@@ -1544,15 +1548,17 @@ const chipsH=(k,opts)=>`<div class="chips">${opts.map(([v,l])=>`<button type="bu
 let T0=0,TD=null,tState='ready',tmr=null;
 function timerHTML(){
   const now=tState==='run'?(performance.now()-T0)/1000:cs.time;
-  const lab=tState==='ready'?'Tap as you start the shot':tState==='run'?(TD===null?'Tap when coffee appears':'Tap to stop'):'Shot timed';
+  const lab=tState==='ready'?'Tap as you start the shot':tState==='run'?(TD===null?'Tap when coffee starts dripping':'Tap when the coffee stops'):'Shot timed';
   return `<button type="button" class="tbtn ${tState==='run'?'run':''} ${TD!==null&&tState==='run'?'drops':''}" id="tbtn"><b id="tsec">${tState==='ready'?'Start':fmtG(now)+' s'}</b><span>${lab}</span></button>`;
 }
-function tinfo(){return tState==='done'?`First drops at <b>${cs.firstSec===null?'not marked':fmtG(cs.firstSec)+' s'}</b> · total <b>${fmtG(cs.time)} s</b>`:TD!==null?`First drops at <b>${fmtG(TD)} s</b>`:''}
+let tWarn=false;
+function tinfo(){return tState==='done'?`First drops at <b>${cs.firstSec===null?'not marked':fmtG(cs.firstSec)+' s'}</b> · total <b>${fmtG(cs.time)} s</b>`:TD!==null?(tWarn?`<span class="twarn"><b>It’s meant to keep counting.</b><br>Wait until the coffee stops pouring, then tap.</span>`:`Coffee started at <b>${fmtG(TD)} s</b>. Let it keep counting until the coffee stops.`):tState==='run'?'Counting. Tap again when coffee starts dripping.':''}
 function tap(){
   const t=(performance.now()-T0)/1000;
   if(tState==='ready'){T0=performance.now();TD=null;tState='run';tmr=setInterval(()=>{const e=$('tsec');if(e)e.textContent=fmtG((performance.now()-T0)/1000)+' s'},100)}
-  else if(TD===null){TD=t}
-  else{clearInterval(tmr);tState='done';cs.time=Math.round(t);cs.firstSec=TD;cs.first=TD<5?'early':TD>12?'late':'normal';cs.yield=Math.round(cs.dose*2)}
+  else if(TD===null){TD=t;tWarn=false}
+  else if(t-TD<3){tWarn=true;const i=$('tinfo');if(i){i.innerHTML=tinfo();i.classList.remove('tpulse');void i.offsetWidth;i.classList.add('tpulse')}return}
+  else{clearInterval(tmr);tWarn=false;tState='done';cs.time=Math.round(t);cs.firstSec=TD;cs.first=TD<5?'early':TD>12?'late':'normal';cs.yield=Math.round(cs.dose*2)}
   render();
 }
 let cMach=null;try{cMach=localStorage.getItem('ec.wmach')}catch(e){}
