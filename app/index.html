@@ -291,6 +291,10 @@ details p{margin:6px 0 0;color:var(--mute)}
 .gc h3{font-size:16px}
 .gc p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:13px;margin-top:8px}
+a.gcl{display:block;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+a.gcl:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(60,35,20,.12)}
+a.gcl:active{transform:scale(.98)}
+.gcgo{display:inline-block;margin-top:6px;font-weight:600;font-size:14px;color:#8a4b22}
 .acts{display:flex;gap:10px;margin-top:18px}
 .acts .btn{flex:1}
 </style>
@@ -304,7 +308,7 @@ details p{margin:6px 0 0;color:var(--mute)}
 </div>
 <div class="two" id="resMore">
 <div class="card"><h3>The puck</h3><div id="puckView"></div><p id="puckTxt">Knock out the puck after each shot. It shows how the water travelled.</p></div>
-<div class="card"><h3>Tools that would help</h3><div class="gl" id="gearList"></div><p class="note">Sample suggestions. Product links will go here.</p></div>
+<div class="card"><h3>Tools that would help</h3><div class="gl" id="gearList"></div><p class="note">Links go to Amazon. As an Amazon Associate I earn from qualifying purchases.</p></div>
 </div>
 <div class="dock rdock"><button class="btn" data-go="setup">Adjust</button><button class="btn go" id="again">Pull again</button></div>
 <button type="button" id="moreCue" hidden><span>The puck and tools</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -841,7 +845,7 @@ const RANGE={shotTime:[15,45,1,' s'],grind:[1,30,1,''],dose:[7,22,.5,' g'],yield
 const SECS=[['Recipe',[['basket','Shot size'],['stopMode','Shot stops'],['grind','Grind'],['dose','Dose (in)'],['yield','Stop at (yield)'],['shotTime','Shot time'],['temp','Temperature']]],['Beans',[['roast','Roast'],['days','Days since roast']]],['Technique',[['tampMode','Tamping'],['dist','Distribution'],['tamp','Tamp'],['purge','Purge grinder']]],['Conditions',[['weather','Weather']]]];
 const WDT_SVG=`<svg class="wdtPic" viewBox="0 0 260 150" role="img" aria-label="A WDT tool: a small handle with thin needles, stirring ground coffee in the basket"><defs><linearGradient id="wh" x1="0" x2="1"><stop offset="0" stop-color="#6b4226"/><stop offset=".5" stop-color="#9a6a42"/><stop offset="1" stop-color="#5a361e"/></linearGradient><linearGradient id="wb" x1="0" x2="1"><stop offset="0" stop-color="#8e959c"/><stop offset=".4" stop-color="#e9ecef"/><stop offset="1" stop-color="#6d737a"/></linearGradient></defs><rect x="50" y="10" width="34" height="56" rx="14" fill="url(#wh)"/><rect x="48" y="62" width="38" height="8" rx="3" fill="#c3c8cd"/>${[55,60,65,69,74,79].map(x=>`<line x1="${x}" y1="70" x2="${x+(x-67)*.25}" y2="128" stroke="#9aa1a8" stroke-width="1.2"/>`).join('')}<path d="M14 112 H124 L118 140 Q69 146 20 140 Z" fill="url(#wb)"/><path d="M20 112 H118 L116 122 Q69 126 22 122 Z" fill="#4a2c18"/>${[[34,116],[48,119],[88,115],[103,118],[62,121],[94,121]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#2d1a0e"/>`).join('')}<path d="M40 104 C 52 96, 86 96, 98 104" fill="none" stroke="#a8652b" stroke-width="2.4" stroke-linecap="round"/><path d="M98 104 l-8 -1 m8 1 l-3 -7" stroke="#a8652b" stroke-width="2.4" stroke-linecap="round"/><text x="150" y="40" font-family="Inter,sans-serif" font-size="12.5" fill="#2b1c12" font-weight="600">Handle</text><line x1="146" y1="36" x2="90" y2="36" stroke="#b9a283" stroke-width="1"/><text x="150" y="98" font-family="Inter,sans-serif" font-size="12.5" fill="#2b1c12" font-weight="600">Very thin needles</text><line x1="146" y1="94" x2="84" y2="94" stroke="#b9a283" stroke-width="1"/><text x="150" y="132" font-family="Inter,sans-serif" font-size="12.5" fill="#2b1c12" font-weight="600">Stir in circles</text><line x1="146" y1="128" x2="124" y2="124" stroke="#b9a283" stroke-width="1"/></svg>`;
 const XPL={
-  x_wdt:['What’s a WDT tool?',WDT_SVG+'<p>A small handle with 5–8 very thin needles (about 0.3 mm). Ground coffee comes out of the grinder in clumps. Before tamping, you stir the needles through the grounds in small circles for about 10 seconds, right to the bottom of the basket.</p><ul class="shl"><li><b>Why:</b> it breaks up clumps and evens out the coffee, so the water can’t find shortcuts.</li><li><b>Cost:</b> about $10–$30. <b>No tool yet?</b> A straightened paperclip works for now.</li><li><b>Auto-tamp machine?</b> There’s no chance to stir, so set <b>Tamping</b> to <b>Auto-tamp</b> in Your setup.</li></ul><p><a href="#" data-go="learn">See what channelling looks like</a></p>'],
+  x_wdt:['What’s a WDT tool?',WDT_SVG+'<p>A small handle with 5–8 very thin needles (about 0.3 mm). Ground coffee comes out of the grinder in clumps. Before tamping, you stir the needles through the grounds in small circles for about 10 seconds, right to the bottom of the basket.</p><ul class="shl"><li><b>Why:</b> it breaks up clumps and evens out the coffee, so the water can’t find shortcuts.</li><li><b>Cost:</b> about $10–$30. <a href="https://www.amazon.com.au/s?k=WDT+espresso+distribution+tool&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">See WDT tools on Amazon ›</a> <b>No tool yet?</b> A straightened paperclip works for now.</li><li><b>Auto-tamp machine?</b> There’s no chance to stir, so set <b>Tamping</b> to <b>Auto-tamp</b> in Your setup.</li></ul><p><a href="#" data-go="learn">See what channelling looks like</a></p>'],
   x_nowdt:['No WDT tool? Try these','<ul class="shl"><li><b>A straightened paperclip:</b> the most common stand-in. Thin enough to break up clumps without leaving channels.</li><li><b>A cork with needles:</b> push 5–6 sewing needles through a wine cork. Costs nothing and works almost as well as a bought tool.</li><li><b>A toothpick or bamboo skewer:</b> better than nothing, but too thick. It can leave holes that the water then follows.</li></ul><p><b>How:</b> stir gently in small circles, right to the bottom of the basket, for about 10 seconds. Tap the basket to level the grounds, then tamp.</p>'],
   x_purge:['What’s purging the grinder?','<p>Your grinder keeps 1–2 g of old coffee inside. After changing the grind setting, run the grinder for a second and throw away what comes out. Now your next shot is all ground at the new setting.</p>']
 };
@@ -1038,6 +1042,10 @@ function info(k,R){
 const GEAR={grind:'grinder',retention:'lowret',dose:'scale',ratio:'scale',dist:'wdt',tamp:'tamper',fresh:'beans',roast:'beans',weather:'canister',temp:'scale'};
 const ITEMS={scale:['Espresso scale with timer','Weigh the dose and the shot together, like a café does.'],grinder:['Better burr grinder','Finer, more even steps make dialling in much easier.'],lowret:['Low-retention grinder','Leaves less old coffee behind between shots.'],wdt:['WDT distribution tool','A few stirs before tamping stop channelling. Cheap and very effective.'],tamper:['Calibrated tamper','Clicks at the same pressure every time, so tamping stops being a guess.'],beans:['Fresh local beans','Look for a roast date on the bag and use them 1–3 weeks after it.'],canister:['Airtight bean canister','Keeps beans fresher and drier between shots.'],cleaner:['Machine cleaner and blind basket','For backflushing the group head to clear old coffee oils.'],filter:['Water filter jug','Softer, cleaner water for better-tasting espresso and less scale.']};
 
+const AMZ={scale:'espresso scale with timer',grinder:'burr coffee grinder espresso',lowret:'single dose coffee grinder',wdt:'WDT espresso distribution tool',tamper:'calibrated espresso tamper',canister:'airtight coffee bean canister',cleaner:'espresso machine backflush cleaning tablets',filter:'water filter jug'};
+const amzUrl=q=>'https://www.amazon.com.au/s?k='+encodeURIComponent(q)+'&tag=espressocoach-22';
+const AMZNOTE='Links go to Amazon. As an Amazon Associate I earn from qualifying purchases.';
+function gearCards(list){return list.map(x=>AMZ[x]?`<a class="gc gcl" href="${amzUrl(AMZ[x])}" target="_blank" rel="sponsored nofollow noopener"><h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p><span class="gcgo">See options on Amazon ›</span></a>`:`<div class="gc"><h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p></div>`).join('');}
 let lastR=null,lastFix=null;
 const RT={r_first:'First drops',r_total:'Total time',r_cup:'In cup',r_ratio:'Ratio'};
 const RW={
@@ -1149,7 +1157,7 @@ function result(R){
   $('puckTxt').innerHTML=kind==='channel'?'Pinholes, a crack, and a soaked area beside a dry edge: the water took shortcuts. <a href="#" data-go="learn">Learn about channelling</a>':kind==='soupy'?'Wet and sloppy with water on top: not enough resistance, usually a coarse grind or a low dose.':R.choked?'Dense and firm. The grind is so fine the water could barely get through.':'Firm, flat and even. The water passed through the whole puck.';
   let g=[...new Set(pick.map(k=>GEAR[k]))];
   for(const x of st.tampMode==='auto'?['scale','beans']:['scale','wdt'])if(g.length<3&&!g.includes(x))g.push(x);
-  $('gearList').innerHTML=g.slice(0,3).map(x=>`<div class="gc"><h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p></div>`).join('');
+  $('gearList').innerHTML=gearCards(g.slice(0,3));
 }
 
 
@@ -1544,7 +1552,7 @@ function diagnose(){
   if(pick.length)h+=`<details><summary>Why?</summary>${pick.map(c=>`<p>${c.why}</p>`).join('')}</details>`;
   h+=`<div class="plan"><h3>Your next shot</h3><ul><li>${tD} g in → about ${tD*2} g out</li>${pick[0]?`<li>${pick[0].fix}</li>`:''}<li>Aim for first drops around 9 s and a total of 25–30 s</li></ul></div><div class="acts"><button type="button" class="btn go" id="nextShot">Start next shot</button></div></div>`;
   const g=[...new Set(pick.map(c=>c.gear))];for(const x of cs.tampMode==='auto'?['scale','beans']:['scale','wdt'])if(g.length<2&&!g.includes(x))g.push(x);
-  if(!good)h+=`<div class="card" style="margin-top:14px"><h3>Tools that would help</h3><div class="gl">${g.slice(0,3).map(x=>`<div class="gc"><h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p></div>`).join('')}</div><p class="note">Sample suggestions. Product links will go here.</p></div>`;
+  if(!good)h+=`<div class="card" style="margin-top:14px"><h3>Tools that would help</h3><div class="gl">${gearCards(g.slice(0,3))}</div><p class="note">${AMZNOTE}</p></div>`;
   saveCoach();step=4;render();$('cOut').innerHTML=h;window.scrollTo({top:0,behavior:'smooth'});
 }
 const CR={dose:[7,22,.5],yield:[10,70,1],time:[5,70,1],days:[1,90,1]};
