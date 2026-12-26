@@ -308,6 +308,7 @@ details p{margin:6px 0 0;color:var(--mute)}
 .gc p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:13px;margin-top:8px}
 .mtip{margin:12px 0 0;font-size:15px;color:var(--mute)}
+.sumh{margin:20px 0 6px;font-weight:600;color:var(--mute);font-size:15px}
 .hm{padding-top:22px}
 .hm .wq{margin-bottom:18px}
 .hmg{text-align:center;margin-top:22px}
@@ -1568,8 +1569,8 @@ function render(){
   if(step===0){
     const ed=editing||!hasSaved;
     h=`<h2>${hasSaved?'Same recipe as last time?':'Your recipe'}</h2><p class="sub">${hasSaved?'Your beans have aged since then, so the days are updated.':'Set this once. It’s remembered for next time.'}</p>
-    <div class="sum"><div class="big">${fmtG(cs.dose).replace('.0','')} g <i>in</i></div><p>${cs.basket==='single'?'Single':'Double'} basket · ${cs.tampMode==='auto'?'auto-tamp':'manual tamp'} · ${cs.stopMode==='timer'?'machine timer':'stop by weight'} · beans ${cs.days} day${cs.days===1?'':'s'} old</p></div>
-    ${ed?`<div class="ed"><div class="list"><div class="item"><div class="head"><div class="lab"><span>Basket</span></div></div>${segH('basket',[['single','Single'],['double','Double']])}</div><div class="item"><div class="head"><div class="lab"><span>Tamping</span></div></div>${segH('tampMode',[['manual','Manual'],['auto','Auto-tamp']])}</div><div class="item"><div class="head"><div class="lab"><span>Shot stops</span></div></div>${segH('stopMode',[['weight','By weight'],['timer','Machine timer']])}</div>${stepper('dose','Dose',fmtG(cs.dose),' g')}${stepper('days','Days since roast',cs.days,'')}</div></div><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`
+    ${ed?'':`<div class="sum"><div class="big">${fmtG(cs.dose).replace('.0','')} g <i>in</i></div><p>${cs.basket==='single'?'Single':'Double'} basket · ${cs.tampMode==='auto'?'auto-tamp':'manual tamp'} · ${cs.stopMode==='timer'?'machine timer':'stop by weight'} · beans ${cs.days} day${cs.days===1?'':'s'} old</p></div>`}
+    ${ed?`<div class="ed"><div class="list"><div class="item"><div class="head"><div class="lab"><span>Basket</span></div></div>${segH('basket',[['single','Single'],['double','Double']])}</div><div class="item"><div class="head"><div class="lab"><span>Tamping</span></div></div>${segH('tampMode',[['manual','Manual'],['auto','Auto-tamp']])}</div><div class="item"><div class="head"><div class="lab"><span>Shot stops</span></div></div>${segH('stopMode',[['weight','By weight'],['timer','Machine timer']])}</div>${stepper('dose','Dose',fmtG(cs.dose),' g')}${stepper('days','Days since roast',cs.days,'')}</div></div><p class="sumh">Your recipe</p><div class="sum"><div class="big">${fmtG(cs.dose).replace('.0','')} g <i>in</i></div><p>${cs.basket==='single'?'Single':'Double'} basket · ${cs.tampMode==='auto'?'auto-tamp':'manual tamp'} · ${cs.stopMode==='timer'?'machine timer':'stop by weight'} · beans ${cs.days} day${cs.days===1?'':'s'} old</p></div><div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`
     :`<div class="row2"><button type="button" class="btn" data-act="edit">Change</button><button type="button" class="btn go" data-act="next">Yes, same</button></div>`}`;
   }else if(step===1){
     h=`${back}<h2>Time your shot</h2><p class="sub">Three taps: start, first drops, stop.</p>`;
