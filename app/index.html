@@ -295,6 +295,9 @@ details p{margin:6px 0 0;color:var(--mute)}
 .gc p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:13px;margin-top:8px}
 .mtip{margin:12px 0 0;font-size:15px;color:var(--mute)}
+.atips{grid-template-columns:1fr!important}
+.atips p b{display:inline;font:inherit;font-weight:600}
+#mAuto .acts{margin-top:16px}
 .lnk a{color:var(--crema);font-weight:600}
 a.gcl{display:block;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
 a.gcl:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(60,35,20,.12)}
@@ -365,7 +368,23 @@ a.gcl:active{transform:scale(.98)}
 <div class="wrap">
 <div id="mSetup">
 <div class="cprog" id="mprog"></div>
+<div id="mw0" class="wiz0" hidden>
+  <h2 class="wq">How does your machine make milk?</h2>
+  <p class="wsub">So the tips match your machine.</p>
+  <div class="wopts one">
+    <button type="button" class="wopt row" data-mmach="wand"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><path d="M44 6v22l-6 8" fill="none" stroke="#3b2416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 30h26l-3 26H21z" fill="#fffaf4" stroke="#3b2416" stroke-width="3" stroke-linejoin="round"/><path d="M20 40h24" stroke="#c98a4b" stroke-width="3"/></svg><div><b>I hold the jug under a wand</b><span>You move the jug and decide when to stop</span></div></button>
+    <button type="button" class="wopt row" data-mmach="auto"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><rect x="10" y="8" width="44" height="48" rx="6" fill="#fffaf4" stroke="#3b2416" stroke-width="3"/><circle cx="32" cy="22" r="6" fill="none" stroke="#3b2416" stroke-width="3"/><path d="M22 36h20v12H22z" fill="#c98a4b" stroke="#3b2416" stroke-width="3" stroke-linejoin="round"/></svg><div><b>It froths the milk for me</b><span>Press a button, or an automatic milk jug</span></div></button>
+  </div>
+</div>
+<div id="mAuto" class="wiz0" hidden>
+  <button type="button" class="backShot" data-mmach="ask">‹ Back</button>
+  <h2 class="wq">Better milk from an automatic frother</h2>
+  <p class="wsub">You can’t steer the milk yourself, but these still make a big difference.</p>
+  <div class="steps atips"><div><b>Set the foam level</b><p>Many machines let you choose how much foam, from latte up to cappuccino. Pick <b>latte</b> for silkier milk with less foam, or <b>cappuccino</b> for a thicker, airier top. Try one step at a time.</p></div><div><b>Set the temperature</b><p>If you can, choose about 60–65°C. Hotter milk loses its sweetness and the foam turns stiff.</p></div><div><b>Use the right milk</b><p>Full cream foams most reliably. Non-homogenised milk can taste creamier and sweeter. For plant milk, buy a barista version. <button type="button" class="whatB" data-i="m_milkvar">Why the milk matters</button></p></div><div><b>Cold and fresh</b><p>Use milk straight from the fridge, and start with a cold jug.</p></div><div><b>Fill to the line</b><p>Too much or too little milk stops the frother working properly. Stick to the marks on the jug.</p></div><div><b>Clean it every day</b><p>Dried milk in the frother blocks it and spoils the taste. Rinse after each use and run the cleaning cycle.</p></div></div>
+  <div class="acts"><button type="button" class="btn" data-mmach="wand">Try the steam wand trainer anyway</button></div>
+</div>
 <div id="mw1" class="wiz0">
+  <button type="button" class="backShot" data-mmach="ask">‹ Back</button>
   <h2 class="wq">What are you making?</h2>
   <p class="wsub">Each drink needs a different amount of foam.</p>
   <div class="wopts one">
@@ -1649,7 +1668,9 @@ const MSH={
 };
 function mProg(el,stage){const L=['Drink','Milk','Jug','Steam','Pour'];$(el).innerHTML='<ol>'+L.map((l,i)=>`<li class="${i+1<stage?'done':i+1===stage?'now':''}"><i>${i===4&&stage>5?'✓':i+1}</i><span>${l}</span></li>`).join('')+'</ol>';$(el).style.setProperty('--pw',(Math.min(stage,5)-1)/4*80+'%')}
 let mStep=1;
-function mWiz(n){mStep=n;['mw1','mw2','mw3'].forEach((id,i)=>$(id).hidden=i+1!==n);mProg('mprog',n);
+function mWiz(n){if(n===1&&!LS.get('ec.mmach'))n=0;if(n===1&&LS.get('ec.mmach')==='auto')n=-1;mStep=n;
+  $('mw0').hidden=n!==0;$('mAuto').hidden=n!==-1;$('mprog').hidden=n<1;
+  ['mw1','mw2','mw3'].forEach((id,i)=>$(id).hidden=i+1!==n);if(n<1){window.scrollTo({top:0});return}mProg('mprog',n);
   document.querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===ms.drink&&n>1));
   document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===ms.milk&&n>2));
   $('mRec').textContent=`${DR[ms.drink].n} · ${MK[ms.milk].n} milk`;
@@ -1996,6 +2017,7 @@ $('p-milk').addEventListener('click',e=>{
   const md=t.closest('[data-md]');if(md){ms.drink=md.dataset.md;md.setAttribute('aria-pressed',true);setTimeout(()=>mWiz(2),200);return}
   const mm=t.closest('[data-mm]');if(mm){ms.milk=mm.dataset.mm;mm.setAttribute('aria-pressed',true);setTimeout(()=>mWiz(3),200);return}
   const mb=t.closest('[data-mback]');if(mb){mWiz(+mb.dataset.mback);return}
+  const mm0=t.closest('[data-mmach]');if(mm0){const v=mm0.dataset.mmach;if(v==='ask'){LS.set('ec.mmach','');mWiz(0)}else{LS.set('ec.mmach',v);mWiz(v==='auto'?-1:1)}return}
   if(t.closest('#mGuideT')){ms.guide=ms.guide==='on'?'off':'on';LS.set('ec.mguide',ms.guide);mWiz(3);return}
   const k=t.closest('[data-mk]');if(k){ms[k.dataset.mk]=k.dataset.v;if(k.dataset.mk==='guide')LS.set('ec.mguide',k.dataset.v);mSetRender();return}
   const l=t.closest('[data-ml]');if(l&&mv){mv[l.dataset.ml]=l.dataset.v;mLiveRender();if(mv.stage!=='run')mDraw();return}
