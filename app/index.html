@@ -291,6 +291,8 @@ details p{margin:6px 0 0;color:var(--mute)}
 .gc h3{font-size:16px}
 .gc p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:13px;margin-top:8px}
+.mtip{margin:12px 0 0;font-size:15px;color:var(--mute)}
+.lnk a{color:var(--crema);font-weight:600}
 a.gcl{display:block;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
 a.gcl:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(60,35,20,.12)}
 a.gcl:active{transform:scale(.98)}
@@ -372,7 +374,7 @@ a.gcl:active{transform:scale(.98)}
 <div id="mw2" class="wiz0" hidden>
   <button type="button" class="backShot" data-mback="1">‹ Back</button>
   <h2 class="wq">Which milk?</h2>
-  <p class="wsub">Each one foams a little differently.</p>
+  <p class="wsub">Each one foams a little differently. <button type="button" class="whatB" data-i="m_milkvar">Why the milk matters</button></p>
   <div class="wopts">
     <button type="button" class="wopt" data-mm="full"><b>Full cream</b><span>Easiest to foam</span></button>
     <button type="button" class="wopt" data-mm="light"><b>Light</b><span>Foams a lot, drier</span></button>
@@ -494,6 +496,14 @@ a.gcl:active{transform:scale(.98)}
 <h2>How to stop it</h2>
 <div class="steps" id="fixes"></div>
 <div class="acts"><button class="btn go" data-go="setup">Try it in the simulator</button></div>
+<h2>Milk makes a big difference</h2>
+<p class="lead">Milk varies a lot between brands. If yours won’t go silky, try another before blaming your technique.</p>
+<div class="steps"><div><b>Try non-homogenised</b><p>Cream-on-top milk tastes creamier and sweeter, and many specialty cafés use it for its glossy foam. Shake the bottle well first.</p></div><div><b>Full cream is easiest</b><p>The fat and protein make stable, silky foam. Light milk foams a lot but tastes thin.</p></div><div><b>Plant milks: buy barista</b><p>Barista oat and soy are made to foam. Regular versions often go thin or bubbly.</p></div><div><b>Fresh and cold</b><p>Use milk straight from the fridge, well before its date. Old milk foams poorly.</p></div></div>
+<div class="acts"><button class="btn go" data-go="milk">Practise steaming</button></div>
+<h2>Keep your machine clean</h2>
+<p class="lead">Old coffee oils and scale make espresso taste ashy and dull, however well you dial in.</p>
+<div class="steps lnk"><div><b>Backflush weekly</b><p>Run a cleaning tablet through the group head with a blind basket. <a href="https://www.amazon.com.au/s?k=espresso+machine+backflush+cleaning+tablets&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">Cleaning tablets ›</a></p></div><div><b>Wipe and purge the wand</b><p>After every jug. Soak it in wand cleaner now and then. <a href="https://www.amazon.com.au/s?k=steam+wand+milk+cleaner&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">Wand cleaner ›</a></p></div><div><b>Brush the shower screen</b><p>After each session, so old grounds don’t build up. <a href="https://www.amazon.com.au/s?k=espresso+group+head+brush&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">Group head brush ›</a></p></div><div><b>Descale every few months</b><p>Sooner if your water is hard. <a href="https://www.amazon.com.au/s?k=espresso+machine+descaler&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">Descaler ›</a> · <a href="https://www.amazon.com.au/s?k=water+filter+jug&tag=espressocoach-22" target="_blank" rel="sponsored nofollow noopener">Water filter ›</a></p></div></div>
+<p class="note">Links go to Amazon. As an Amazon Associate I earn from qualifying purchases.</p>
 </div>
 </section>
 
@@ -1040,9 +1050,9 @@ function info(k,R){
   return T[k];
 }
 const GEAR={grind:'grinder',retention:'lowret',dose:'scale',ratio:'scale',dist:'wdt',tamp:'tamper',fresh:'beans',roast:'beans',weather:'canister',temp:'scale'};
-const ITEMS={scale:['Espresso scale with timer','Weigh the dose and the shot together, like a café does.'],grinder:['Better burr grinder','Finer, more even steps make dialling in much easier.'],lowret:['Low-retention grinder','Leaves less old coffee behind between shots.'],wdt:['WDT distribution tool','A few stirs before tamping stop channelling. Cheap and very effective.'],tamper:['Calibrated tamper','Clicks at the same pressure every time, so tamping stops being a guess.'],beans:['Fresh local beans','Look for a roast date on the bag and use them 1–3 weeks after it.'],canister:['Airtight bean canister','Keeps beans fresher and drier between shots.'],cleaner:['Machine cleaner and blind basket','For backflushing the group head to clear old coffee oils.'],filter:['Water filter jug','Softer, cleaner water for better-tasting espresso and less scale.']};
+const ITEMS={scale:['Espresso scale with timer','Weigh the dose and the shot together, like a café does.'],grinder:['Better burr grinder','Finer, more even steps make dialling in much easier.'],lowret:['Low-retention grinder','Leaves less old coffee behind between shots.'],wdt:['WDT distribution tool','A few stirs before tamping stop channelling. Cheap and very effective.'],tamper:['Calibrated tamper','Clicks at the same pressure every time, so tamping stops being a guess.'],beans:['Fresh local beans','Look for a roast date on the bag and use them 1–3 weeks after it.'],canister:['Airtight bean canister','Keeps beans fresher and drier between shots.'],cleaner:['Machine cleaner and blind basket','For backflushing the group head to clear old coffee oils.'],filter:['Water filter jug','Softer, cleaner water for better-tasting espresso and less scale.'],bottomless:['Bottomless portafilter','See the shot pour from under the basket. Channelling shows up straight away as spurts and pale spots.'],funnel:['Dosing funnel','Sits on the basket so grounds don’t spill while you stir.'],descaler:['Descaler','Clears the scale that hard water leaves inside the machine.'],wandclean:['Steam wand cleaner','Dissolves the dried milk inside the wand.'],brush:['Group head brush','Scrubs coffee off the shower screen after each session.'],jug:['Milk jug with a sharp spout','A stainless jug with a pointed spout makes pouring a heart much easier.'],thermo:['Milk thermometer','Clips on the jug so you stop at the right temperature every time.']};
 
-const AMZ={scale:'espresso scale with timer',grinder:'burr coffee grinder espresso',lowret:'single dose coffee grinder',wdt:'WDT espresso distribution tool',tamper:'calibrated espresso tamper',canister:'airtight coffee bean canister',cleaner:'espresso machine backflush cleaning tablets',filter:'water filter jug'};
+const AMZ={scale:'espresso scale with timer',grinder:'burr coffee grinder espresso',lowret:'single dose coffee grinder',wdt:'WDT espresso distribution tool',tamper:'calibrated espresso tamper',canister:'airtight coffee bean canister',cleaner:'espresso machine backflush cleaning tablets',filter:'water filter jug',bottomless:'bottomless portafilter',funnel:'espresso dosing funnel',descaler:'espresso machine descaler',wandclean:'steam wand milk cleaner',brush:'espresso group head brush',jug:'milk frothing jug stainless',thermo:'milk frothing thermometer'};
 const amzUrl=q=>'https://www.amazon.com.au/s?k='+encodeURIComponent(q)+'&tag=espressocoach-22';
 const AMZNOTE='Links go to Amazon. As an Amazon Associate I earn from qualifying purchases.';
 function gearCards(list){return list.map(x=>AMZ[x]?`<a class="gc gcl" href="${amzUrl(AMZ[x])}" target="_blank" rel="sponsored nofollow noopener"><h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p><span class="gcgo">See options on Amazon ›</span></a>`:`<div class="gc"><h3>${ITEMS[x][0]}</h3><p>${ITEMS[x][1]}</p></div>`).join('');}
@@ -1155,7 +1165,7 @@ function result(R){
   const kind=uneven?'channel':(R.L<-.35?'soupy':'even');
   $('puckView').innerHTML=`<img class="pk" src="/images/puck-${kind}.jpg" alt="${kind==='channel'?'Channelled':kind==='soupy'?'Soupy':'Even'} espresso puck seen from above">`;
   $('puckTxt').innerHTML=kind==='channel'?'Pinholes, a crack, and a soaked area beside a dry edge: the water took shortcuts. <a href="#" data-go="learn">Learn about channelling</a>':kind==='soupy'?'Wet and sloppy with water on top: not enough resistance, usually a coarse grind or a low dose.':R.choked?'Dense and firm. The grind is so fine the water could barely get through.':'Firm, flat and even. The water passed through the whole puck.';
-  let g=[...new Set(pick.map(k=>GEAR[k]))];
+  let g=[...new Set(pick.map(k=>GEAR[k]))];if(pick.includes('dist'))g.splice(g.indexOf('wdt')+1,0,'bottomless');
   for(const x of st.tampMode==='auto'?['scale','beans']:['scale','wdt'])if(g.length<3&&!g.includes(x))g.push(x);
   $('gearList').innerHTML=gearCards(g.slice(0,3));
 }
@@ -1594,6 +1604,7 @@ const MTIP={
   start:()=>ms.start==='cold'?'More time to texture before it’s hot':'Heats fast, so less time to texture'
 };
 const MSH={
+  m_milkvar:['Why the milk matters','<p>Milk varies a lot between brands, and even between seasons. Some foam silky and sweet. Others go thin or bubbly however well you steam. <b>Try a few and stick with the one you like.</b></p><p><b>Non-homogenised milk</b> (cream on top) is worth a try. It tastes creamier and sweeter, and many specialty cafés use it for its glossy foam.</p><ul class="shl"><li><b>Shake the bottle well</b> first, so the cream mixes back in.</li><li>It can need a little <b>longer stretching</b>.</li><li>Look for <b>“unhomogenised”</b> or <b>“cream on top”</b> on the bottle. Many local dairies make one.</li></ul><p>Full cream is the easiest to learn on. For oat or soy, buy the <b>barista</b> version: it foams far better.</p>'],
   m_guide:['Help','<b>Guide me</b> walks you through each step: when to add air, when to sink the tip, when to stop and what to do after. Switch to <b>On my own</b> once you’re confident, and judge by sound and feel like a barista.'],
   m_drink:['Drink','Each drink needs a different amount of foam. Flat white: a thin layer, about 1 cm. Latte: about 1.5 cm. Cappuccino: 2 cm or more of lighter, airier foam.'],
   m_milk:['Milk','Proteins and fats decide how milk foams. Full cream gives the silkiest foam. Light milk foams a lot but stiffer. Plant milks foam best in their barista versions and don’t like heat: keep them under about 60°C.'],
@@ -1939,13 +1950,15 @@ function mResult(){
     :`<div class="s3b"><span class="kick">Why</span><p>${c.w}</p></div><div class="s3b"><span class="kick">Next time</span><p><b>${c.f}</b></p></div>`;
   h+=`</div>`;
   h+=`<div class="mpour">${artSVG(R.art)}<p>${ART_T[R.art]}</p></div>`;
-  h+=`<details class="mmore"><summary>See all the details</summary>${nx}</details></div>`;
+  h+=`<p class="mtip">Still not silky? The milk itself matters. <button type="button" class="whatB" data-i="m_milkvar">Try a different milk</button></p>`;
+  h+=`<details class="mmore"><summary>See all the details</summary>${nx}</details>`;
+  h+=`<div class="card" style="margin-top:14px"><h3>Tools for milk</h3><div class="gl">${gearCards(['jug','thermo'])}</div><p class="note">${AMZNOTE}</p></div></div>`;
   h+=`<div class="dock"><button class="btn" data-ma="setup">Change milk</button><button class="btn go" data-ma="again">Steam again</button></div>`;
   $('mSteam').hidden=true;$('mResult').hidden=false;$('mResult').innerHTML=h;window.scrollTo({top:0});
 }
 $('p-milk').addEventListener('click',e=>{
   const t=e.target;
-  const i=t.closest('.info');if(i){openSheet(i.dataset.i);return}
+  const i=t.closest('.info,[data-i]');if(i){openSheet(i.dataset.i);return}
   const md=t.closest('[data-md]');if(md){ms.drink=md.dataset.md;md.setAttribute('aria-pressed',true);setTimeout(()=>mWiz(2),200);return}
   const mm=t.closest('[data-mm]');if(mm){ms.milk=mm.dataset.mm;mm.setAttribute('aria-pressed',true);setTimeout(()=>mWiz(3),200);return}
   const mb=t.closest('[data-mback]');if(mb){mWiz(+mb.dataset.mback);return}
