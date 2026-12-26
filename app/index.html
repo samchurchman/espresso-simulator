@@ -339,6 +339,7 @@ details p{margin:6px 0 0;color:var(--mute)}
 #mGuide{margin-bottom:10px;padding:12px 14px;border-radius:16px;background:#2b1c12;color:#fff;font-size:15px;line-height:1.4}
 #mGuide[hidden]{display:none}#mGuide small{display:block;color:#d9c6b3;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
 #mGuide b{color:#f3c98f}
+#mGuide .irl{display:block;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff26;font-size:13.5px;line-height:1.4;color:#d9c6b3}
 .mread div.ok{background:#e9f2e5;border-color:#b8d3ad}.mread div.ok b{color:#2f6b2c}
 .hl{animation:hl 1s ease-in-out infinite}
 @keyframes hl{50%{box-shadow:0 0 0 4px #e2a24a88}}
@@ -1811,19 +1812,19 @@ function guide(){
   document.querySelectorAll('#p-milk .hl').forEach(x=>x.classList.remove('hl'));
   const reveal=k=>{if(!mv.show[k]){mv.show[k]=true;setTimeout(mLiveRender,0)}};
   if(mv.stage==='ready'){
-    if(mv.pos!=='off'){st='Get ready · 1 of 2';msg='Get the tip <b>off-centre</b>. Move the <b>jug</b>, not the wand: hold the handle and slide the jug so the tip sits <b>halfway between the middle and the side</b>, tilted slightly. Tap <b>Off-centre</b> below to slide the jug.';reveal('pos');hl='[data-ml=pos][data-v=off]'}
-    else if(tip!=='under'){st='Get ready · 2 of 2';msg='Now <b>lower the jug</b> until the tip sits <b>just under the surface</b> of the milk. Tap <b>Just under</b> below.';reveal('tip');hl='[data-ml=tip][data-v=under]'}
+    if(mv.pos!=='off'){st='Get ready · 1 of 2';msg='Tap <b>Off-centre</b> below. The jug slides so the steam tip sits halfway between the middle and the side.'+'<span class="irl">In real life: keep the wand still. Hold the jug by the handle, slide it across and tilt it slightly.</span>';reveal('pos');hl='[data-ml=pos][data-v=off]'}
+    else if(tip!=='under'){st='Get ready · 2 of 2';msg='Now tap <b>Just under</b>. The jug lowers until the tip sits just under the milk surface.'+'<span class="irl">In real life: lower the jug slowly until you hear a gentle tss-tss.</span>';reveal('tip');hl='[data-ml=tip][data-v=under]'}
     else{st='Ready';msg='Nice. Press <b>Steam on</b> and listen for a gentle <b>tss-tss</b>.';hl='[data-ma=on]'}
   }
   else if(mv.stage==='run'){
     if(ms.fill==='low'){st='Tip';msg='The jug is too empty to keep the tip under. Steam off and fill to the spout.';hl='[data-ma=off]'}
-    else if(tip==='high'){reveal('tip');st='Fix this';msg='Spluttering! <b>Raise the jug</b> so the tip goes just under the surface.';hl='[data-ml=tip][data-v=under]'}
-    else if(mv.pos==='centre'){reveal('pos');st='Fix this';msg='No whirlpool. <b>Slide the jug</b> so the steam tip sits halfway between the middle and the side, and tilt it slightly. Tap <b>Off-centre</b>.';hl='[data-ml=pos][data-v=off]'}
+    else if(tip==='high'){reveal('tip');st='Fix this';msg='Spluttering! Tap <b>Just under</b>.'+'<span class="irl">In real life: raise the jug a little so the tip goes back under the surface.</span>';hl='[data-ml=tip][data-v=under]'}
+    else if(mv.pos==='centre'){reveal('pos');st='Fix this';msg='No whirlpool. Tap <b>Off-centre</b>.'+'<span class="irl">In real life: slide the jug so the tip sits halfway between the middle and the side, and tilt it slightly.</span>';hl='[data-ml=pos][data-v=off]'}
     else if(tip==='under'&&cm<aim&&T<40){st='Stretch';msg=`Hear the <b>tss-tss</b> chirp? Air is going in. Keep going until the foam is in the <b>green band</b>.`}
-    else if(tip==='under'){st='Sink the tip';msg=T>=40&&cm<aim?'The jug is warming up: <b>sink the tip now</b>, or the bubbles turn big and stiff. <b>Raise the jug</b> a little.':'Enough foam! <b>Raise the jug</b> a little to sink the tip and stop adding air.';hl='[data-ml=tip][data-v=deep]'}
-    else if(cm<d.lo&&T<40){st='Stretch';msg='No air is going in with the tip deep. <b>Lower the jug</b> so the tip is just under the surface, to stretch first.';hl='[data-ml=tip][data-v=under]'}
+    else if(tip==='under'){st='Sink the tip';msg=(T>=40&&cm<aim?'The jug is warming up: sink the tip now, or the bubbles turn big and stiff. Tap <b>Deeper</b>.':'Enough foam! Tap <b>Deeper</b> to sink the tip and stop adding air.')+'<span class="irl">In real life: raise the jug a little.</span>';hl='[data-ml=tip][data-v=deep]'}
+    else if(cm<d.lo&&T<40){st='Stretch';msg='No air is going in with the tip deep. Tap <b>Just under</b> to stretch first.'+'<span class="irl">In real life: lower the jug until you hear a gentle tss-tss.</span>';hl='[data-ml=tip][data-v=under]'}
     else if(T<TR[0]){st='Spin and heat';msg=T>=TR[0]-6?`<b>Listen:</b> the sound has dropped deeper. Nearly there. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`:`Low rumble: the milk spins and heats. <b>Listen:</b> it gets louder as it heats, then suddenly drops deeper when it’s nearly ready. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`}
-    else{st='Stop now';msg='<b>Press Steam off.</b> In real life: the jug is just too hot to hold.';hl='[data-ma=off]'}
+    else{st='Stop now';msg='<b>Press Steam off.</b>'+'<span class="irl">In real life: the jug is now just too hot to hold.</span>';hl='[data-ma=off]'}
   }else if(mv.stage==='finish'){
     st='Finish';
     if(!mv.knocks){msg='<b>Tap the jug on the bench</b> once or twice to pop any big bubbles.';hl='[data-ma=knock]'}
