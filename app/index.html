@@ -74,10 +74,10 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .mjug{display:flex;justify-content:center;margin:14px 0 4px}
 #mprog2{max-width:560px;margin:4px auto 14px}
 #mLive[hidden]{display:none}
-.mstat{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}
-.mstat .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--card2);font-size:14.5px;color:var(--mute)}
+.mstat{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px}
+.mstat .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border-radius:999px;background:var(--card2);font-size:13px;color:var(--mute)}
 .mstat .chip b{color:var(--ink)}.mstat .chip.good{background:#e9f2e5}.mstat .chip.good b{color:#2f6b2c}
-.mstat .info{width:28px;height:28px}
+.mstat .info{width:24px;height:24px;font-size:12px}
 @media(max-width:760px){#jug{max-height:25dvh!important;min-height:170px}}.cprog[hidden]{display:none}
 .wstep[hidden]{display:none}
 #wprog ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
@@ -1605,7 +1605,7 @@ function mSetRender(){ms.fill='ok';ms.start='cold';mWiz(mStep);return;
   $('mSetList').innerHTML=MSET.map(([k,l,o])=>`<div class="item"><div class="head"><div class="lab"><span>${l}</span><button type="button" class="info" data-i="m_${k}" aria-label="About ${l.toLowerCase()}">i</button></div></div><div class="seg wrap">${o.map(([v,t])=>`<button type="button" data-mk="${k}" data-v="${v}" aria-pressed="${ms[k]===v}">${t}</button>`).join('')}</div><p class="tip ${k==='fill'&&ms.fill!=='ok'?'warn':''}"><i></i><span>${MTIP[k]()}</span></p></div>`).join('');
 }
 function mLiveRender(){
-  const L=[['tip','Tip depth',[['high','Too high'],['under','Just under'],['deep','Deeper']]],['pos','Tip position',[['off','Off-centre'],['centre','Centre']]]];
+  const L=[['tip','Tip',[['high','Too high'],['under','Just under'],['deep','Deeper']]],['pos','Position',[['off','Off-centre'],['centre','Centre']]]];
   setTimeout(guide,0);
   const Lv=L.filter(([k])=>mv.show[k]);$('mLive').hidden=!Lv.length;
   $('mLive').innerHTML='<div class="mstat">'+Lv.map(([k,l,o])=>`<span class="chip ${(k==='pos'&&mv.pos==='off')||(k==='tip'&&mv.tip==='under'&&mv.stage!=='run')?'good':''}">${l}: <b>${o.find(x=>x[0]===mv[k])[1]}</b><button type="button" class="info" data-i="m_${k}" aria-label="About ${l.toLowerCase()}">i</button></span>`).join('')+'</div>';
@@ -1828,18 +1828,18 @@ function guide(){
   document.querySelectorAll('#p-milk .hl').forEach(x=>x.classList.remove('hl'));
   const reveal=k=>{if(!mv.show[k]){mv.show[k]=true;setTimeout(mLiveRender,0)}};
   if(mv.stage==='ready'){
-    if(mv.pos!=='off'){st='Step 1';msg='Drag the jug <b>left</b>.';reveal('pos');hint='left'}
-    else if(tip==='high'){st='Step 2';msg='Too far. Drag the jug <b>up</b> a little.';reveal('tip');hint='up'}
-    else if(tip!=='under'){st='Step 2';msg='Drag the jug <b>down</b> to the milk surface.';reveal('tip');hint='down'}
+    if(mv.pos!=='off'){st='Step 1';msg='Drag the jug <b>left</b> until the wand tip is <b>halfway to the side</b>.';reveal('pos');hint='left'}
+    else if(tip==='high'){st='Step 2';msg='Too far: the wand tip is out of the milk. Drag the jug <b>up</b> a little.';reveal('tip');hint='up'}
+    else if(tip!=='under'){st='Step 2';msg='Drag the jug <b>down</b> until the wand tip is <b>just below the milk surface</b>.';reveal('tip');hint='down'}
     else{st='Ready';msg='Press <b>Steam on</b>.';hl='[data-ma=on]'}
   }
   else if(mv.stage==='run'){
     if(ms.fill==='low'){st='Fix this';msg='Too little milk. Press <b>Steam off</b>.';hl='[data-ma=off]'}
-    else if(tip==='high'){st='Fix this';msg='Spluttering! Drag the jug <b>up</b>.';hint='up'}
-    else if(mv.pos==='centre'){st='Fix this';msg='No spin. Drag the jug <b>left</b>.';hint='left'}
+    else if(tip==='high'){st='Fix this';msg='Spluttering! Drag the jug <b>up</b> so the wand tip is back under the milk.';hint='up'}
+    else if(mv.pos==='centre'){st='Fix this';msg='No spin. Drag the jug <b>left</b> until the wand tip is halfway to the side.';hint='left'}
     else if(tip==='under'&&cm<aim&&T<40){st='Add air';msg='Hear <b>tss-tss</b>? Foam is growing.'}
-    else if(tip==='under'){st='Next';msg=T>=40&&cm<aim?'Jug’s warm. Drag the jug <b>up</b> now.':'Enough foam! Drag the jug <b>up</b>.';hint='up'}
-    else if(cm<d.lo&&T<40){st='Fix this';msg='No air going in. Drag the jug <b>down</b>.';hint='down'}
+    else if(tip==='under'){st='Next';msg=T>=40&&cm<aim?'Jug’s warm. Drag the jug <b>up</b> to sink the wand tip.':'Enough foam! Drag the jug <b>up</b> to sink the wand tip.';hint='up'}
+    else if(cm<d.lo&&T<40){st='Fix this';msg='No air going in. Drag the jug <b>down</b> until the wand tip is just below the surface.';hint='down'}
     else if(T<TR[0]){st='Heat';msg=T>=TR[0]-6?'Sound drops deeper. <b>Nearly there.</b>':`Let it spin. Stop at <b>${TR[0]}–${TR[1]}°C</b>.`}
     else{st='Stop';msg='Press <b>Steam off</b>.';hl='[data-ma=off]'}
   }else if(mv.stage==='finish'){
