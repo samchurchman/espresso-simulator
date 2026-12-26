@@ -74,6 +74,10 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(#130b07 70%,#
 .mjug{display:flex;justify-content:center;margin:14px 0 4px}
 #mprog2{max-width:560px;margin:4px auto 14px}
 #mLive[hidden]{display:none}
+.mstat{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}
+.mstat .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--card2);font-size:14.5px;color:var(--mute)}
+.mstat .chip b{color:var(--ink)}.mstat .chip.good{background:#e9f2e5}.mstat .chip.good b{color:#2f6b2c}
+.mstat .info{width:28px;height:28px}
 @media(max-width:760px){#jug{max-height:25dvh!important;min-height:170px}}.cprog[hidden]{display:none}
 .wstep[hidden]{display:none}
 #wprog ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
@@ -1601,7 +1605,7 @@ function mLiveRender(){
   const L=[['tip','Tip depth',[['high','Too high'],['under','Just under'],['deep','Deeper']]],['pos','Tip position',[['off','Off-centre'],['centre','Centre']]]];
   setTimeout(guide,0);
   const Lv=L.filter(([k])=>mv.show[k]);$('mLive').hidden=!Lv.length;
-  $('mLive').innerHTML=Lv.map(([k,l,o])=>`<div class="item"><div class="head"><div class="lab"><span>${l}</span><button type="button" class="info" data-i="m_${k}" aria-label="About ${l.toLowerCase()}">i</button></div><div class="seg inl">${o.map(([v,t])=>`<button type="button" data-ml="${k}" data-v="${v}" aria-pressed="${mv[k]===v}">${t}</button>`).join('')}</div></div></div>`).join('');
+  $('mLive').innerHTML='<div class="mstat">'+Lv.map(([k,l,o])=>`<span class="chip ${(k==='pos'&&mv.pos==='off')||(k==='tip'&&mv.tip==='under'&&mv.stage!=='run')?'good':''}">${l}: <b>${o.find(x=>x[0]===mv[k])[1]}</b><button type="button" class="info" data-i="m_${k}" aria-label="About ${l.toLowerCase()}">i</button></span>`).join('')+'</div>';
 }
 function mBtns(){
   setTimeout(guide,0);
@@ -1646,12 +1650,13 @@ function mDraw(){
   const vol=FILL[ms.fill].v,cap=400,base=300,top=86,H=base-top,now=performance.now();
   const milkTop=base-H*Math.min(1,vol/cap),foamTop=base-H*Math.min(1.04,(vol+mv.air)/cap);
   const run=mv.stage==='run',fin=mv.stage==='finish',tip=mv.tip,surf=milkTop-(milkTop-foamTop)*.4;
-  const tx=mv.pos==='off'?190:158,ty=tip==='high'?surf-8:tip==='under'?surf+7:Math.min(base-24,surf+62);
+  let tx=mv.pos==='off'?190:158,ty=tip==='high'?surf-8:tip==='under'?surf+7:Math.min(base-24,surf+62);
+  if(mv.drag){tx=200-mv.drag.dx-30;ty=200-mv.drag.dy}
   // the wand stays put; the jug moves (slide sideways, raise or lower, tilt) like it does in real life
   const W0x=170,W0y=200,fin0=mv.stage==='finish'||mv.stage==='result';
   const tdx=fin0?0:W0x-tx,tdy=fin0?0:W0y-ty,trot=fin0?0:(mv.pos==='off'?-5:0);
   if(mv.jdx==null){mv.jdx=tdx;mv.jdy=tdy;mv.jrot=trot}
-  mv.jdx+=(tdx-mv.jdx)*.22;mv.jdy+=(tdy-mv.jdy)*.22;mv.jrot+=(trot-mv.jrot)*.22;
+  if(mv.drag){mv.jdx=mv.drag.dx;mv.jdy=mv.drag.dy}else{mv.jdx+=(tdx-mv.jdx)*.22;mv.jdy+=(tdy-mv.jdy)*.22}mv.jrot+=(trot-mv.jrot)*.22;
   if((Math.abs(tdx-mv.jdx)>.3||Math.abs(tdy-mv.jdy)>.3||Math.abs(trot-mv.jrot)>.05)&&mv.stage!=='run'&&!mv.easeRaf)mv.easeRaf=requestAnimationFrame(()=>{mv.easeRaf=0;mDraw()});
   const JR=mv.jrot*Math.PI/180,rotP=(x,y)=>[160+(x-160)*Math.cos(JR)-(y-300)*Math.sin(JR),300+(x-160)*Math.sin(JR)+(y-300)*Math.cos(JR)];
   const roll=run&&mv.pos==='off'&&tip!=='high'&&ms.fill!=='low';
@@ -1716,10 +1721,10 @@ ${showAim?`<text x="160" y="${fy0-4}" font-size="9.5" font-weight="600" fill="#3
 <path d="M84 84 L238 86 L251 300 Q160 312 69 300 L76 176 Q72 132 58 100 Q54 92 48 84 Z" fill="none" stroke="#5d636a" stroke-width="2" stroke-dasharray="5 5"/>
 </g>
 ${fin?'':(()=>{const [rx,ry]=rotP(tx,ty);return wandSvg(rx+mv.jdx,ry+mv.jdy,run,tip)})()}
-<rect x="300" y="100" width="10" height="200" rx="5" fill="#e8dbcc"/><rect x="296" y="${ty0}" width="18" height="${ty1-ty0}" rx="4" fill="#5d9a52" opacity=".45"/><rect x="300" y="${300-tH}" width="10" height="${tH}" rx="5" fill="${tCol}"/>
+${hintSvg(now)}<rect x="300" y="100" width="10" height="200" rx="5" fill="#e8dbcc"/><rect x="296" y="${ty0}" width="18" height="${ty1-ty0}" rx="4" fill="#5d9a52" opacity=".45"/><rect x="300" y="${300-tH}" width="10" height="${tH}" rx="5" fill="${tCol}"/>
 <text x="319" y="92" font-size="9.5" fill="#3f7a37" font-weight="600" font-family="Inter,sans-serif" text-anchor="end">${TR[0]}–${TR[1]}°</text>
 ${mv.stage==='ready'||run?``:fin?`<text x="12" y="322" font-size="10.5" fill="#7a6656" font-family="Inter,sans-serif">${A?'':mv.swirls?'Glossy: ready to pour':'Tap the jug on the bench, then swirl'}</text>`:''}`;
-  mv.geo={surf,milkTop,foamTop};
+  mv.geo={surf,milkTop,foamTop,base};
 }
 function wandSvg(tx,ty,run,tip){
   const x0=214,y0=-62,a=Math.atan2(ty-y0,tx-x0),ux=Math.cos(a),uy=Math.sin(a),nx=-uy,ny=ux,L=Math.hypot(tx-x0,ty-y0);
@@ -1736,6 +1741,13 @@ function wandSvg(tx,ty,run,tip){
 <line x1="${P(L-15,-6.5).join('" y1="')}" x2="${P(L-15,6.5).join('" y2="')}" stroke="#2f3338" stroke-width="1.4"/>
 <ellipse cx="${jx}" cy="${jy}" rx="9" ry="9" fill="url(#wT)" stroke="#3f444a" stroke-width="1"/>
 ${steam}</g>`;
+}
+function hintSvg(now){
+  const h=mv&&mv.hint&&!mv.drag&&(mv.stage==='ready'||mv.stage==='run')?mv.hint:null;if(!h)return'';
+  const k=(Math.sin(now/260)+1)/2,o=k*10,C='#a8652b';
+  const arrow=(x,y,dir)=>{const R={left:0,up:90,down:-90}[dir];return `<g transform="translate(${x} ${y}) rotate(${R})"><path d="M18 0 H-14 M-4 -10 L-15 0 L-4 10" fill="none" stroke="${C}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`};
+  if(h==='left')return `<g opacity="${.55+k*.45}">${arrow(40-o,250,'left')}<text x="44" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="${C}" font-family="Inter,sans-serif">Drag jug</text></g>`;
+  return `<g opacity="${.55+k*.45}">${arrow(28,h==='up'?210-o:210+o,h)}<text x="28" y="${h==='up'?250:170}" text-anchor="middle" font-size="11" font-weight="700" fill="${C}" font-family="Inter,sans-serif">Drag jug</text></g>`;
 }
 function mTR(){return MK[ms.milk].maxT===60?[55,60]:[60,65]}
 const SND={ctx:null,on:LS.get('ec.msnd')!=='off',g:{}};
@@ -1805,24 +1817,26 @@ function sndSwirl(dur,ref){if(!SND.ctx||!SND.on)return;const c=SND.ctx,t0=c.curr
     SND.noise.connect(f);f.connect(g);g.connect(SND.M);setTimeout(()=>{try{SND.noise.disconnect(f);g.disconnect()}catch(e){}},(t-c.currentTime+.6)*1000);
   }
 }
+function hintLoop(){if(!mv||mv.stage==='run'||mv.hintRaf)return;const f=()=>{mv.hintRaf=0;if(!mv||!mv.hint||mv.stage==='run'||$('p-milk').hidden)return;mDraw();mv.hintRaf=requestAnimationFrame(f)};mv.hintRaf=requestAnimationFrame(f)}
 function guide(){
   const G=$('mGuide');if(!mv||ms.guide!=='on'){G.hidden=true;$('mCue').hidden=false;return}
   const d=DR[ms.drink],aim=d.lo+.3*(d.hi-d.lo),cm=mv.air/25,TR=mTR(),tip=mv.tip,T=mv.T;
-  let st='',msg='',hl=null;
+  let st='',msg='',hl=null,hint=null;
   document.querySelectorAll('#p-milk .hl').forEach(x=>x.classList.remove('hl'));
   const reveal=k=>{if(!mv.show[k]){mv.show[k]=true;setTimeout(mLiveRender,0)}};
   if(mv.stage==='ready'){
-    if(mv.pos!=='off'){st='Get ready · 1 of 2';msg='Tap <b>Off-centre</b> below. The jug slides so the steam tip sits halfway between the middle and the side.'+'<span class="irl">In real life: keep the wand still. Hold the jug by the handle, slide it across and tilt it slightly.</span>';reveal('pos');hl='[data-ml=pos][data-v=off]'}
-    else if(tip!=='under'){st='Get ready · 2 of 2';msg='Now tap <b>Just under</b>. The jug lowers until the tip sits just under the milk surface.'+'<span class="irl">In real life: lower the jug slowly until you hear a gentle tss-tss.</span>';reveal('tip');hl='[data-ml=tip][data-v=under]'}
+    if(mv.pos!=='off'){st='Get ready · 1 of 2';msg='Drag the jug <b>left</b> until the steam tip sits <b>halfway between the middle and the side</b>.'+'<span class="irl">In real life: keep the wand still. Hold the jug by the handle, slide it across and tilt it slightly.</span>';reveal('pos');hint='left'}
+    else if(tip==='high'){st='Get ready · 2 of 2';msg='Too far: the tip is out of the milk. Drag the jug <b>up</b> a little.';reveal('tip');hint='up'}
+    else if(tip!=='under'){st='Get ready · 2 of 2';msg='Now drag the jug <b>down</b> until the tip sits <b>just under the milk surface</b>.'+'<span class="irl">In real life: lower the jug slowly until you hear a gentle tss-tss.</span>';reveal('tip');hint='down'}
     else{st='Ready';msg='Nice. Press <b>Steam on</b> and listen for a gentle <b>tss-tss</b>.';hl='[data-ma=on]'}
   }
   else if(mv.stage==='run'){
     if(ms.fill==='low'){st='Tip';msg='The jug is too empty to keep the tip under. Steam off and fill to the spout.';hl='[data-ma=off]'}
-    else if(tip==='high'){reveal('tip');st='Fix this';msg='Spluttering! Tap <b>Just under</b>.'+'<span class="irl">In real life: raise the jug a little so the tip goes back under the surface.</span>';hl='[data-ml=tip][data-v=under]'}
-    else if(mv.pos==='centre'){reveal('pos');st='Fix this';msg='No whirlpool. Tap <b>Off-centre</b>.'+'<span class="irl">In real life: slide the jug so the tip sits halfway between the middle and the side, and tilt it slightly.</span>';hl='[data-ml=pos][data-v=off]'}
+    else if(tip==='high'){reveal('tip');st='Fix this';msg='Spluttering! Drag the jug <b>up</b> a little.'+'<span class="irl">In real life: raise the jug a little so the tip goes back under the surface.</span>';hint='up'}
+    else if(mv.pos==='centre'){reveal('pos');st='Fix this';msg='No whirlpool. Drag the jug <b>left</b>.'+'<span class="irl">In real life: slide the jug so the tip sits halfway between the middle and the side, and tilt it slightly.</span>';hint='left'}
     else if(tip==='under'&&cm<aim&&T<40){st='Stretch';msg=`Hear the <b>tss-tss</b> chirp? Air is going in. Keep going until the foam is in the <b>green band</b>.`}
-    else if(tip==='under'){st='Sink the tip';msg=(T>=40&&cm<aim?'The jug is warming up: sink the tip now, or the bubbles turn big and stiff. Tap <b>Deeper</b>.':'Enough foam! Tap <b>Deeper</b> to sink the tip and stop adding air.')+'<span class="irl">In real life: raise the jug a little.</span>';hl='[data-ml=tip][data-v=deep]'}
-    else if(cm<d.lo&&T<40){st='Stretch';msg='No air is going in with the tip deep. Tap <b>Just under</b> to stretch first.'+'<span class="irl">In real life: lower the jug until you hear a gentle tss-tss.</span>';hl='[data-ml=tip][data-v=under]'}
+    else if(tip==='under'){st='Sink the tip';msg=(T>=40&&cm<aim?'The jug is warming up: sink the tip now, or the bubbles turn big and stiff. Drag the jug <b>up</b>.':'Enough foam! Drag the jug <b>up</b> to sink the tip and stop adding air.')+'<span class="irl">In real life: raise the jug a little.</span>';hint='up'}
+    else if(cm<d.lo&&T<40){st='Stretch';msg='No air is going in with the tip deep. Drag the jug <b>down</b> to stretch first.'+'<span class="irl">In real life: lower the jug until you hear a gentle tss-tss.</span>';hint='down'}
     else if(T<TR[0]){st='Spin and heat';msg=T>=TR[0]-6?`<b>Listen:</b> the sound has dropped deeper. Nearly there. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`:`Low rumble: the milk spins and heats. <b>Listen:</b> it gets louder as it heats, then suddenly drops deeper when it’s nearly ready. Stop at the <b>green band (${TR[0]}–${TR[1]}°C)</b>.`}
     else{st='Stop now';msg='<b>Press Steam off.</b>'+'<span class="irl">In real life: the jug is now just too hot to hold.</span>';hl='[data-ma=off]'}
   }else if(mv.stage==='finish'){
@@ -1833,7 +1847,7 @@ function guide(){
   }
   $('mCue').hidden=!!msg;
   G.hidden=!msg;G.innerHTML=`<small>${st}</small>${msg}`;
-  if(hl&&mv){if(hl.includes('data-ml=tip'))reveal('tip');if(hl.includes('data-ml=pos'))reveal('pos')}
+  if(mv){if(hint==='left')reveal('pos');if(hint==='up'||hint==='down')reveal('tip');const ch=mv.hint!==hint;mv.hint=hint;if(ch&&mv.stage!=='run')hintLoop()}
   if(hl){const e=document.querySelector('#p-milk '+hl);if(e)e.classList.add('hl')}
 }
 function mAnim(type,dur,done){
@@ -1938,7 +1952,20 @@ $('mGo').addEventListener('click',mStart);
 $('mSnd').setAttribute('aria-pressed',SND.on);
 $('mSnd').addEventListener('click',()=>{SND.on=!SND.on;LS.set('ec.msnd',SND.on?'on':'off');$('mSnd').setAttribute('aria-pressed',SND.on);if(SND.on)sndInit();if(mv&&mv.stage!=='run')sndSet({});toast(SND.on?'Sound on':'Sound off')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SND.ctx)SND.ctx.suspend()});
-{let drag=false;const J=$('jug');J.addEventListener('pointerdown',e=>{drag=true;J.setPointerCapture(e.pointerId);wandTo(e)});J.addEventListener('pointermove',e=>{if(drag)wandTo(e)});J.addEventListener('pointerup',()=>drag=false);J.addEventListener('pointercancel',()=>drag=false);J.style.touchAction='none';J.style.cursor='pointer'}
+{const J=$('jug');let S=null;
+J.setAttribute('tabindex','0');J.style.touchAction='none';J.style.cursor='grab';
+const ok=()=>mv&&mv.geo&&(mv.stage==='ready'||mv.stage==='run');
+const apply=()=>{const g=mv.geo,tx=170-mv.drag.dx,ty=200-mv.drag.dy;const pos=tx>=174?'off':'centre',tip=ty<g.surf-2?'high':ty<g.surf+40?'under':'deep';
+  if(pos!==mv.pos||tip!==mv.tip){mv.pos=pos;mv.tip=tip;mLiveRender()}if(mv.stage!=='run')mDraw()};
+J.addEventListener('pointerdown',e=>{if(!ok())return;J.setPointerCapture(e.pointerId);J.style.cursor='grabbing';const q=jugPoint(e);S={x:q.x,y:q.y,dx:mv.jdx,dy:mv.jdy};mv.drag={dx:mv.jdx,dy:mv.jdy}});
+J.addEventListener('pointermove',e=>{if(!S||!ok())return;const q=jugPoint(e),g=mv.geo;
+  mv.drag={dx:Math.max(-28,Math.min(14,S.dx+q.x-S.x)),dy:Math.max(200-(g.base-24),Math.min(200-(g.surf-16),S.dy+q.y-S.y))};apply()});
+const end=()=>{if(!S)return;S=null;J.style.cursor='grab';if(mv){mv.drag=null;if(mv.stage!=='run')mDraw()}};
+J.addEventListener('pointerup',end);J.addEventListener('pointercancel',end);
+J.addEventListener('keydown',e=>{if(!ok())return;const k=e.key;let ch=true;
+  if(k==='ArrowLeft')mv.pos='off';else if(k==='ArrowRight')mv.pos='centre';else if(k==='ArrowDown')mv.tip=mv.tip==='deep'?'under':'high';else if(k==='ArrowUp')mv.tip=mv.tip==='high'?'under':'deep';else ch=false;
+  if(ch){e.preventDefault();mLiveRender();if(mv.stage!=='run')mDraw()}});
+}
 mSetRender();
 
 if('serviceWorker' in navigator&&location.hostname==='espressocoach.app')navigator.serviceWorker.register('/sw.js').catch(()=>{});
