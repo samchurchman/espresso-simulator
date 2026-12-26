@@ -364,7 +364,7 @@ footer.site{padding:10px 0 14px!important}.fdet summary{justify-content:center;f
 .remind{background:#fff3c4;border-radius:18px;padding:16px 18px;margin-top:6px}.remind p{margin:4px 0 0;font-size:16px;line-height:1.45}.remind .btn{margin-top:12px;width:100%}
 #wz .norow{position:static!important;box-shadow:none!important}
 details.opt{margin-top:14px}details.opt>summary{font-weight:600;color:var(--crema);min-height:44px}
-#wz .btn[disabled]{opacity:.55}
+#wz .btn[disabled],#mGo[disabled]{opacity:.55}
 .sumh{margin:20px 0 6px;font-weight:600;color:var(--mute);font-size:15px}
 .hm{padding-top:22px}
 .hm .wq{margin-bottom:18px}
@@ -1041,8 +1041,8 @@ function wizShow(step){
   if(step==null)step=!wMach?0:!wChosen?1:2;
   const s2=step===2;
   $('w0').hidden=step!==0;$('w1').hidden=step!==1;$('w2').hidden=!s2;
-  document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===wMach));
-  document.querySelectorAll('.wopt[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===st.basket&&wChosen));
+  document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  document.querySelectorAll('.wopt[data-b]').forEach(b=>b.setAttribute('aria-pressed','false'));
   $('wRec').textContent=`${st.tampMode==='auto'?'Auto-tamp':'Hand-tamp'} machine · ${st.basket==='single'?'Single':'Double'} shot · ${fmtG(st.dose)} g`;
   const ev=$('event').innerHTML.trim();$('wEvent').innerHTML=ev;$('wEvent').hidden=!ev;
   $('wStep2').textContent='New challenge';$('wStep2').hidden=!ev;$('wQ2').textContent=ev?'Something has changed':'Pull your shot';
@@ -1600,7 +1600,8 @@ const HAB=[['wdt','I used a WDT tool'],['changed','I changed the grind since las
 const FIRST=[['early','Under 5 s'],['normal','6–12 s'],['late','Over 12 s'],['unsure','Not sure']];
 const tD=()=>cs.basket==='single'?11:18;
 const stepper=(k,l,v,unit)=>`<div class="item"><div class="head"><div class="lab"><span>${l}</span></div><div class="ctrl"><button type="button" data-ck="${k}" data-d="-1" aria-label="Less ${l.toLowerCase()}">−</button><span class="val">${v}${unit}</span><button type="button" data-ck="${k}" data-d="1" aria-label="More ${l.toLowerCase()}">+</button></div></div></div>`;
-const segH=(k,opts)=>`<div class="seg wrap">${opts.map(([v,l])=>`<button type="button" data-cs="${k}" data-v="${v}" aria-pressed="${cs[k]===v}">${l}</button>`).join('')}</div>`;
+let picked={};
+const segH=(k,opts)=>`<div class="seg wrap">${opts.map(([v,l])=>`<button type="button" data-cs="${k}" data-v="${v}" aria-pressed="${!!(((k!=='basket'&&k!=='stopMode')||picked[k])&&cs[k]===v)}">${l}</button>`).join('')}</div>`;
 const chipsH=(k,opts)=>`<div class="chips">${opts.map(([v,l])=>`<button type="button" data-cc="${k}" data-v="${v}" aria-pressed="${!!cs[k][v]}">${l}</button>`).join('')}</div>`;
 /* timer */
 let T0=0,TD=null,tState='ready',tmr=null;
@@ -1627,7 +1628,7 @@ function render(){
   $('wzDots').innerHTML='<ol>'+['Machine','Shot','Time','Taste','Fix'].map((l,i)=>`<li class="${i+1<stage?'done':i+1===stage?'now':''}"><i>${i===4?'✓':i+1}</i><span>${l}</span></li>`).join('')+'</ol>';
   $('wzDots').style.setProperty('--pw',((stage-1)/4*80)+'%');
   $('wzDots').hidden=false;
-  if(needMach){$('wz').innerHTML=`<h2>What kind of machine do you have?</h2><p class="sub">So the questions match your machine.</p><div class="wopts one">${['manual','auto'].map(v=>`<button type="button" class="wopt row" data-ctm="${v}" aria-pressed="${forceMach&&cs.tampMode===v}">${document.querySelector('[data-tm="'+v+'"] svg').outerHTML}<div><b>${v==='auto'?'My machine tamps for me':'I tamp by hand'}</b><span>${v==='auto'?'For example, Breville "Impress" models':'You press the coffee down with a tamper'}</span></div></button>`).join('')}</div>`;return}
+  if(needMach){$('wz').innerHTML=`<h2>What kind of machine do you have?</h2><p class="sub">So the questions match your machine.</p><div class="wopts one">${['manual','auto'].map(v=>`<button type="button" class="wopt row" data-ctm="${v}">${document.querySelector('[data-tm="'+v+'"] svg').outerHTML}<div><b>${v==='auto'?'My machine tamps for me':'I tamp by hand'}</b><span>${v==='auto'?'For example, Breville "Impress" models':'You press the coffee down with a tamper'}</span></div></button>`).join('')}</div>`;return}
   const back=step>0&&step<3?`<button type="button" class="back" data-act="back">← Back</button>`:'';
   let h='';
   if(step===0){
@@ -1638,7 +1639,7 @@ function render(){
       <div class="list"><div class="item"><div class="head"><div class="lab"><span>Shot size</span></div></div>${segH('basket',[['single','Single'],['double','Double']])}</div>
       <div class="item"><div class="head"><div class="lab"><span>Who stops the shot?</span></div></div>${segH('stopMode',[['weight','I do'],['timer','The machine']])}</div></div>
       <details class="opt"><summary>More details (optional)</summary><div class="list">${stepper('dose','Coffee in the basket',fmtG(cs.dose),' g')}${stepper('days','Days since the roast date',cs.days,'')}</div><p class="sub" style="font-size:14px">Not sure? Leave these as they are.</p></details>
-      <div class="row2"><button type="button" class="btn go" data-act="next">Next</button></div>`;
+      <div class="row2"><button type="button" class="btn go" data-act="next" ${picked.basket&&picked.stopMode?'':'disabled'}>${picked.basket&&picked.stopMode?'Next':'Answer both to continue'}</button></div>`;
     }else{
       let lf=null;try{lf=JSON.parse(LS.get('ec.lastfix')||'null')}catch(e){}
       const remind=lf&&!lf.good&&lf.fix&&Date.now()-lf.at<7*864e5;
@@ -1740,7 +1741,7 @@ $('p-coach').addEventListener('click',e=>{
   if(a){const k=a.dataset.act;
     if(k==='next'){if(step===1&&manual){cs.time=cs.time||25;cs.firstSec=null}step++;editing=false}
     else if(k==='back')step--;
-    else if(k==='edit')editing=true;
+    else if(k==='edit'){editing=true;picked={}}
     else if(k==='manual'){manual=true;clearInterval(tmr);tState='ready';cs.time=cs.time||25;cs.yield=Math.round(cs.dose*2)}
     else if(k==='usetimer'){manual=false;tState='ready'}
     else if(k==='redo'){tState='ready';TD=null}
@@ -1748,7 +1749,7 @@ $('p-coach').addEventListener('click',e=>{
     else if(k==='diag'){diagnose();return}
     render();window.scrollTo({top:0});return}
   const ts=t.closest('[data-taste]');if(ts){cs.taste=ts.dataset.taste;document.querySelectorAll('#wz [data-taste]').forEach(b=>b.setAttribute('aria-pressed',b===ts));const d=document.querySelector('#wz [data-act=diag]');if(d){d.disabled=false;d.textContent='Show me the fix'}return}
-  const s=t.closest('[data-cs]');if(s){cs[s.dataset.cs]=s.dataset.v;if(s.dataset.cs==='basket'){cs.dose=tD();cs.yield=tD()*2}const op=document.querySelector('#wz details.opt')?.open;render();if(op)document.querySelector('#wz details.opt').open=true;return}
+  const s=t.closest('[data-cs]');if(s){picked[s.dataset.cs]=true;cs[s.dataset.cs]=s.dataset.v;if(s.dataset.cs==='basket'){cs.dose=tD();cs.yield=tD()*2}const op=document.querySelector('#wz details.opt')?.open;render();if(op)document.querySelector('#wz details.opt').open=true;return}
   const c=t.closest('[data-cc]');if(c){const o=cs[c.dataset.cc];o[c.dataset.v]=!o[c.dataset.v];c.setAttribute('aria-pressed',!!o[c.dataset.v]);return}
   const b=t.closest('[data-ck]');if(b){const k=b.dataset.ck,[mn,mx,stp]=CR[k];cs[k]=Math.round(clamp((cs[k]||(k==='time'?25:0))+stp*b.dataset.d,mn,mx)*10)/10;if(k==='dose')cs.yield=Math.round(cs.dose*2);const op=document.querySelector('#wz details.opt')?.open;render();if(op){const d=document.querySelector('#wz details.opt');if(d)d.open=true}}
 });
@@ -1786,7 +1787,7 @@ function mWiz(n){if(n===1&&!LS.get('ec.mmach'))n=0;if(n===1&&LS.get('ec.mmach')=
   $('mw0').hidden=n!==0;$('mAuto').hidden=n!==-1;if(n===-1)atShow(0);$('mprog').hidden=n<1;
   ['mw1','mw2'].forEach((id,i)=>$(id).hidden=i+1!==n);if(n<1){window.scrollTo({top:0});return}mProg('mprog',n);
   document.querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===ms.drink&&n>1));
-  document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mm===ms.milk));
+  document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed','false'));if(n===2){$('mGo').disabled=true;$('mGo').textContent='Pick a milk first'}
   $('mRec').textContent=`${DR[ms.drink].n} · ${MK[ms.milk].n} milk`;
   $('mGuideT').textContent=ms.guide==='on'?'Turn off the step-by-step guide':'Turn on the step-by-step guide';window.scrollTo({top:0})}
 function mSetRender(){ms.fill='ok';ms.start='cold';mWiz(mStep);return;
@@ -2129,7 +2130,7 @@ $('p-milk').addEventListener('click',e=>{
   const t=e.target;
   const i=t.closest('.info,[data-i]');if(i){openSheet(i.dataset.i);return}
   const md=t.closest('[data-md]');if(md){ms.drink=md.dataset.md;md.setAttribute('aria-pressed',true);setTimeout(()=>mWiz(2),200);return}
-  const mm=t.closest('[data-mm]');if(mm){ms.milk=mm.dataset.mm;document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b===mm));return}
+  const mm=t.closest('[data-mm]');if(mm){ms.milk=mm.dataset.mm;document.querySelectorAll('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',b===mm));$('mGo').disabled=false;$('mGo').textContent='Start steaming';return}
   const mb=t.closest('[data-mback]');if(mb){mWiz(+mb.dataset.mback);return}
   const mm0=t.closest('[data-mmach]');if(mm0){const v=mm0.dataset.mmach;if(v==='ask'){LS.set('ec.mmach','');mWiz(0)}else{LS.set('ec.mmach',v);mWiz(v==='auto'?-1:1)}return}
   if(t.closest('#mGuideT')){ms.guide=ms.guide==='on'?'off':'on';LS.set('ec.mguide',ms.guide);mWiz(2);return}
