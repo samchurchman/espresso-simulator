@@ -1723,7 +1723,8 @@ function diagnose(){
   const good=cs.taste==='great'&&!C.some(c=>c.score>=3);
   const tl={sour:'sour',bitter:'bitter',both:'sour and bitter',watery:'watery',flat:'flat',dirty:'dirty',great:'great'}[cs.taste];
   const tm=fast&&!slow?'Too fast':slow?'Too slow':'';
-  const verdict=drip?'Choked: it only drips':good?'You nailed it':cs.taste==='great'?'Tastes great, but check this':tm?`${tm} and ${tl}`:`Good timing, but ${tl}`;
+  const mixup=tm==='Too fast'&&cs.taste==='bitter'?'sour':tm==='Too slow'&&cs.taste==='sour'?'bitter':'';
+const verdict=drip?'Choked: it only drips':good?'You nailed it':cs.taste==='great'?'Tastes great, but check this':mixup?`${tm}, so it’s really ${mixup}`:tm?`${tm} and ${tl}`:`Good timing, but ${tl}`;
   const pick=good?[]:C.slice(0,2);
   const wobNote=sg.wobble&&!C.some(c=>/Channelling/.test(c.title)&&c.score>=3)?`<p style="margin:10px 0 0;color:#44403c"><b>About the wobble:</b> a gentle wobble is normal on many home machines, because their pumps vibrate. It only matters if the shot also tastes sour or thin, spurts, or one spout runs faster.</p>`:'';
   // compare with the last shot, if it was recent
@@ -1734,7 +1735,7 @@ function diagnose(){
   if(prev&&!drip){const a=off(prev.T,prev.ratio),b=off(T,ratio);const was=tmr?'1:'+prev.ratio.toFixed(1):prev.T+' s',now=tmr?'1:'+ratio.toFixed(1):T+' s';
     const crossed=!tmr&&((prev.T<25&&T>30)||(prev.T>30&&T<25));
     cmp=b===0&&a>0?`<b>Spot on!</b> ${was} → ${now}. `:crossed?`<b>Went a bit too far</b> (${was} → ${now}). Go back about halfway. `:b<a?`<b>Better than last time</b> (${was} → ${now}). `:b>a?`<b>Further off than last time</b> (${was} → ${now}). `:''}
-  const happened=`${cmp}${drip?'It only dripped out':tmr?`Ratio 1:${ratio.toFixed(1)} (aim 1:2)`:`${T} s, ${y} g in the cup (aim 25–30 s, about ${tD*2} g)`}. It tasted ${tl}.`;
+  const happened=`${cmp}${drip?'It only dripped out':tmr?`Ratio 1:${ratio.toFixed(1)} (aim 1:2)`:`${T} s, ${y} g in the cup (aim 25–30 s, about ${tD*2} g)`}. It tasted ${tl}.${mixup==='sour'?' A fast shot is usually sour. Sharp sourness is easy to mistake for bitterness, so the fix is a finer grind, not a coarser one.':mixup==='bitter'?' A slow shot is usually bitter. Harsh bitterness can feel sharp like sourness, so the fix is a coarser grind, not a finer one.':''}`;
   const top=pick[0];
   let h=`<div class="res" style="margin-top:22px"><h2>${verdict}</h2>${wobNote}`;
   h+=`<div class="cause s3"><div class="s3b"><span class="kick">What happened</span><p>${happened}</p></div>`;
