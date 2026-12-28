@@ -658,7 +658,7 @@ a.gcl:active{transform:scale(.98)}
 <details class="fdet"><summary>About · Privacy · Affiliate disclosure</summary>
 <p><b>Espresso Coach</b> is a free dial-in trainer for home baristas: practise on the simulator, then fix your real shots. <a href="/guides/">Read the espresso guides</a>.</p>
 <p><b>Affiliate disclosure:</b> some links on this site are affiliate links. If you buy through them, Espresso Coach may earn a small commission at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.</p>
-<p><b>Privacy:</b> there are no accounts and no tracking cookies. Your settings are saved only on your own device. Fonts load from Google Fonts.</p>
+<p><b>Privacy:</b> there are no accounts and no tracking cookies. Visits are counted anonymously with Cloudflare Web Analytics. Your settings are saved only on your own device. Fonts load from Google Fonts.</p>
 <p class="fine">The shot model is simplified to teach cause and effect; real machines and beans vary.</p>
 </details>
 </div>
@@ -2193,5 +2193,6 @@ const H={'#fix':'coach','#learn':'learn','#practice':'setup','#milk':'milk'}[loc
 document.addEventListener('click',e=>{const h=e.target.closest('[data-home]');if(h){if(h.tagName==='A')e.preventDefault();const d=h.dataset.home;if(d==='coach')coachRestart();tab(d);if(d==='setup'&&SIMPLE&&typeof wizShow==='function'){wizShow(0);window.scrollTo(0,0)}}});
 }
 </script>
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6cb0cc939bc04dcd8d779dc0a3209b35"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
